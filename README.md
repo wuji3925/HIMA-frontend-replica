@@ -18,8 +18,9 @@
 
 - [HIMA 前端界面复刻](https://wuji3925.github.io/HIMA-frontend-replica/)
 - [HIMA 沉浸光感适配预览](https://wuji3925.github.io/HIMA-frontend-replica/os7.html)
+- [iPhone Duo 交互适配](https://wuji3925.github.io/HIMA-frontend-replica/duo.html)
 
-在线版本由 GitHub Pages 托管。推送到 `main` 分支后，两套预览会同步更新。
+在线版本由 GitHub Pages 托管。推送到 `main` 分支后，在线预览会同步更新。
 
 当前原版复刻的逐帧校准与回归结果见 [HIMA 原版复刻优化记录](FIDELITY_REBUILD.md)。HarmonyOS 7 的官方依据、产品洞察、组件映射、研发实现和验收门槛见 [HarmonyOS 7 设计语言与 HIMA 落地指南](HARMONYOS_7_DESIGN_LANGUAGE.md)，本轮网页实现记录见 [OS7 适配说明](OS7_ADAPTATION.md)。
 

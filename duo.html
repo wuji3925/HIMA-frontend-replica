@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f0f4f8">
+  <link rel="icon" href="data:,">
+  <title>鸿蒙智行 · iPhone Duo 交互复刻</title>
+  <link rel="stylesheet" href="reference.css">
+  <link rel="stylesheet" href="replica.css">
+  <link rel="stylesheet" href="duo.css?v=1">
+</head>
+<body class="duo-preview">
+  <header class="duo-top"><strong>鸿蒙智行</strong><a href="index.html">原版前端复刻 ↗</a></header>
+  <main class="duo-workspace">
+    <div class="duo-intro">
+      <div><h1>iPhone Duo 交互复刻</h1><p>在同一个 App 里展开、折叠或分屏，继续完成手上的操作。</p></div>
+      <a href="#duo-guidelines">Apple 规范与验收 ↓</a>
+    </div>
+    <div class="duo-workbench">
+      <section class="duo-preview-card" aria-label="Duo 设备预览">
+        <div class="duo-toolbar">
+          <div class="duo-poses" role="group" aria-label="设备形态">
+            <button type="button" data-pose="outer">外屏</button>
+            <button type="button" data-pose="inner">展开</button>
+            <button type="button" data-pose="fold">半折</button>
+            <button type="button" data-pose="split">双 App 分屏</button>
+          </div>
+          <div class="duo-actions">
+            <button type="button" id="duo-rotate">旋转</button>
+            <button type="button" id="duo-swap" hidden>移到左侧</button>
+            <button type="button" id="duo-play">▶ 演示切屏</button>
+          </div>
+        </div>
+        <div class="duo-stage" id="duo-stage">
+          <div class="phone duo-phone" id="phone" data-bars="side" data-display="inner" data-fold="none" data-width="regular" data-pane="full">
+            <div class="duo-plane">
+              <div class="duo-companion" aria-hidden="true" hidden>另一 App</div>
+              <div class="screen" id="screen" data-adaptive-viewport>
+                <div class="duo-system" aria-hidden="true"><i class="duo-island"></i><time>9:41</time><span><i class="duo-signal"></i><i class="duo-battery"></i></span></div>
+                <div class="duo-gesture" aria-hidden="true"></div>
+                <div class="duo-safe-outline" aria-hidden="true"></div>
+                <div class="toast" id="toast" role="status"></div>
+              </div>
+              <div class="duo-fold-line" aria-hidden="true" hidden></div>
+            </div>
+          </div>
+        </div>
+        <div class="duo-stage-footer">
+          <div><strong id="duo-display-label" aria-live="polite"></strong><small id="duo-resolution"></small></div>
+          <label><input type="checkbox" id="duo-overlay"> 显示安全区与折缝</label>
+        </div>
+      </section>
+      <aside class="duo-inspector" aria-label="适配建议">
+        <div class="duo-current" aria-live="polite"><span>当前页面</span><strong id="pageTitle"></strong><small id="pageStep"></small></div>
+        <div class="duo-channel-arrows"><button type="button" id="previousButton">上一频道</button><button type="button" id="nextButton">下一频道</button></div>
+        <div class="rx-journeys" aria-label="打开体验路径">
+          <button data-journey="car">爱车体验 <span>车况与车控</span> ↗</button>
+          <button data-journey="charge">充电服务 <span>站点与电枪</span> ↗</button>
+          <button data-journey="drive">预约试驾 <span>切屏保留表单</span> ↗</button>
+          <button data-journey="shopping">精选购物 <span>搜索与商品规格</span> ↗</button>
+          <button data-journey="orders">我的订单 <span>筛选与详情</span> ↗</button>
+        </div>
+        <section class="duo-advice" id="duo-advice" aria-live="polite"></section>
+      </aside>
+    </div>
+    <section class="duo-guidelines" id="duo-guidelines">
+      <h2>Apple 规范与研发验收</h2>
+      <div>
+        <article><h3>以窗口为准</h3><p>外屏截屏 1398 × 2034 px，内屏横向截屏 2853 × 2007 px。预览按 @3× 建立画板。同一业务页面依实际内容宽度重排。</p><a href="https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications">App Store Connect 截屏规格 ↗</a></article>
+        <article><h3>系统栏与保留区域</h3><p>以 iOS 27.1 SDK 的导航行为为目标。侧栏为外屏及内屏横向默认布局，内屏竖向用水平栏。自绘组件读取安全区与折叠保留区域。</p><a href="https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo">Apple iPhone Duo 设计指南 ↗</a></article>
+        <article><h3>切屏时保留当前任务</h3><p>测试频道、滚动位置、表单、规格弹层和导航栈。车控、支付、充电与预约使用本地演示数据。</p><a href="https://developer.apple.com/iphone-duo/prepare/">Apple 开发适配指南 ↗</a></article>
+      </div>
+      <details><summary>查看预览边界与测量口径</summary><p>网页复现 Apple 描述的布局行为。系统栏外观、切屏动画和折缝宽度是屏幕内的示意参数。默认侧边安全区 84、底部手势区 34 参考公开的 Xcode 27.1 模拟器测量，竖向上方留白及半折、分屏的安全区在原生端以实时系统返回为准。使用 Device Hub 验证实际区域、键盘与相机。</p><p><a href="https://developer.apple.com/videos/play/tech-talks/111463/">Apple 折叠保留区域 ↗</a> · <a href="https://developer.apple.com/documentation/xcode/interacting-with-your-app-in-device-hub">Device Hub ↗</a> · <a href="https://randyventures.com/blog/iphone-duo-screen-sizes-and-layout-notes-for-developers/">模拟器测量 ↗</a></p></details>
+    </section>
+  </main>
+  <script src="reference.js?v=duo-1"></script>
+  <script src="recovered-rules.js"></script>
+  <script src="replica.js?v=duo-1"></script>
+  <script src="duo.js?v=1"></script>
+</body>
+</html>

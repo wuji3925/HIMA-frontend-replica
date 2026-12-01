@@ -2,6 +2,10 @@
 const W = 392, H = 2480 / 3;
 const screen = document.querySelector('#screen');
 const phone = document.querySelector('#phone');
+const adaptiveViewport = screen.hasAttribute('data-adaptive-viewport');
+const screenScale = () => adaptiveViewport
+  ? Number(phone.style.getPropertyValue('--duo-scale')) || 1
+  : phone.clientWidth / W;
 const pages = new Map();
 const names = { discover:'发现', select:'精选', car:'爱车', service:'服务', mine:'我的' };
 const channels = { discover:['推荐','动态','广场','尊界典藏'], select:['推荐','新车必备','今日上新','软件服务'] };
@@ -141,6 +145,10 @@ function updateGuide() {
 }
 function setupChannels(page,id) {
   const viewport=page.querySelector('.tab-viewport'),track=page.querySelector('.tab-track');
+  const channelWidth=()=>adaptiveViewport ? viewport.clientWidth || W : W;
+  const offsetFor=(index,offset=0)=>adaptiveViewport
+    ? `calc(${-index*100}% + ${offset}px)`
+    : `${-index*W+offset}px`;
   const visited=new Set([state.channel[id]]);
   const setIndex=(next,load=true,interaction='tap',releaseSpeed=0)=>{
     const index=Math.max(0,Math.min(3,next)); const changed=index!==state.channel[id]; state.channel[id]=index;
@@ -149,7 +157,7 @@ function setupChannels(page,id) {
     else {
       track.style.transitionDuration=reducedMotion||interaction!=='swipe'?'0ms':`${swipeDuration}ms`;
       track.style.transitionTimingFunction='cubic-bezier(.2,.78,.2,1)';
-      track.style.transform=`translate3d(${-index*W}px,0,0)`;
+      track.style.transform=`translate3d(${offsetFor(index)},0,0)`;
     }
     page.querySelectorAll('.channel-tab').forEach((tab,i)=>{tab.classList.toggle('active',i===index);tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1;});
     page.querySelectorAll('.tab-panel').forEach((panel,i)=>panel.inert=i!==index);
@@ -172,12 +180,12 @@ function setupChannels(page,id) {
   let drag;
   viewport.addEventListener('pointerdown',event=>{
     if(event.button>0||event.target.closest('[data-horizontal],.collection-actions'))return;
-    const scale=phone.clientWidth/W;
+    const scale=screenScale();
     drag={id:event.pointerId,x:event.clientX/scale,y:event.clientY/scale,last:event.clientX/scale,time:performance.now(),speed:0,axis:null,dx:0,start:page.os7Motion?.position()};
   });
   viewport.addEventListener('pointermove',event=>{
     if(!drag||event.pointerId!==drag.id)return;
-    const scale=phone.clientWidth/W,x=event.clientX/scale,y=event.clientY/scale,dx=x-drag.x,dy=y-drag.y,now=performance.now();
+    const scale=screenScale(),x=event.clientX/scale,y=event.clientY/scale,dx=x-drag.x,dy=y-drag.y,now=performance.now();
     if(!drag.axis&&Math.hypot(dx,dy)>7) {
       drag.axis=Math.abs(dx)>Math.abs(dy)*1.15?'x':'y';
       if(drag.axis==='x'&&page.os7Motion)drag.start=page.os7Motion.grab();
@@ -186,9 +194,10 @@ function setupChannels(page,id) {
     event.preventDefault();viewport.setPointerCapture(event.pointerId);blockedClick=now+350;
     drag.speed=(x-drag.last)/Math.max(8,now-drag.time);drag.last=x;drag.time=now;drag.dx=dx;
     const index=state.channel[id],edge=index===0&&dx>0||index===3&&dx<0;
-    const offset=edge?Math.sign(dx)*W*.16*(1-Math.exp(-Math.abs(dx)/W)):Math.max(-W,Math.min(W,dx));
+    const width=channelWidth();
+    const offset=edge?Math.sign(dx)*width*.16*(1-Math.exp(-Math.abs(dx)/width)):Math.max(-width,Math.min(width,dx));
     if(page.os7Motion) page.os7Motion.drag(drag.start+offset);
-    else {track.style.transitionDuration='0ms';track.style.transform=`translate3d(${-index*W+offset}px,0,0)`;}
+    else {track.style.transitionDuration='0ms';track.style.transform=`translate3d(${offsetFor(index,offset)},0,0)`;}
   });
   function end(event) {
     if(!drag||event.pointerId!==drag.id)return;
@@ -201,7 +210,7 @@ function setupChannels(page,id) {
       setIndex(next,true,'swipe',event.type==='pointercancel'?0:recent);
       return;
     }
-    const advance=event.type!=='pointercancel'&&(Math.abs(last.dx)>W*.25||Math.abs(recent)>.45&&Math.abs(last.dx)>14);
+    const advance=event.type!=='pointercancel'&&(Math.abs(last.dx)>channelWidth()*.25||Math.abs(recent)>.45&&Math.abs(last.dx)>14);
     setIndex(state.channel[id]+(advance?(last.dx<0?1:-1):0),true,'swipe',recent);
   }
   viewport.addEventListener('pointerup',end);viewport.addEventListener('pointercancel',end);
@@ -217,12 +226,12 @@ function setupScroller(scroller,page,id) {
   function pull(y){const offset=Math.max(0,Math.min(96,y*.42));content.style.transform=`translateY(${offset}px)`;refresh.style.height=`${offset}px`;refresh.lastElementChild.textContent=offset>57?'松开刷新':'下拉刷新';return offset;}
   scroller.addEventListener('pointerdown',event=>{
     if(event.button>0)return;cancelAnimationFrame(momentum);
-    const scale=phone.clientWidth/W;
+    const scale=screenScale();
     drag={id:event.pointerId,x:event.clientX/scale,y:event.clientY/scale,last:event.clientY/scale,time:performance.now(),speed:0,axis:null,mouse:event.pointerType==='mouse',pull:0};
   });
   scroller.addEventListener('pointermove',event=>{
     if(!drag||drag.id!==event.pointerId)return;
-    const scale=phone.clientWidth/W,x=event.clientX/scale,y=event.clientY/scale,dy=y-drag.y,dx=x-drag.x;
+    const scale=screenScale(),x=event.clientX/scale,y=event.clientY/scale,dy=y-drag.y,dx=x-drag.x;
     if(!drag.axis&&Math.hypot(dx,dy)>7)drag.axis=Math.abs(dy)>Math.abs(dx)?'y':'x';
     if(drag.axis!=='y'||!drag.mouse)return;
     event.preventDefault();scroller.setPointerCapture(event.pointerId);blockedClick=performance.now()+350;
@@ -248,7 +257,7 @@ function setupScroller(scroller,page,id) {
   // Touch gets browser-native inertia; intercept only an outward pull at top.
   let touch;
   scroller.addEventListener('touchstart',event=>{if(canRefresh&&scroller.scrollTop===0&&!refreshTimer&&event.touches.length===1){touch={x:event.touches[0].clientX,y:event.touches[0].clientY,offset:0};}else touch=null;},{passive:true});
-  scroller.addEventListener('touchmove',event=>{if(!touch)return;const dx=event.touches[0].clientX-touch.x,dy=event.touches[0].clientY-touch.y;if(dy>7&&dy>Math.abs(dx)*1.2&&scroller.scrollTop===0){if(event.cancelable)event.preventDefault();touch.offset=pull(dy/(phone.clientWidth/W));blockedClick=performance.now()+350;}},{passive:false});
+  scroller.addEventListener('touchmove',event=>{if(!touch)return;const dx=event.touches[0].clientX-touch.x,dy=event.touches[0].clientY-touch.y;if(dy>7&&dy>Math.abs(dx)*1.2&&scroller.scrollTop===0){if(event.cancelable)event.preventDefault();touch.offset=pull(dy/(screenScale()));blockedClick=performance.now()+350;}},{passive:false});
   scroller.addEventListener('touchend',()=>{if(touch?.offset)finishPull(touch.offset,false);touch=null;},{passive:true});
   scroller.addEventListener('touchcancel',()=>{if(touch?.offset)finishPull(touch.offset,true);touch=null;},{passive:true});
 }
@@ -256,14 +265,17 @@ function setupHorizontal(element) {
   if(element.classList.contains('banner-carousel'))return;
   let drag;
   element.addEventListener('pointerdown',event=>{if(event.pointerType==='mouse'&&event.button===0)drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:element.scrollLeft};});
-  element.addEventListener('pointermove',event=>{if(!drag||event.pointerId!==drag.id)return;const dx=event.clientX-drag.x;if(Math.abs(dx)<7||Math.abs(event.clientY-drag.y)>Math.abs(dx))return;element.setPointerCapture(event.pointerId);event.preventDefault();blockedClick=performance.now()+350;element.scrollLeft=drag.left-dx/(phone.clientWidth/W);});
+  element.addEventListener('pointermove',event=>{if(!drag||event.pointerId!==drag.id)return;const dx=event.clientX-drag.x;if(Math.abs(dx)<7||Math.abs(event.clientY-drag.y)>Math.abs(dx))return;element.setPointerCapture(event.pointerId);event.preventDefault();blockedClick=performance.now()+350;element.scrollLeft=drag.left-dx/(screenScale());});
   element.addEventListener('pointerup',()=>drag=null);element.addEventListener('pointercancel',()=>drag=null);
 }
 function setupBanner(banner) {
   const track=banner.firstElementChild;let index=0,drag,lastInteraction=0;
-  function settle(next){index=Math.max(0,Math.min(1,next));track.style.transitionDuration=reducedMotion?'0ms':'280ms';track.style.transform=`translateX(${-index*359}px)`;}
+  const offsetFor=(offset=0)=>adaptiveViewport
+    ? `calc(${-index*100}% + ${offset}px)`
+    : `${-index*359+offset}px`;
+  function settle(next){index=Math.max(0,Math.min(1,next));track.style.transitionDuration=reducedMotion?'0ms':'280ms';track.style.transform=`translateX(${offsetFor()})`;}
   banner.addEventListener('pointerdown',event=>{if(event.button>0)return;drag={id:event.pointerId,x:event.clientX,y:event.clientY,dx:0};lastInteraction=performance.now();});
-  banner.addEventListener('pointermove',event=>{if(!drag||drag.id!==event.pointerId)return;const dx=(event.clientX-drag.x)/(phone.clientWidth/W);if(Math.abs(dx)<7||Math.abs(event.clientY-drag.y)>Math.abs(dx))return;event.preventDefault();banner.setPointerCapture(event.pointerId);blockedClick=performance.now()+350;drag.dx=dx;track.style.transitionDuration='0ms';track.style.transform=`translateX(${-index*359+dx*.8}px)`;});
+  banner.addEventListener('pointermove',event=>{if(!drag||drag.id!==event.pointerId)return;const dx=(event.clientX-drag.x)/(screenScale());if(Math.abs(dx)<7||Math.abs(event.clientY-drag.y)>Math.abs(dx))return;event.preventDefault();banner.setPointerCapture(event.pointerId);blockedClick=performance.now()+350;drag.dx=dx;track.style.transitionDuration='0ms';track.style.transform=`translateX(${offsetFor(dx*.8)})`;});
   function end(event){if(!drag)return;const dx=drag.dx;drag=null;settle(event.type==='pointercancel'?index:index+(Math.abs(dx)>50?(dx<0?1:-1):0));}
   banner.addEventListener('pointerup',end);banner.addEventListener('pointercancel',end);
   if(!reducedMotion)setInterval(()=>{if(!drag&&performance.now()-lastInteraction>6500&&!document.hidden&&state.main==='discover'&&state.channel.discover===0)settle(1-index);},6500);
@@ -296,5 +308,9 @@ document.addEventListener('keydown',event=>{
   if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();pages.get(state.main).setChannel?.(state.channel[state.main]+(event.key==='ArrowRight'?1:-1));}
   if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();activeScroller()?.scrollBy({top:event.key==='ArrowDown'?260:-260,behavior:reducedMotion?'instant':'smooth'});}
 });
-const resize=()=>{screen.style.transform=`scale(${phone.clientWidth/W})`;};new ResizeObserver(resize).observe(phone);resize();
+if (!adaptiveViewport) {
+  const resize=()=>{screen.style.transform=`scale(${screenScale()})`;};
+  new ResizeObserver(resize).observe(phone);
+  resize();
+}
 switchMain(state.main);

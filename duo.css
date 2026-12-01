@@ -1,0 +1,256 @@
+/* The original app DOM is shared with replica.html. These rules only apply at this entry. */
+:root:has(.duo-preview) {
+  overflow: auto;
+  background: #f1f4f8;
+  color: #14243a;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+}
+body.duo-preview { overflow: visible; background: transparent; }
+.duo-top { padding: 14px max(20px, calc((100vw - 1400px)/2)); background: #fff; border-bottom: 1px solid #e0e7ef; display: flex; justify-content: space-between; align-items: center; }
+.duo-top strong { font-size: 16px; }
+.duo-preview a { color: #1359bf; text-decoration: none; }
+.duo-top a, .duo-intro > a { font-size: 13px; white-space: nowrap; }
+.duo-workspace { max-width: 1440px; margin: auto; padding: 30px 20px 25px; }
+.duo-intro { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 19px; }
+.duo-intro h1 { font-size: clamp(27px, 4vw, 53px); letter-spacing: -.045em; line-height: 1.12; }
+.duo-intro p { color: #50617b; margin-top: 9px; line-height: 1.5; font-size: 14px; }
+.duo-workbench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 282px); gap: 15px; align-items: start; }
+.duo-preview-card, .duo-inspector, .duo-guidelines { border: 1px solid #dae4ee; border-radius: 18px; background: #fff; overflow: hidden; }
+.duo-toolbar, .duo-stage-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 13px; flex-wrap: wrap; }
+.duo-poses, .duo-actions { display: flex; gap: 4px; align-items: center; }
+.duo-poses { padding: 4px; background: #edf2f8; border-radius: 12px; }
+.duo-toolbar button, .duo-channel-arrows button { padding: 7px 10px; border-radius: 8px; min-height: 35px; font-size: 13px; white-space: nowrap; }
+.duo-toolbar button[aria-pressed="true"] { color: #123d74; background: white; box-shadow: 0 2px 7px #132d5517; font-weight: 700; }
+.duo-actions button, .duo-channel-arrows button { background: #edf2f8; color: #345372; }
+.duo-actions #duo-play { background: #e4efff; color: #0b4cae; font-weight: 700; }
+.duo-stage {
+  height: clamp(332px, 57vw, 660px); max-height: max(300px, calc(100svh - 312px)); display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(ellipse at 45% 8%, #fbfdff 8%, #dbe7f5 90%); border-block: 1px solid #e1e9f3;
+}
+.duo-phone.phone {
+  width: var(--duo-preview-w, 570.6px); height: var(--duo-preview-h, 401.4px); aspect-ratio: auto;
+  border-radius: calc(54px * var(--duo-scale, .6)); background: #141a24; box-shadow: 0 0 0 1.5px #263648, 0 14px 39px #233a5d42;
+  overflow: hidden;
+}
+.duo-plane {
+  position: absolute; inset: 0 auto auto 0; width: var(--duo-screen-w, 951px); height: var(--duo-screen-h, 669px);
+  transform: scale(var(--duo-scale, .6)); transform-origin: top left; background: #e4e9ef;
+}
+.duo-phone .screen {
+  --duo-rail: 84px;
+  --duo-status: 0px;
+  --duo-home: 34px;
+  --duo-nav: 0px;
+  --duo-start: 0px;
+  --duo-end: var(--duo-rail);
+  --duo-title: 60px;
+  --duo-division: 32px;
+  --duo-book-left: calc(var(--duo-screen-w, 951px) / 2 - var(--duo-division) / 2);
+  --duo-book-right: calc(var(--duo-screen-w, 951px) / 2 + var(--duo-division) / 2);
+  inset: 0; width: auto; height: auto; background: #edf2f8; container-type: inline-size;
+}
+.duo-phone[data-bars="horizontal"] .screen { --duo-rail: 0px; --duo-status: 48px; --duo-nav: 57px; }
+.duo-phone[data-pane="left"] .screen { right: 50%; --duo-start: var(--duo-rail); --duo-end: 0px; }
+.duo-phone[data-pane="right"] .screen { left: 50%; }
+.duo-companion { position: absolute; inset: 0; display: grid; place-items: center; background: #dce5ee; color: #546982; font-weight: 650; }
+.duo-phone[data-pane="left"] .duo-companion { left: 50%; border-left: 2px solid #bdcbd9; }
+.duo-phone[data-pane="right"] .duo-companion { right: 50%; border-right: 2px solid #bdcbd9; }
+.duo-system {
+  position: absolute; inset: 12px 0 auto auto; width: var(--duo-rail); z-index: 69;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; color: #233147; font: 700 12px/1.1 -apple-system, sans-serif; pointer-events: none;
+}
+.duo-system > span { display: flex; align-items: end; gap: 4px; }
+.duo-phone[data-pane="left"] .duo-system { left: 0; right: auto; }
+.duo-island { display: none; width: 36px; height: 11px; border-radius: 20px; background: #161d28; }
+.duo-phone[data-display="outer"] .duo-island { display: block; }
+.duo-signal { width: 11px; height: 8px; background: currentColor; clip-path: polygon(0 100%, 0 75%, 28% 75%, 28% 53%, 58% 53%, 58% 28%, 100% 28%, 100% 100%); }
+.duo-battery { width: 16px; height: 8px; border-radius: 2px; border: 1px solid currentColor; background: linear-gradient(currentColor, currentColor) center/10px 4px no-repeat; }
+.duo-phone[data-bars="horizontal"] .duo-system {
+  inset: 0 0 auto; width: auto; height: var(--duo-status); padding: 0 29px;
+  flex-direction: row; justify-content: space-between; font-size: 14px; background: #edf2f8;
+}
+.duo-gesture { position: absolute; z-index: 88; left: 50%; bottom: 11px; width: 111px; height: 5px; border-radius: 8px; background: #162438; transform: translateX(-50%); pointer-events: none; }
+.duo-safe-outline {
+  display: none; position: absolute; z-index: 89; pointer-events: none; border: 2px dashed #0a65d69c;
+  inset: var(--duo-status) var(--duo-end) calc(var(--duo-home) + var(--duo-nav)) var(--duo-start);
+}
+.duo-phone[data-guides="on"] .duo-safe-outline { display: block; }
+.duo-fold-line { position: absolute; pointer-events: none; z-index: 92; }
+.duo-phone[data-fold="book"] .duo-fold-line {
+  left: 50%; top: 0; bottom: 0; width: 32px; transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, #1b385d1a, transparent);
+}
+.duo-phone[data-fold="table"] .duo-fold-line {
+  top: 50%; left: 0; right: 0; height: 32px; transform: translateY(-50%);
+  background: linear-gradient(transparent, #1b385d1a, transparent);
+}
+.duo-phone[data-guides="on"] .duo-fold-line { outline: 1px dashed #a35b00; background-color: #ffb54322; }
+.duo-phone .page-host { inset: var(--duo-status) var(--duo-end) calc(var(--duo-home) + var(--duo-nav)) var(--duo-start); overflow: visible; }
+.duo-phone .main-page { overflow: visible; }
+.duo-phone .status-bar { display: none; }
+.duo-phone .app-header { height: var(--duo-title); }
+.duo-phone .tab-viewport, .duo-phone .plain-scroll { top: var(--duo-title); }
+.duo-phone .tab-panel { flex-basis: 100%; width: 100%; }
+.duo-phone .select-page .tab-panel > .scroll-content { padding-top: 0; }
+.duo-phone .select-page .app-header { background: #fff; }
+.duo-phone .select-page.light-header .channel-tab { color: #686b6d; }
+.duo-phone .select-page.light-header .channel-tab.active, .duo-phone .select-page.light-header .header-tools { color: #131616; }
+.duo-phone .channel-tabs { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.duo-phone .header-tools { flex-shrink: 0; gap: 4px; }
+.duo-phone .header-tools .icon-button, .duo-phone .rx-back { width: 44px; height: 44px; flex: none; }
+.duo-phone[data-bars="side"] .header-tools, .duo-phone[data-bars="side"] .rx-back {
+  position: absolute; top: 68px; left: calc(100% + (var(--duo-rail) - 44px) / 2); right: auto; margin: 0;
+  display: flex; flex-direction: column; align-items: center; width: 44px; gap: 4px; z-index: 26;
+}
+.duo-phone[data-display="outer"] .header-tools, .duo-phone[data-display="outer"] .rx-back { top: 77px; }
+.duo-phone[data-pane="left"] .header-tools, .duo-phone[data-pane="left"] .rx-back { right: calc(100% + (var(--duo-rail) - 44px) / 2); left: auto; }
+.duo-phone[data-bars="side"] .rx-back { justify-content: center; background: #fff9; border-radius: 50%; }
+.duo-phone[data-bars="side"] .header-tools button { border-radius: 50%; background: #fff9; }
+.duo-phone[data-bars="side"] .icon-button svg { width: 21px; height: 21px; }
+.duo-phone[data-bars="side"] .bottom-nav {
+  inset: auto 6px calc(var(--duo-home) + 5px) auto; width: calc(var(--duo-rail) - 12px); height: auto; padding: 5px;
+  grid-template: repeat(5, 44px) / 1fr; gap: 3px; border: 1px solid #fff; border-radius: 28px;
+  background: #ffffffb0; box-shadow: 0 3px 16px #2942651f;
+}
+.duo-phone[data-pane="left"] .bottom-nav { left: 6px; right: auto; }
+.duo-phone .bottom-nav button { justify-content: center; padding: 0; gap: 0; border-radius: 16px; }
+.duo-phone .bottom-nav button.active { background: #e2edfe; }
+.duo-phone .bottom-nav img { width: 25px; height: 25px; mix-blend-mode: multiply; }
+.duo-phone[data-bars="horizontal"] .bottom-nav { inset: auto 12px calc(var(--duo-home) + 4px); height: calc(var(--duo-nav) - 8px); border-radius: 24px; }
+.duo-phone .screen:has(.rx-route:not([hidden])) :is(.bottom-nav,.page-host .header-tools) { visibility: hidden; }
+.duo-phone .rx-route, .duo-phone .category-page { inset: var(--duo-status) var(--duo-end) var(--duo-home) var(--duo-start); }
+.duo-phone .category-page > header { height: var(--duo-title); }
+.duo-phone .category-body { top: var(--duo-title); }
+.duo-phone .toast { bottom: calc(var(--duo-home) + var(--duo-nav) + 15px); max-width: calc(100% - var(--duo-rail) - 30px); white-space: normal; text-align: center; }
+.duo-phone .icon-button, .duo-phone .collection-actions button { min-height: 44px; }
+.duo-phone .search-field, .duo-phone .banner-carousel { width: calc(100% - 32px); max-width: none; }
+.duo-phone .banner-carousel { height: auto; aspect-ratio: 359/202; }
+.duo-phone .banner-track { width: 100%; }
+.duo-phone .banner-track img { width: 100%; height: 100%; }
+.duo-phone .shop-banner { padding-top: 0; }
+.duo-phone .shop-banner img, .duo-phone .charging-card > img, .duo-phone .store > img { width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; }
+.duo-phone .shop-banner img { object-fit: contain; }
+.duo-phone .car-model > img, .duo-phone .car-placeholder > img { width: 100%; object-fit: contain; }
+.duo-phone .store strong { white-space: normal; }
+.duo-phone .rx-garage-picker { min-width: 0; }
+.duo-phone .rx-form { min-width: 0; }
+.duo-phone .rx-footer { padding-bottom: 12px; }
+.duo-phone .rx-close { width: 44px; height: 44px; }
+.duo-phone .rx-sheet-layer { align-items: center; justify-content: center; padding: 18px 18px calc(var(--duo-home) + 10px); }
+.duo-phone .rx-sheet { width: min(100%, 490px); max-height: 100%; border-radius: 25px; }
+.duo-phone .resource-sheet { top: 50%; left: 50%; bottom: auto; right: auto; width: min(360px, calc(100% - 24px)); transform: translate(-50%, -50%); animation: none; }
+.duo-phone[data-display="outer"] .rx-sheet-layer { align-items: end; }
+.duo-phone[data-display="outer"] .rx-sheet { padding-right: 64px; }
+.duo-phone[data-display="outer"] .rx-close { right: 8px; top: 12px; background: #edf2f9; border-radius: 50%; }
+.duo-phone[data-short="true"] .header-tools > button:not(.duo-overflow-toggle) { display: none; }
+.duo-phone .header-tools .duo-overflow-toggle { display: none; }
+.duo-phone[data-short="true"] .header-tools .duo-overflow-toggle { display: grid; }
+.duo-phone[data-short="true"] .header-tools[data-open] { width: 56px; padding: 5px; margin-left: -6px; background: #f7fbff; border-radius: 24px; box-shadow: 0 6px 20px #263a6030; }
+.duo-phone[data-short="true"] .header-tools[data-open] > button { display: grid; }
+.duo-phone .app-header:has(.header-tools[data-open]) { z-index: 40; }
+.duo-phone .channel-tab { min-height: 44px; }
+
+/* Regular-width layouts use the original content and controls. */
+.duo-phone[data-width="regular"] .discover-promo { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; padding: 10px 16px 14px; }
+.duo-phone[data-width="regular"] .discover-promo .search-field { grid-column: 1/-1; width: 100%; margin: 0; }
+.duo-phone[data-width="regular"] .discover-promo .banner-carousel { width: 100%; margin: 0; }
+.duo-phone[data-width="regular"] .quick-rail { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-content: start; gap: 10px; overflow: visible; margin: 0; padding: 0; }
+.duo-phone[data-width="regular"] .quick-action { width: auto; }
+.duo-phone[data-width="regular"] .quick-action img { margin: auto; width: min(65px,100%); height: auto; }
+.duo-phone[data-width="regular"] .tab-panel:not(.single-layout) .feed-column { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+.duo-phone[data-width="regular"] .posts { max-width: 690px; margin-inline: auto; }
+.duo-phone[data-width="regular"] .shop-banner img { max-height: 295px; }
+.duo-phone[data-width="regular"] .products { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.duo-phone[data-width="regular"] .product img { height: auto; aspect-ratio: 1; }
+.duo-phone[data-width="regular"] .collection-intro { padding-top: 34px; height: auto; min-height: 155px; }
+.duo-phone[data-width="regular"] .collection-car { width: 100%; max-height: 365px; object-fit: contain; }
+.duo-phone[data-width="regular"] .car-content { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); grid-template-rows: auto auto auto auto; align-items: start; gap: 5px 12px; }
+.duo-phone[data-width="regular"] .car-content > :is(.car-top,.range,.car-model,.car-caption) { grid-column: 1; }
+.duo-phone[data-width="regular"] .car-content > .car-top { grid-row: 1; }
+.duo-phone[data-width="regular"] .car-content > .range { grid-row: 2; }
+.duo-phone[data-width="regular"] .car-content > .car-model { grid-row: 3; }
+.duo-phone[data-width="regular"] .car-content > .car-caption { grid-row: 4; }
+.duo-phone[data-width="regular"] .car-content > .control-rail { grid-area: 1 / 2 / span 2; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 0 15px; }
+.duo-phone[data-width="regular"] .car-content > .info-grid { grid-area: 3 / 2; }
+.duo-phone[data-width="regular"] .car-content > .rail-indicator { display: none; }
+.duo-phone[data-width="regular"] .car-content > :is(.settings-list,.car-more,.rx-garage-content) { grid-column: 1/-1; }
+.duo-phone[data-width="regular"] .service-content { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 10px 16px; }
+.duo-phone[data-width="regular"] .service-content > .section-title { margin: 0; }
+.duo-phone[data-width="regular"] .service-content > :nth-child(1) { grid-area: 1 / 1; }
+.duo-phone[data-width="regular"] .service-content > .charging-card { grid-area: 2 / 1 / span 3; }
+.duo-phone[data-width="regular"] .service-content > :nth-child(3) { grid-area: 1 / 2; }
+.duo-phone[data-width="regular"] .service-content > .maintenance { grid-area: 2 / 2; }
+.duo-phone[data-width="regular"] .service-content > :nth-child(5) { grid-area: 3 / 2; }
+.duo-phone[data-width="regular"] .service-content > .store { grid-area: 4 / 2; }
+.duo-phone[data-width="regular"] .service-content > :is(:nth-child(7),.service-grid) { grid-column: 1/-1; }
+.duo-phone[data-width="regular"] .mine-content { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; align-items: start; }
+.duo-phone[data-width="regular"] .mine-content > .shortcuts { margin: 0; align-self: center; }
+.duo-phone[data-width="regular"] .mine-content .settings-list { margin: 0; }
+.duo-phone[data-width="regular"] .rx-route[data-route="stations"] .rx-scroll { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; align-items: start; align-content: start; }
+.duo-phone[data-width="regular"] .rx-route[data-route="stations"] .rx-map { grid-area: 1 / 2 / span 2; height: 310px; position: sticky; top: 0; }
+.duo-phone[data-width="regular"] .rx-route[data-route="stations"] .rx-stations { grid-area: 2 / 1; }
+.duo-phone[data-width="regular"] :is([data-route="article"],[data-route="booking-form"],[data-route="checkout"],[data-route="payment"]) .rx-scroll { width: min(100%, 610px); margin-inline: auto; }
+.duo-phone[data-width="regular"] .rx-category-products { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-content: start; gap: 10px; }
+.duo-phone[data-width="regular"] .rx-category-products > h2 { grid-column: 1/-1; }
+
+.duo-phone[data-fold="book"] :is(.car-content,.service-content,.mine-content,.discover-promo,.rx-route[data-route="stations"] .rx-scroll) {
+  grid-template-columns: minmax(0,calc(var(--duo-book-left) - 17px)) minmax(0,1fr);
+  column-gap: var(--duo-division);
+}
+.duo-phone[data-fold="book"] .car-content { grid-template-columns: minmax(0,var(--duo-book-left)) minmax(0,1fr); }
+.duo-phone[data-fold="book"] .car-content > :is(.settings-list,.car-more,.rx-garage-content) { grid-column: 2; margin-left: 0; }
+.duo-phone[data-fold="book"] .discover-promo .search-field { grid-column: 1; }
+.duo-phone[data-fold="book"] .discover-promo .banner-carousel { grid-column: 1; }
+.duo-phone[data-fold="book"] .discover-promo .quick-rail { grid-area: 1 / 2 / span 2; }
+.duo-phone[data-fold="book"] .tab-panel:not(.single-layout) .feed-grid { grid-template-columns: minmax(0,calc(var(--duo-book-left) - 16px)) minmax(0,1fr); column-gap: var(--duo-division); }
+.duo-phone[data-fold="book"] .service-content > :is(:nth-child(7),.service-grid) { grid-column: 1; }
+.duo-phone[data-fold="book"] .title-bar { padding-right: max(16px, calc(100% - var(--duo-book-left))); }
+.duo-phone[data-fold="book"] .rx-sheet-layer { padding-left: calc(var(--duo-book-right) + 9px); padding-right: 12px; }
+.duo-phone[data-fold="book"] .resource-sheet { left: calc((100% + var(--duo-book-right))/2); }
+.duo-phone[data-fold="book"] .rx-route:not([data-route="stations"]) :is(.rx-scroll,.rx-footer,.rx-tabs) {
+  width: calc(100% - var(--duo-book-right)); margin: 0 0 0 auto;
+}
+.duo-phone[data-fold="book"] .collection-actions { left: var(--duo-book-right); }
+.duo-phone[data-fold="table"] .rx-sheet-layer { align-items: start; padding-top: calc(var(--duo-screen-h)/2 + var(--duo-division)/2 + 9px); }
+.duo-phone[data-fold="table"] .resource-sheet { top: 71%; }
+.duo-phone[data-fold="table"] .car-content > .control-rail { grid-area: 5 / 1 / auto / -1; margin-top: 20px; }
+.duo-phone[data-fold="table"] .car-content > .info-grid { grid-area: 6 / 1 / auto / -1; }
+.duo-phone[data-fold="table"] .car-content > :is(.car-top,.range,.car-model,.car-caption) { grid-column: 1/-1; }
+.duo-phone[data-fold="table"] .car-content > .car-model, .duo-phone[data-fold="table"] .car-model > img { height: 156px; }
+
+.duo-stage-footer strong, .duo-stage-footer small { display: block; }
+.duo-stage-footer strong { font-size: 13px; color: #263e62; }
+.duo-stage-footer small, .duo-stage-footer label { margin-top: 3px; font-size: 11px; color: #536883; }
+.duo-stage-footer label { display: flex; align-items: center; gap: 4px; }
+.duo-stage-footer input { accent-color: #1359bf; }
+.duo-inspector { padding: 15px; }
+.duo-current { display: grid; gap: 4px; padding: 12px; border-radius: 13px; background: #edf4fd; }
+.duo-current span,.duo-current small { font-size: 12px; color: #4b6383; }
+.duo-current strong { font-size: 19px; line-height: 1.2; }
+.duo-channel-arrows { display: flex; gap: 6px; padding-top: 9px; }
+.duo-channel-arrows button:disabled { opacity: .45; }
+.duo-inspector .rx-journeys { margin-top: 12px; }
+.duo-inspector .rx-journeys button { background: #f2f5f9; min-height: 39px; color: #263e5a; }
+.duo-inspector .rx-journeys button span { color: #4b6483; }
+.duo-advice { margin-top: 14px; padding-top: 13px; border-top: 1px solid #e3eaf3; }
+.duo-advice h2 { font-size: 15px; margin: 0 0 5px; }
+.duo-advice p,.duo-guidelines p { color: #4c6078; font-size: 13px; line-height: 1.64; }
+.duo-advice p + p { margin-top: 9px; }
+.duo-guidelines { margin-top: 18px; padding: 17px 18px; }
+.duo-guidelines h2 { font-size: 19px; }
+.duo-guidelines > div { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-top: 12px; }
+.duo-guidelines article { background: #f3f6fb; border-radius: 12px; padding: 12px; }
+.duo-guidelines h3 { font-size: 14px; margin: 0 0 5px; }
+.duo-guidelines a, .duo-guidelines summary { font-size: 12px; }
+.duo-guidelines article a { display: inline-block; margin-top: 7px; }
+.duo-guidelines details { margin-top: 12px; }
+.duo-guidelines details p { margin-top: 6px; }
+.duo-guidelines summary { cursor: pointer; color: #1558a8; }
+@media (max-width: 760px) {
+  .duo-workspace { padding: 19px 10px; }
+  .duo-workbench, .duo-guidelines > div { grid-template-columns: 1fr; }
+  .duo-intro { align-items: start; }
+  .duo-intro > a { display: none; }
+  .duo-stage { height: clamp(300px, 84vw, 520px); }
+  .duo-toolbar button { font-size: 12px; padding-inline: 8px; }
+}
