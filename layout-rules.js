@@ -130,7 +130,7 @@
       columns,
       column,
       feed: cards(160, 5),
-      products: cards(152, 6),
+      products: cards(152, 4), // Each catalog section contains four tiles.
       posts: cards(292, 3),
       platform: classify(os, w, h),
       ratio: (h / w).toFixed(2),

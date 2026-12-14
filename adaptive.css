@@ -324,11 +324,11 @@
 #screen .control b {
   margin: auto;
 }
-#screen .car-content > .settings-list {
+#screen .car-content .settings-list {
   margin-inline: var(--pad);
 }
 #screen .info-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(148px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(164px, 100%), 1fr));
 }
 #screen .service-content,
 #screen .mine-content {
@@ -375,7 +375,7 @@
 }
 #frame[data-short='true'] .discover-promo {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
 }
 #frame[data-short='true'] .discover-search-space {
@@ -384,62 +384,11 @@
 #frame[data-short='true'] .quick-rail {
   width: 100%;
 }
-#frame[data-wide='true'] .car-content {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: auto auto auto auto auto 1fr;
-  align-items: start;
-  gap: 4px 0;
-}
-#frame[data-wide='true']
-  .car-content
-  > :is(.car-top, .range, .car-model, .rail-indicator:not(.control-indicator), .car-caption, .car-more) {
-  grid-column: 1;
-}
-#frame[data-wide='true'] .control-rail {
-  grid-area: 1/2/3;
-  align-self: center;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(59px, 1fr));
-  justify-items: center;
-}
-#frame[data-wide='true'] .control-indicator {
-  display: none;
-}
-#frame[data-wide='true'] .info-grid {
-  grid-area: 3/2/4;
-  align-self: center;
-}
-#frame[data-wide='true'] .car-content > .settings-list {
-  grid-area: 4/2/7;
-}
-#frame[data-wide='true'] .mine-content {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  align-items: start;
-}
-#frame[data-wide='true'] .mine-content > * {
-  margin-top: 0;
-}
-#frame[data-wide='true'] .shortcuts {
-  grid-area: 2/1;
-}
-#frame[data-wide='true'] .mine-content > .settings-list:nth-child(3) {
-  grid-area: 1/2/3;
-}
 #frame[data-wide='true'] .replica-product-body {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   padding-top: var(--head);
-}
-#frame[data-wide='true'] .replica-product-info {
-  grid-column: 2;
-}
-#frame[data-wide='true'] .replica-gallery {
-  position: sticky;
-  top: 0;
 }
 #frame[data-wide='true'] .replica-article-scroll {
   max-width: 700px;
@@ -460,7 +409,7 @@
   gap: 12px;
 }
 #frame[data-wide='true'] .product-rail > button {
-  width: 36%;
+  width: 30%;
   max-width: 120px;
 }
 #frame[data-wide='true'] .shop-section {
@@ -626,16 +575,6 @@
   background: var(--control-fill);
   border-radius: 50%;
 }
-#screen .replica-product-description {
-  grid-column: 1/-1;
-}
-#screen .replica-gallery-dots {
-  top: min(calc(var(--width) - 20px), 520px);
-}
-#frame[data-wide='true'] .replica-gallery-dots {
-  top: calc(var(--head) + min(50% - 20px, 500px));
-  width: 50%;
-}
 #screen .car-more img {
   height: auto;
   aspect-ratio: 1;
@@ -672,28 +611,6 @@
   display: flex;
   gap: 12px;
   min-width: 0;
-}
-#frame[data-wide='true'] .service-content {
-  display: block;
-  columns: 2;
-  column-gap: 20px;
-}
-#frame[data-wide='true'] .service-content > :nth-child(5) {
-  break-before: column;
-  margin-top: 0;
-}
-#frame[data-wide='true'] .service-content > .section-title {
-  margin: 14px 0 10px;
-  break-after: avoid;
-}
-#frame[data-wide='true'] .service-content > .section-title:is(:first-child, :nth-child(5)) {
-  margin-top: 0;
-}
-#frame[data-wide='true'] .service-content > * {
-  break-inside: avoid;
-}
-#frame[data-wide='true'] .product-rail > button {
-  width: 30%;
 }
 #frame[data-narrow='true'] .activity > img {
   width: 36%;
@@ -855,6 +772,588 @@
   height: 310px;
 }
 /* Resize and realign the active panel in one paint, including reduced motion. */
-#frame, #frame #phone, #frame #screen, #screen .tab-track, #screen .tab-panel {
+#frame,
+#frame #phone,
+#frame #screen,
+#screen .tab-track,
+#screen .tab-panel {
   transition-property: none !important;
+}
+
+/* Group each task in a real pane so unrelated rows cannot stretch one another. */
+#screen .pane {
+  display: contents;
+}
+#frame[data-wide='true'] :is(.car-content, .mine-content, .service-content) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+  padding-inline: var(--pad);
+}
+#frame[data-wide='true'] .pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 12px;
+}
+#frame[data-wide='true']
+  .pane
+  > :is(.car-top, .range, .info-grid, .settings-list, .shortcuts, .section-title, .control-rail) {
+  margin: 0;
+}
+#frame[data-wide='true'] .car-content .primary-pane {
+  gap: 4px;
+}
+#frame[data-wide='true'] .car-content .control-rail {
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  overflow: visible;
+}
+#frame[data-wide='true'] .control-rail .control {
+  width: 100%;
+  min-width: 0;
+  min-height: 84px;
+}
+#frame[data-wide='true'] .control b {
+  width: min(100%, 56px);
+  height: auto;
+  aspect-ratio: 1;
+}
+#frame[data-wide='true'] .control span {
+  font-size: 12px;
+}
+#frame[data-wide='true'] .control-indicator {
+  display: none;
+}
+#frame[data-wide='true'] .car-more {
+  grid-area: 2/1;
+  align-self: start;
+  margin: 0 auto;
+  width: min(100%, 560px);
+  gap: 12px;
+}
+#frame[data-wide='true'] .car-content .secondary-pane {
+  grid-row: span 2;
+}
+
+#frame[data-wide='true'] .car-content {
+  grid-template-rows: max-content 1fr;
+}
+#frame[data-wide='true'] .info-grid {
+  grid-template-columns: minmax(170px, 1.15fr) minmax(0, 1fr);
+}
+#frame[data-wide='true'] .info-stack section {
+  padding: 10px 8px;
+}
+#frame[data-wide='true'] .car-model {
+  border-radius: 18px;
+}
+#frame[data-wide='true'] .maintenance {
+  height: auto;
+  min-height: 96px;
+}
+#screen .maintenance > div:first-child {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#frame[data-wide='true'] .mine-content {
+  grid-template-columns: minmax(256px, 2fr) minmax(0, 3fr);
+}
+#frame[data-wide='true'] .mine-content .primary-pane {
+  position: sticky;
+  top: var(--head);
+}
+#frame[data-wide='true'] .shortcuts {
+  grid-template-columns: 1fr;
+}
+#frame[data-rail='true'] .mine-content .primary-pane {
+  min-width: 0;
+}
+#frame[data-wide='true'] .service-grid {
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+}
+#screen .service-content .section-title:has(+ .charging-card) .more {
+  display: none;
+}
+#screen .service-content .section-title:has(+ .maintenance) .more {
+  display: flex;
+}
+#screen .product-rail {
+  min-width: 0;
+}
+#screen .products + .products {
+  margin-top: 16px;
+}
+#frame[data-wide='true'] .category-results .products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(218px, 100%), 1fr));
+  gap: 12px;
+}
+#screen .category-results .product {
+  min-width: 0;
+}
+#frame[data-wide='true'] .category-results .product > p {
+  overflow-wrap: anywhere;
+}
+#screen .gallery-frame {
+  position: relative;
+  min-width: 0;
+}
+#screen .replica-gallery-dots {
+  inset: auto 0 12px;
+}
+#frame[data-wide='true'] .gallery-frame {
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+#frame[data-wide='true'] .replica-gallery {
+  max-height: calc(var(--height) - var(--head) - 106px);
+}
+#frame[data-wide='true'] .replica-product-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#screen .replica-product-description {
+  padding-inline: 0;
+}
+#frame[data-wide='true'] .replica-product-body + .replica-purchase {
+  left: 50%;
+  padding-inline: 16px;
+}
+#frame[data-wide='true'] .replica-purchase button {
+  width: 100%;
+  max-width: 360px;
+}
+#screen .replica-hot,
+#screen .replica-search-results {
+  max-width: 660px;
+}
+#screen .replica-route-bar:has(.replica-query) {
+  margin: auto;
+  max-width: 692px;
+}
+#screen .replica-query {
+  max-width: none;
+}
+#screen .device-campaign {
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+#screen .device-campaign .search-field {
+  grid-column: 1/-1;
+}
+#screen .device-campaign-more {
+  min-height: 0;
+  padding: 24px 16px;
+  background: var(--os-bg);
+  color: var(--font-primary);
+}
+#screen .device-campaign-more h2 {
+  margin: 8px 0;
+}
+#screen .device-campaign-more small {
+  color: var(--os-muted);
+}
+#screen .collection-actions {
+  position: static;
+  padding: 0;
+  margin-top: 20px;
+  height: auto;
+  background: transparent;
+  box-shadow: none;
+  flex-wrap: wrap;
+}
+#screen .collection-actions button {
+  padding-inline: 12px;
+  flex: 1 0 auto;
+}
+#frame[data-wide='true'] .device-campaign,
+#frame[data-short='true'] .device-campaign {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  background: var(--os-bg);
+}
+#frame[data-wide='true'] .device-campaign-hero {
+  max-height: calc(var(--height) - var(--head) - var(--bottom) - 145px);
+}
+#frame[data-wide='true'] .device-campaign-more {
+  max-width: 440px;
+  width: 100%;
+  margin: auto;
+}
+#frame[data-wide='true'] .plaza-content {
+  max-width: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+  padding-inline: var(--pad);
+  align-items: start;
+}
+#frame[data-wide='true'] .plaza-content > :is(.discover-search-space, .brand-cards) {
+  grid-column: 1/-1;
+  margin-inline: 0;
+}
+#frame[data-wide='true'] .plaza-content > .section-title {
+  margin-inline: 0;
+}
+#frame[data-wide='true'] .plaza-content > .section-title:has(+ .topic-list) {
+  grid-area: 3/2;
+}
+#frame[data-wide='true'] .activities {
+  grid-area: 4/1/7;
+  padding: 0;
+}
+#frame[data-wide='true'] .activity {
+  gap: 12px;
+}
+#frame[data-wide='true'] .activity > img {
+  width: 32%;
+  height: auto;
+  aspect-ratio: 4/3;
+}
+#frame[data-wide='true'] .plaza-content > .topic-list {
+  grid-area: 4/2;
+  margin: 0;
+  padding-inline: 0;
+}
+#frame[data-wide='true'] .plaza-image {
+  width: 100%;
+  margin: 0;
+  max-height: 280px;
+  object-fit: contain;
+}
+#frame[data-wide='true'] .brand-cards {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+#frame[data-wide='true'] .brand-cards img {
+  max-height: 150px;
+  object-fit: contain;
+}
+#frame[data-wide='true'] .quick-action:nth-child(n + 4) {
+  transform: translateX(50%);
+}
+#frame[data-wide='true'] .shop-banner {
+  padding-inline: var(--pad);
+  background: transparent;
+}
+#frame[data-wide='true'] .shop-banner img {
+  border-radius: 16px;
+}
+#frame[data-wide='true'] .shop-section {
+  padding-top: 20px;
+}
+#frame[data-wide='true'] .scene-container {
+  gap: 12px;
+}
+#frame[data-wide='true'] [data-scene='stations'] .scene-panel {
+  position: sticky;
+  top: 0;
+}
+#screen .scene-list button {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+#screen .scene-map button {
+  width: max(48px, var(--hit));
+  height: max(48px, var(--hit));
+}
+#screen .scene-map button:nth-child(3) {
+  left: auto;
+  right: 9%;
+}
+#screen .scene-form select {
+  appearance: none;
+  height: 48px;
+  padding-right: 36px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  background-position:
+    right 19px center,
+    right 14px center;
+}
+#frame[data-low='true'] .scene-map {
+  height: 146px;
+}
+#frame[data-low='true'] .scene-score img {
+  max-height: 146px;
+}
+/* Keep side sheets, galleries and inputs reachable in short and square windows. */
+#frame[data-low='true'] .main-page > .app-header .title-bar,
+#frame[data-low='true'] .replica-route-bar,
+#frame[data-low='true'] .category-title {
+  height: 48px;
+}
+#frame[data-low='true'] {
+  --head: calc(48px + var(--top));
+}
+#frame[data-low='true'] .main-page.title-retracted:not(.full-feed-header) {
+  --title-lift: 48px;
+}
+#screen .replica-spec {
+  min-height: 0;
+  height: auto;
+}
+#screen .replica-spec > * {
+  flex-shrink: 0;
+}
+#screen .replica-spec {
+  padding-bottom: max(16px, var(--bottom));
+}
+#screen .replica-comment-form {
+  max-height: calc(100% - var(--top));
+  overflow: auto;
+  max-width: 640px;
+  margin-inline: auto;
+}
+#screen .os7-sheet {
+  bottom: 0;
+  padding-bottom: max(16px, var(--bottom));
+}
+#screen .vehicle-sort-grid {
+  flex: 1;
+  min-height: 0;
+  align-content: start;
+}
+#screen .vehicle-sort-reset {
+  flex: none;
+}
+#frame[data-wide='true'] .replica-spec {
+  inset-block: var(--top) var(--bottom);
+  margin-block: auto;
+  border-radius: 28px;
+  height: fit-content;
+}
+#frame[data-wide='true'] .os7-sheet {
+  bottom: var(--bottom);
+  border-radius: 28px;
+  max-height: calc(100% - var(--top) - var(--bottom) - 8px);
+}
+#frame[data-tight='true'] .bottom-nav {
+  --tab-height: 50px;
+  bottom: var(--bottom);
+}
+#frame[data-tight='true'] .main-page .plain-scroll,
+#frame[data-tight='true'] .tab-viewport {
+  bottom: calc(var(--bottom) + 54px);
+}
+#frame[data-tight='true'] .main-page .scroll-content {
+  padding-bottom: 14px;
+}
+#frame[data-tight='true'] .bottom-nav button {
+  padding: 0;
+  gap: 0;
+}
+#frame[data-tight='true'] #screen:after {
+  display: none;
+}
+#frame[data-tight='true'] .car-top {
+  min-height: 40px;
+}
+#frame[data-tight='true'] .car-model {
+  height: 112px;
+}
+#frame[data-tight='true'] .car-page.car-scrolled .compact-alert {
+  display: none;
+}
+#frame[data-tight='true'] .shop-banner img {
+  max-height: 118px;
+}
+#frame[data-tight='true'] .replica-purchase,
+#frame[data-tight='true'] .replica-article-actions {
+  height: calc(var(--bottom) + var(--hit) + 8px) !important;
+}
+#frame[data-tight='true'] .replica-product-body,
+#frame[data-tight='true'] .replica-article-scroll {
+  bottom: calc(var(--bottom) + var(--hit) + 8px);
+}
+#screen :is(button, input, select, textarea) {
+  min-width: var(--hit);
+  min-height: var(--hit);
+}
+#screen .os7-search-box,
+#screen .replica-query {
+  min-height: var(--hit);
+}
+#screen .car-top {
+  min-height: var(--hit);
+}
+#screen .temperature {
+  margin-top: 10px;
+}
+#screen .temperature strong {
+  font-size: 22px;
+  letter-spacing: -0.6px;
+}
+#screen .climate {
+  padding-inline: 9px;
+}
+#screen .climate header {
+  gap: 4px;
+}
+#screen .climate header span {
+  flex: 1;
+}
+#screen .temperature button {
+  flex: none;
+}
+
+#screen .charging-actions button {
+  min-height: 64px;
+}
+#screen .control {
+  min-height: 84px;
+}
+#screen .settings-item {
+  min-height: 64px;
+}
+#screen .replica-article-actions {
+  height: calc(var(--bottom) + 60px);
+}
+#screen .replica-article-scroll {
+  bottom: calc(var(--bottom) + 60px);
+}
+#screen .replica-spec-close {
+  line-height: var(--hit);
+  z-index: 1;
+}
+#screen .replica-spec-heading {
+  padding-right: var(--hit);
+}
+#screen .header-tools .icon-button {
+  flex: none;
+}
+#screen .filter-tools {
+  flex: none;
+}
+#screen .brand-options {
+  min-width: 0;
+}
+
+#frame[data-short='true'] .device-campaign-hero {
+  max-height: max(132px, calc(var(--height) - var(--head) - var(--bottom) - 146px));
+}
+#frame[data-short='true'] .device-campaign-more {
+  padding-block: 8px;
+}
+#frame[data-short='true'] .collection-actions {
+  margin-top: 8px;
+}
+#frame[data-short='true'] .replica-gallery {
+  max-height: calc(var(--height) - var(--bottom) - 80px);
+}
+#frame[data-short='true'] .car-content .primary-pane {
+  display: grid;
+  grid-template-columns: 40% 60%;
+  padding-inline: var(--pad);
+  align-content: start;
+}
+#frame[data-short='true'] .primary-pane .car-model {
+  grid-area: 1/2/4/3;
+  height: 138px;
+}
+#frame[data-short='true'] .primary-pane .rail-indicator {
+  display: none;
+}
+#frame[data-short='true'] .primary-pane .car-caption {
+  grid-column: 1/-1;
+}
+#frame[data-short='true'] .car-content .car-top,
+#frame[data-short='true'] .car-content .range {
+  margin-inline: 0;
+}
+#frame[data-short='true'] .car-content .control-rail {
+  margin: 6px auto 0;
+  max-width: 640px;
+}
+#frame[data-short='true'] :is(.charging-card, .store) > img {
+  max-height: 152px;
+}
+#frame[data-short='true'] .category-results .products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#screen .temperature {
+  gap: 2px;
+}
+#screen .replica-fact {
+  height: auto;
+  min-height: var(--hit);
+}
+#frame[data-wide='true'] .device-campaign {
+  min-height: calc(var(--height) - var(--head) - var(--bottom) - 92px);
+  align-content: center;
+}
+#frame[data-rail='true'] .device-campaign {
+  min-height: calc(var(--height) - var(--head) - var(--bottom) - 24px);
+}
+#screen .replica-product-info summary {
+  min-height: var(--hit);
+  align-content: center;
+  cursor: pointer;
+}
+
+#frame[data-narrow='true'] .category-body > nav {
+  width: 78px;
+}
+#frame[data-narrow='true'] .category-results {
+  padding-right: 8px;
+}
+#frame[data-narrow='true'] .category-results .product {
+  grid-template-columns: 56px minmax(0, 1fr);
+  column-gap: 8px;
+  overflow-wrap: anywhere;
+}
+#frame[data-narrow='true'] .category-results .product > img {
+  width: 56px;
+  height: 56px;
+}
+#screen .feed-column > .feed-card:last-child {
+  order: 1;
+}
+#screen .feed-meta {
+  min-width: 0;
+}
+#screen .os7-menu {
+  max-height: calc(100% - var(--top) - var(--bottom) - 8px);
+}
+#screen .replica-history button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#screen .replica-comment-form {
+  padding-bottom: max(var(--bottom), 16px);
+}
+#screen .resource-sheet {
+  max-height: calc(100% - var(--top) - var(--bottom) - 12px);
+  top: calc(50% + (var(--top) - var(--bottom)) / 2);
+}
+/* Static light assets cannot determine the ink color in the surrounding dark chrome. */
+[data-theme='dark'] #screen :is(.door-pill, .charge-pill, .range small, .compact-alert) {
+  background: var(--control-fill);
+  color: var(--font-primary);
+}
+[data-theme='dark'] #screen .control.selected b,
+[data-theme='dark'] #screen .collection-actions button:last-child {
+  background: #1557c9;
+  color: white;
+}
+[data-theme='dark'] #screen .replica-route:has(.replica-product-body) .status-bar {
+  color: var(--font-primary);
+  background: var(--os-card);
+}
+[data-theme='dark'] #screen .range strong {
+  color: var(--font-primary);
+}
+[data-theme='dark'] #screen .replica-route:has(.replica-product-body) .replica-product-nav {
+  color: var(--font-primary);
 }

@@ -12,8 +12,8 @@
     <link rel="stylesheet" href="./os7-refinement.css?v=20261214" />
     <link rel="stylesheet" href="./os7-routes.css?v=20261124-nav" />
     <link rel="stylesheet" href="./os7-components.css?v=20261125-search-glass" />
-    <link rel="stylesheet" href="./workbench.css" />
-    <link rel="stylesheet" href="./adaptive.css" />
+    <link rel="stylesheet" href="./workbench.css?v=20261214-review3" />
+    <link rel="stylesheet" href="./adaptive.css?v=20261214-review3" />
   </head>
   <body class="os7-preview" data-theme="light" data-light="balanced" data-motion="full">
     <header class="studio-bar ui">
@@ -146,9 +146,16 @@
           <p id="help"></p>
           <div id="measurement" hidden>
             <div class="row"><strong id="elementName"></strong><button id="pin" class="link">锁定</button></div>
-            <div id="geometry"></div>
-            <p id="implementation"></p>
             <code id="selector"></code>
+            <div id="geometry"></div>
+            <div id="implementation">
+              <h3>当前适配 <small>HIMA 项目规则</small></h3><p id="how"></p>
+              <h3>设计原因</h3><p id="why"></p>
+              <h3>验收要点</h3><p id="accept"></p>
+              <h3>原生选型建议</h3><p id="native"></p>
+              <h3>依据 <small>平台参考与项目取值分开</small></h3><div id="evidence"></div>
+            </div>
+            <details><summary>坐标、内距与样式 · 网页实测</summary><div id="styles"></div></details>
             <div class="row">
               <button class="link" id="parentModule">上一级</button
               ><button class="link" id="copySpec">复制规格</button>
@@ -192,11 +199,12 @@
     <div id="notice" role="status" hidden></div>
     <script src="./reference.js?v=20261214"></script>
     <script src="./os7-motion.js?v=20261102"></script>
-    <script src="./os7-media.js?v=20261103-images"></script>
-    <script src="./os7.js?v=20261214"></script>
-    <script src="./os7-routes.js?v=20261214"></script>
-    <script src="./layout-rules.js"></script>
+    <script src="./os7-media.js?v=20261214-review3"></script>
+    <script src="./os7.js?v=20261214-review3"></script>
+    <script src="./os7-routes.js?v=20261214-review3"></script>
+    <script src="./layout-rules.js?v=20261214-review3"></script>
     <script src="./scenarios.js"></script>
-    <script src="./workbench.js"></script>
+    <script src="./component-rules.js?v=20261214-review3"></script>
+    <script src="./workbench.js?v=20261214-review3"></script>
   </body>
 </html>

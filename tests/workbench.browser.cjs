@@ -25,7 +25,44 @@ const assert = require('node:assert/strict');
     const [download] = await Promise.all([p.waitForEvent('download'), click('#exportSpec')]);
     const spec = JSON.parse(require('node:fs').readFileSync(await download.path()));
     assert(spec.visible.length > 5 && spec.selected.width > 0 && spec.selected.rowWidths.length === 5);
+    assert(spec.modules.length > spec.visible.length && spec.modules.some((m) => m.ruleId === 'car.more'));
+    assert.equal(spec.selected.ruleId, 'car.controls');
+    assert.match(spec.selected.how, /横滑/);
+    assert(
+      spec.visible.every(
+        (item) => item.how && item.why && item.accept && item.nativeSuggestion && item.sources.length >= 2,
+      ),
+    );
+    assert.equal(await value('#why'), spec.selected.why);
+    assert.equal(await value('#accept'), spec.selected.accept);
+    await p.selectOption('#device', 'xt');
+    await p.waitForFunction(() => document.querySelector('#how').innerText.includes('五等分'));
+    assert.match(await value('#geometry'), /右栏可用宽/);
+    assert.equal(await p.locator('#evidence a').count(), 3);
+    await click('#origin + details summary');
+    for (const [kind, expected] of [
+      ['book', 'A2'],
+      ['table', 'A3'],
+      ['none', 'A5'],
+    ]) {
+      await p.selectOption('#fold', kind);
+      assert((await value('#mode')).startsWith(expected));
+      await p.waitForFunction(
+        (wide) => document.getElementById('how').innerText.includes(wide ? '五等分' : '横滑'),
+        kind === 'none',
+      );
+    }
+    for (const [split, expected] of [
+      ['2', 'A2'],
+      ['3', 'A1'],
+      ['1', 'A5'],
+    ]) {
+      await p.selectOption('#split', split);
+      assert((await value('#mode')).startsWith(expected));
+    }
+    await click('#origin + details summary');
     await p.keyboard.press('Escape');
+    await p.selectOption('#device', 'pura70');
     await click('#inspect');
     await click('[data-main=discover]');
     await click('[data-setting=navigation] [data-value=both]');
@@ -52,6 +89,12 @@ const assert = require('node:assert/strict');
       });
       assert(Math.abs(offset) < 1 && Math.abs(width) < 1);
     }
+    await click('#inspect');
+    await p.locator('.channel-tab').first().hover();
+    await p.waitForFunction(() => document.getElementById('native').textContent === 'Tabs');
+    await p.locator('.bottom-nav button').first().hover();
+    await p.waitForFunction(() => document.getElementById('native').textContent === 'Navigation');
+    await click('#inspect');
     await click('#examples [data-scene=records]');
     await click('[data-item="1"]');
     await click('[data-pose="2"]');
@@ -65,6 +108,9 @@ const assert = require('node:assert/strict');
     await click('[data-os=ios]');
     await click('#rotate');
     assert.equal(await p.inputValue('input[maxlength="60"]'), '测试草稿');
+    const [formDownload] = await Promise.all([p.waitForEvent('download'), click('#exportSpec')]);
+    const exported = require('node:fs').readFileSync(await formDownload.path(), 'utf8');
+    assert(!exported.includes('测试草稿') && exported.includes('scene.date'));
     await click('[data-route-back]');
     await p.locator('.replica-route').waitFor({ state: 'detached' });
     assert.equal(new URL(p.url()).searchParams.get('os'), 'ios');

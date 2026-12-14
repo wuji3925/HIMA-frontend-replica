@@ -37,7 +37,7 @@ for (const [os, models] of Object.entries(devices))
           assert.equal(r.content + r.rail + r.left + r.right, width);
           assert.equal(r.top + r.H + r.bottom, height);
           assert(Math.abs(r.column * r.columns + 2 * r.margin + (r.columns - 1) * r.gap - r.content) < 0.001);
-          assert(r.feed >= 1 && r.feed <= 5 && r.products >= 1 && r.products <= 6);
+          assert(r.feed >= 1 && r.feed <= 5 && r.products >= 1 && r.products <= 4);
           assert(r.feed === 1 || (r.content - 2 * r.margin - (r.feed - 1) * r.gap) / r.feed >= 160);
           count++;
         }

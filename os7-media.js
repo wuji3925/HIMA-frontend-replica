@@ -23,7 +23,10 @@
     });
     screen.querySelectorAll('.product').forEach(card=>{
       if(card.dataset.productId)return;
-      const image=card.querySelector('img'),item=byLegacy.get(image?.dataset.legacyMedia);
+      const image=card.querySelector('img');
+      // The second sample row uses distinct catalog entries with owned thumbnails and detail routes.
+      const grid=card.parentElement,second=grid.closest('.shop-section')?.querySelectorAll('.products')[1]===grid;
+      const item=second ? products[4+[...grid.children].indexOf(card)] : byLegacy.get(image?.dataset.legacyMedia);
       if(!item)return;card.dataset.productId=item.id;image.src=item.thumb;image.alt=item.title;
       card.querySelector('p').textContent=item.title;card.querySelector('span').textContent=`¥${item.price}`;
     });

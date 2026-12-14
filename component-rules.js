@@ -1,0 +1,1062 @@
+// Native equivalents are implementation suggestions. The sizing policy belongs to HIMA.
+(() => {
+  const native = {
+    tab: ['Tabs', 'TabView', 'NavigationBar'],
+    side: ['Navigation', 'NavigationSplitView', 'NavigationRail'],
+    channel: ['Tabs', 'ScrollView + Picker', 'PrimaryScrollableTabRow'],
+    head: ['Navigation', 'NavigationStack', 'TopAppBar'],
+    safe: ['AvoidArea', 'safeAreaInsets', 'WindowInsets'],
+    control: ['Button', 'Button', 'Button'],
+    search: ['Search', 'searchable', 'SearchBar'],
+    image: ['ImageFit.Contain', 'scaledToFit', 'ContentScale.Fit'],
+    hero: ['Swiper', 'TabView', 'HorizontalPager'],
+    grid: ['GridRow / GridCol', 'LazyVGrid', 'LazyVerticalGrid'],
+    list: ['List', 'List', 'LazyColumn'],
+    stack: ['Column', 'VStack', 'Column'],
+    row: ['Row', 'HStack', 'Row'],
+    scroll: ['List (Horizontal)', 'ScrollView (.horizontal)', 'LazyRow'],
+    date: ['DatePicker', 'DatePicker', 'DatePicker'],
+    map: ['Map', 'Map', 'GoogleMap'],
+    form: ['TextInput', 'TextField', 'TextField'],
+    choice: ['Select', 'Picker', 'ExposedDropdownMenuBox'],
+    bar: ['Progress', 'ProgressView', 'LinearProgressIndicator'],
+    sheet: ['bindSheet', 'sheet', 'ModalBottomSheet'],
+    menu: ['Menu', 'Menu', 'DropdownMenu'],
+    dialog: ['CustomDialogController', 'alert', 'AlertDialog'],
+  };
+  const repo = 'https://github.com/wuji3925/HIMA-frontend-replica/blob/main/';
+  function create(L) {
+    const { os, mode, unit, rail, feed, products, content, top, bottom, margin, H } = L;
+    const sys = HimaLayout.systems[os],
+      index = ['harmony', 'ios', 'android'].indexOf(os);
+    const wide = mode >= 4,
+      short = mode === 3,
+      hit = sys.hit + unit;
+    const ref = Object.entries(sys.links);
+    const special = [
+      {
+        touch: [
+          '通用 UX',
+          'https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/ux-guidelines-general-0000001760708152/',
+        ],
+        tab: [
+          '底部页签',
+          'https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/bottomtab-0000001956787789/',
+        ],
+        sheet: [
+          '半模态转场',
+          'https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ts-universal-attributes-sheet-transition/',
+        ],
+      },
+      {
+        touch: ['HIG 无障碍', 'https://developer.apple.com/design/human-interface-guidelines/accessibility'],
+        tab: ['Tab bars', 'https://developer.apple.com/design/human-interface-guidelines/tab-bars'],
+      },
+      {
+        touch: ['Compose 触控区域', 'https://developer.android.com/develop/ui/compose/accessibility/api-defaults'],
+      },
+    ][index];
+    const refs = {
+      layout: ref[os === 'android' ? 1 : 0],
+      material: ref[os === 'harmony' ? 2 : 1],
+      safe: ref[os === 'harmony' ? 1 : os === 'ios' ? 0 : 2],
+      image: ref[os === 'ios' ? 2 : 1],
+      ...special,
+    };
+    const rules = [];
+    const add = (id, selector, title, role, how, why, accept, source = 'layout') => {
+      const [label, url] = refs[source] || refs.layout;
+      rules.push({
+        id,
+        selector,
+        title,
+        role,
+        how,
+        why,
+        accept,
+        sources: [
+          { kind: '平台参考', label, url },
+          { kind: 'HIMA 项目', label: '布局约定', url: repo + 'ADAPTIVE.md#' + id.split('.')[0] },
+          { kind: 'HIMA 项目', label: '规则表', url: repo + 'component-rules.js' },
+        ],
+      });
+    };
+    const two = wide
+      ? '正文左右各 ' + (content - 2 * margin - 12) / 2 + unit + '，沟槽 12'
+      : '单栏按任务顺序向下滚动';
+    const material = () =>
+      os !== 'android' && document.body.dataset.light === 'off'
+        ? '当前使用实体背景，保留实色文字'
+        : os === 'android'
+          ? '实体表面，选中态单独着色'
+          : os === 'ios'
+            ? '玻璃仅承载导航和工具，保留边缘高光'
+            : '沉浸光感用于悬浮层，文字与背景分层';
+    const nav = rail ? '预留左侧 80，五项纵排常显' : '五项底部等分，避让底边 ' + bottom + unit;
+    const inFlow = (el) =>
+      el.closest('.single-layout')
+        ? '手动单列优先，容器上限 560'
+        : '按 160 最小卡宽、12 沟槽计算，当前 ' + feed + ' 列，上限 5';
+    add(
+      'shell.inset',
+      '.status-bar',
+      '系统状态区',
+      'safe',
+      '读取窗口避让，本窗顶部 ' + top + unit + '。背景可延伸到边缘',
+      '防止标题与系统图标相撞',
+      '横屏和分屏重读四边，勿重复扣除',
+      'safe',
+    );
+    add(
+      'shell.top',
+      '.app-header,.title-bar,.replica-route-header,.category-title,.replica-route-bar',
+      '标题栏',
+      'head',
+      () => '标题行 ' + (H < 480 ? 48 : 60) + '，另加顶部避让。' + material(),
+      '短窗需要更多阅读高度',
+      '弱光、关闭材质和深色下仍能辨认标题',
+      'material',
+    );
+    add(
+      'shell.back',
+      '[data-route-back],[data-back]',
+      '返回',
+      'control',
+      '保留前导热区 ≥ ' + hit + '，返回上一层',
+      '详情占满原侧栏空间，需明确退出路径',
+      '折叠后返回原频道和位置',
+      'touch',
+    );
+    add(
+      'shell.tool',
+      '.header-tools button,.category-title button',
+      '标题工具',
+      'control',
+      '尾部图标不收缩，热区 ≥ ' + hit + '，标题优先让位',
+      '避免搜索、消息和分类在窄窗被挤出',
+      '末项可点，工具之间没有交叠',
+      'touch',
+    );
+    add(
+      'shell.nav',
+      '.bottom-nav,.bottom-nav button',
+      '一级导航',
+      rail ? 'side' : 'tab',
+      () =>
+        nav +
+        '。' +
+        (rail
+          ? ''
+          : { fixed: '导航常显。', title: '仅标题随浏览收起。', both: '向下浏览 16 收起，回看 8 恢复。' }[
+              document.body.dataset.navigation
+            ] || '') +
+        material(),
+      '一级目的地需要稳定可达，宽窗释放垂直空间',
+      '内外屏切换保持当前项，详情层隐藏一级导航',
+      rail ? 'layout' : 'tab',
+    );
+    add(
+      'shell.channel',
+      '.channel-tabs,.channel-tab',
+      '频道页签',
+      'channel',
+      '保留单行横滑，工具先占位，选中项与分页位移同步',
+      '频道只切换当前页内容，与一级导航独立',
+      '展开后仍选中同一频道，首列对齐正文左沿',
+    );
+    add(
+      'shell.section',
+      '.section-title,.section-title button',
+      '分组标题',
+      'row',
+      '标题与本组内容起点对齐，更多入口靠右',
+      '说明操作所属范围',
+      '换栏后标题不跨到相邻分组',
+    );
+    add(
+      'discover.search',
+      '.search-field,.discover-search-tray',
+      '发现搜索',
+      'search',
+      (el) =>
+        el.closest('.device-campaign')
+          ? '搜索入口通栏，随主图滚动'
+          : el.closest('.discover-page')?.querySelector('[data-panel="2"]:not([inert])')
+            ? '广场首屏展示，随内容上滑收起，回滑 5 重新显示'
+            : (el.closest('.discover-page')?.querySelector('[data-panel="1"]:not([inert])')
+                ? '动态首屏收起'
+                : '推荐、广场首屏展示') + '。回滑 5 露出，筛选吸顶时轻滑可唤出，持续向下浏览 52 收起',
+      '减少搜索占高，回看时可以快速重新检索',
+      '推荐与动态整组收起时不留空带，广场回滑复现',
+      'material',
+    );
+    add(
+      'discover.promo',
+      '.discover-promo',
+      '推荐首屏',
+      'grid',
+      wide ? '推广和快捷区按 3∶2 分配' : short ? '推广与快捷区等宽并排' : '先轮播后入口',
+      '避免展开后横幅挤走信息流',
+      '搜索占独立一行，快捷区无重叠',
+    );
+    add(
+      'discover.banner',
+      '.banner-carousel',
+      '活动轮播',
+      'hero',
+      '容器 16∶9，宽度受可用高度约束，图片等比放入',
+      '完整保留活动文案',
+      '横向切图时不带动一级导航',
+      'image',
+    );
+    add(
+      'discover.quick',
+      '.quick-rail,.quick-action',
+      '快捷入口',
+      wide ? 'grid' : 'scroll',
+      wide ? '三列，两行，第二行两项居中' : '单行，基准宽 64，间距 8，空间不足横滑',
+      '维持五项入口的阅读顺序',
+      '最后一项可见或可滑到，图文同一热区',
+    );
+    add(
+      'discover.filters',
+      '.brand-filter,.brand-options,.brand',
+      '车型筛选',
+      'scroll',
+      '标签横向滚动，吸顶坐标跟随标题和搜索实际高度',
+      '保留筛选上下文，避免吸顶出现断层',
+      '切换车型后开合搜索，筛选不跳动',
+    );
+    add(
+      'discover.switch',
+      '.filter-tools,.filter-tools button',
+      '筛选工具',
+      'control',
+      '固定在筛选尾部，给标签列表留下可滚区域',
+      '排序与布局开关要始终可达',
+      '切换单列后再展开，手动布局优先',
+      'touch',
+    );
+    add(
+      'discover.feed',
+      '.feed-grid',
+      '信息流',
+      'grid',
+      inFlow,
+      '限制卡片密度并保证标题宽度',
+      '两列保留瀑布流，其他列数按行排布，单列居中',
+    );
+    add(
+      'discover.picture',
+      '.feed-card > img',
+      '信息流配图',
+      'image',
+      (el) =>
+        el.closest('.single-layout') ? '单列展示，限高 320，完整放入图框' : '按卡片宽度等比缩放，高度随原图',
+      '避免车身被裁切，保留图中文字',
+      '换列后仍绑定相同文章',
+      'image',
+    );
+    add(
+      'discover.headline',
+      '.feed-body > p',
+      '卡片标题',
+      'stack',
+      '跟随卡片内容宽度，最多两行，超出截断',
+      '保持作者行与标题分离',
+      '最小卡宽下第二行不压住作者',
+    );
+    add(
+      'discover.author',
+      '.feed-meta',
+      '作者信息',
+      'row',
+      '缩小作者可用宽度，优先保证点赞热区',
+      '用户名长度不固定',
+      '计数完整，头像不挤压操作',
+    );
+    add(
+      'discover.card',
+      '.feed-card,.post',
+      '内容卡片',
+      'stack',
+      (el) => inFlow(el) + '，作者让位给点赞',
+      '正文和操作共用有限宽度',
+      '换栏不丢点赞，点击点赞不打开详情',
+    );
+    add(
+      'discover.like',
+      '.like,.save,.follow',
+      '内容操作',
+      'control',
+      '独立热区 ≥ ' + hit + '，选中态与卡片分开处理',
+      '防止与进详情的手势冲突',
+      '触发后仅更新本地反馈',
+      'touch',
+    );
+    add(
+      'discover.topic',
+      '.topics-card,.topics-card button',
+      '推荐话题',
+      'list',
+      '随所在信息流占一格，参与数独立换行',
+      '长话题不挤占相邻卡片',
+      '尾部发布入口完整可见',
+    );
+    add(
+      'discover.plaza',
+      '.plaza-content',
+      '广场',
+      'grid',
+      wide ? '搜索和品牌通栏，下方活动与话题等分，间隔 12' : '品牌、活动、话题和图集依次排列',
+      '活动配图与话题榜阅读节奏不同',
+      '伸缩时标题与内容保持成组',
+    );
+    add(
+      'discover.brand',
+      '.brand-cards,.brand-cards button',
+      '品牌入口',
+      'grid',
+      wide ? '六个入口通栏等分' : '按最小宽 96 自动换行',
+      '品牌图片需要清楚可辨',
+      '六项均可达，按钮文字不压图',
+    );
+    add(
+      'discover.event',
+      '.activities,.activity,.activity button',
+      '热门活动',
+      'list',
+      wide ? '左栏图片占 32%，报名区空间不足换行' : '图片与文案并列，报名信息允许换行',
+      '日期和报名入口需同时可读',
+      '最窄窗不截报名按钮',
+    );
+    add(
+      'discover.list',
+      '.topic-list,.topic-list button',
+      '热门话题',
+      'list',
+      wide ? '置于活动右侧，与活动首行对齐' : '接在活动列表下方',
+      '短标题可连续扫读',
+      '参与数不盖住标题',
+    );
+    add(
+      'discover.media',
+      '.plaza-image',
+      '车主图集',
+      'image',
+      wide ? '在话题栏下方等比展示，限高 280' : '随正文宽度缩放',
+      '避免压过主要活动任务',
+      '图像比例不变形',
+      'image',
+    );
+    add(
+      'discover.campaign',
+      '.device-campaign,.device-campaign-more,.device-campaign-hero',
+      '车型专题',
+      'image',
+      mode >= 3 ? '主图和说明各半，图高受窗口约束' : '主图等比在前，说明在后',
+      '避免竖版海报拉满展开屏',
+      '保留整车，操作区与图像无交叠',
+      'image',
+    );
+    add(
+      'discover.cta',
+      '.collection-actions,.collection-actions button',
+      '车型操作',
+      'control',
+      '跟随说明排布，宽度不足换行',
+      '固定浮层会遮住方屏上的海报',
+      '可滚到两个入口，均不与导航重叠',
+      'touch',
+    );
+    add(
+      'shop.home',
+      '.shop-content,.shop-section',
+      '精选分区',
+      'grid',
+      wide ? '首区横幅和专属入口各半，商品组跨满正文' : '活动、专属入口和商品依次排列',
+      '入口只占首区，给商品足够列宽',
+      '切换频道后商品不继承半栏宽度',
+    );
+    add(
+      'shop.banner',
+      '.shop-banner',
+      '精选头图',
+      'image',
+      '图片等比放入，限高随窗口高度变化，上限 300',
+      '压缩低窗首屏占用',
+      '不裁掉海报内文字',
+      'image',
+    );
+    add(
+      'shop.model',
+      '.product-rail,.product-rail button',
+      '车型专属',
+      wide ? 'row' : 'scroll',
+      wide ? '每项占容器 30%，最大 120，超出换行' : '单项 92 至 160，保留横滑',
+      '避免大屏图标拉伸',
+      '三款车型图文一一对应',
+    );
+    add(
+      'shop.grid',
+      '.products',
+      '商品栅格',
+      'grid',
+      '目标卡宽 ≥ 152，列间 12、行间 16，当前 ' + products + ' 列',
+      '每组只有四件，限制四列避免右侧空轨',
+      '变宽不留第五、第六个空列',
+    );
+    add(
+      'shop.thumb',
+      '.select-page .product > img',
+      '商品缩略图',
+      'image',
+      '按卡片宽度等比显示，缩略图随商品 ID 更新',
+      '避免折叠重排后图片和详情错配',
+      '对照价格、标题及打开的商品',
+      'image',
+    );
+    add(
+      'shop.price',
+      '.select-page .product > span,.replica-price',
+      '商品价格',
+      'stack',
+      '价格独占文字行，在详情页与购买操作保持同栏',
+      '核心决策信息不参与图片缩放',
+      '货币符号与金额均可见',
+    );
+    add(
+      'shop.tile',
+      '.product',
+      '商品卡',
+      'stack',
+      '占一格，缩略图等比，标题与价格纵排',
+      '图、标题和价格绑定同一商品 ID',
+      '从第二组进入详情仍是原商品',
+    );
+    add(
+      'shop.category',
+      '.category-body,.category-body nav,.category-body nav button',
+      '分类目录',
+      'list',
+      '左侧固定目录，右侧独立滚动，顶部一起避让',
+      '切换分类时保留目录位置',
+      '横竖屏切换保持选中分类',
+    );
+    add(
+      'shop.results',
+      '.category-results,.category-results .products,.category-results .product',
+      '分类结果',
+      'grid',
+      wide
+        ? '在目录剩余宽度内按最小 218 自动分列，间距 12'
+        : short
+          ? '目录右侧两列，间距 12'
+          : '目录右侧单列，左图右文',
+      '此处已扣除目录，不能套用首页商品列数',
+      '文字可换行，价格与缩略图不交叠',
+    );
+    add(
+      'shop.detail',
+      '.replica-product-body',
+      '商品详情',
+      'grid',
+      wide ? '图文各半，图集吸顶，底部操作与右栏对齐' : '先图后参数，底部预留操作区',
+      '浏览参数时仍可核对商品',
+      '折叠后保留当前详情，末段可滚出购买区',
+    );
+    add(
+      'shop.gallery',
+      '.gallery-frame,.replica-gallery',
+      '商品图集',
+      'hero',
+      '图像等比放入方形容器，受可用高度限制，分页点锚定图框',
+      '商品图自带标注，裁切会丢信息',
+      '单图隐藏分页点，多图切换不改变正文宽度',
+      'image',
+    );
+    add(
+      'shop.info',
+      '.replica-product-info,.replica-price,.replica-benefits,.replica-product-description',
+      '价格与商品说明',
+      'stack',
+      wide ? '右半区纵排，详情说明不跨回左列' : '图集下方沿同一轴排布',
+      '价格与规格需要连续核对',
+      '长商品名不挤出价格和服务项',
+    );
+    add(
+      'shop.fact',
+      '.replica-fact,.replica-product-info summary',
+      '商品属性',
+      'control',
+      '整行可点，长值换行，保留尾部箭头',
+      '规格、服务和适配范围用途不同',
+      '已选打开规格，服务定位说明，车型可展开',
+      'touch',
+    );
+    add(
+      'shop.purchase',
+      '.replica-purchase,.replica-purchase button',
+      '购买操作',
+      'control',
+      wide ? '固定右栏底部，按钮最宽 360' : '随窗口固定在底部，扣除手势区',
+      '保持价格与购买路径在同一侧',
+      '打开规格前不执行提交，演示不下单',
+      'touch',
+    );
+    add(
+      'shop.spec',
+      '.replica-spec,.replica-spec-heading,.replica-selected,.replica-demo-car',
+      '规格面板',
+      'sheet',
+      '宽度 ≤ 440，' + (wide ? '上下避让后居中' : '底部展开') + '，内容超高内部滚动',
+      '固定最小高度会让方屏裁掉标题',
+      '首帧可见关闭按钮，滚动可达确认',
+      'sheet',
+    );
+    add(
+      'shop.sku',
+      '.replica-sku,.replica-sku button,.replica-buy-confirm',
+      '规格与确认',
+      'control',
+      '规格项和主按钮分区，确认动作随面板内容滚动',
+      '先确认车辆与规格，再进行高后果操作',
+      '可见已选值与演示反馈，未提交订单',
+      'touch',
+    );
+    add(
+      'shop.query',
+      '.replica-query,.replica-query input,.replica-query button',
+      '商品搜索',
+      'search',
+      '标题行上限 692，输入区伸缩，保留两侧返回和提交',
+      '搜索结果与输入保持相近阅读宽度',
+      '横竖切换不清除关键词，导出不包含输入',
+      'material',
+    );
+    add(
+      'shop.words',
+      '.replica-hot,.replica-history,.replica-hot-tags,.replica-hot button',
+      '历史与热搜',
+      'list',
+      '搜索正文上限 660，词条独立可点',
+      '避免展开后词条分散到屏幕两端',
+      '点词条进结果，返回仍能清空历史',
+    );
+    add(
+      'shop.result',
+      '.replica-product-result,.replica-search-results',
+      '商品搜索结果',
+      'list',
+      '结果纵排，容器上限 660，保留空结果说明',
+      '缩短视线从图到价格的距离',
+      '无结果时仍能返回搜索',
+    );
+    add(
+      'car.page',
+      '.car-content',
+      '爱车布局',
+      'grid',
+      two + (wide ? '。左车况与展示，右车控与设置' : short ? '，车况与车图先并排' : '，车况先于操作'),
+      '车辆状态与操作分区，避免左侧行高撑开右侧',
+      '展开后五项车控同排，折叠后设置可滚达',
+    );
+    add(
+      'car.status',
+      '.car-top,.door-pill,.compact-alert',
+      '车况告警',
+      'row',
+      '告警在前，充电入口靠尾，窄于 355 收起标题附属提示',
+      '车门异常需要独立可见',
+      '正文告警不被充电入口遮盖',
+    );
+    add(
+      'car.charge',
+      '.charge-pill',
+      '充电入口',
+      'control',
+      '和告警分居两端，最小热区 ' + hit,
+      '充电是操作，车门是状态',
+      '不误触相邻告警',
+      'touch',
+    );
+    add(
+      'car.range',
+      '.range',
+      '续航与电量',
+      'stack',
+      '里程、单位、电量与进度条同组，' + (mode === 2 || H < 480 ? '压缩里程字号至 34' : '优先显示里程大字'),
+      '数值必须和单位同时可见',
+      '横屏检查 km 和电量条，不靠颜色传递状态',
+    );
+    add(
+      'car.hero',
+      '.car-model,.car-placeholder',
+      '整车展示',
+      'image',
+      (wide ? '放入左栏' : short ? '放在车况右侧' : '放在续航下方') + '，等比完整显示，限高按可用宽高重算',
+      '大图不能挤走车控或裁掉车身',
+      '切屏不重载车辆，缺资源显示下载入口',
+      'image',
+    );
+    add(
+      'car.caption',
+      '.car-caption',
+      '车况时效',
+      'stack',
+      '跟随车图，离线和更新时间放在功能状态之前',
+      '避免将缓存状态理解为实时状态',
+      '离线文字和更新时间可辨',
+    );
+    add(
+      'car.controls',
+      '.control-rail,.control',
+      '车辆控制',
+      wide ? 'grid' : 'scroll',
+      wide ? '右栏五等分，单格宽 = (栏宽 − 4 × 4) / 5，高 ≥ 84' : '五项保持单行，空间不足横滑，热区 ≥ ' + hit,
+      '固定车控顺序避免换行后误触，图标与文字同一热区',
+      '展开后无 4+1，折回可访问前备箱。高亮仅为演示',
+      'touch',
+    );
+    add(
+      'car.info',
+      '.info-grid',
+      '车辆功能',
+      'grid',
+      wide ? '右栏内空调最小宽 170，剩余宽度按 1.15∶1 分配' : '每格最低 164，间距 12，不足两格改一列',
+      '温度加减需要两个独立触控区',
+      '按钮不盖数值，位置和电量完整',
+    );
+    add(
+      'car.climate',
+      '.climate,.temperature,.climate button',
+      '空调调节',
+      'control',
+      '电源独占标题尾部，温度值居中，两端按键各 ≥ ' + hit,
+      '连续调节时数值不能挤占触控区',
+      '最低和最高值不溢出，未收到车辆回执不显示成功',
+      'touch',
+    );
+    add(
+      'car.location',
+      '.info-stack section:first-child',
+      '停车位置',
+      'stack',
+      '停泊状态和距离归组，放在辅助状态首项',
+      '位置和电量需要分开识别',
+      '距离和单位不折断，折叠后保留停泊状态',
+    );
+    add(
+      'car.battery',
+      '.info-stack section:last-child',
+      '充电状态',
+      'stack',
+      '电量百分比与充电状态同组，置于位置下方',
+      '剩余电量与是否在充电是不同信息',
+      '同时显示百分比和充电状态',
+    );
+    add(
+      'car.telemetry',
+      '.info-stack,.info-stack section',
+      '位置与充电状态',
+      'stack',
+      '两个状态卡纵排，随空调区降为单列',
+      '保持数值与状态标签配对',
+      '停泊与充电状态文字完整',
+    );
+    add(
+      'car.more',
+      '.car-more,.car-more img',
+      '车辆延伸内容',
+      'image',
+      wide ? '左栏车图下方两项并排' : '设置之后等比并排',
+      '利用左栏余量，不拉伸车控行距',
+      '两图均不侵入控制列',
+      'image',
+    );
+    add(
+      'service.page',
+      '.service-content',
+      '服务布局',
+      'grid',
+      two + (wide ? '。左充电与维保，右门店与服务入口' : ''),
+      '相同任务保持同栏，避免跨行找入口',
+      '两栏各自紧邻标题，单栏恢复原顺序',
+    );
+    add(
+      'service.charge',
+      '.charging-card,.charging-card > img',
+      '充电卡片',
+      'image',
+      '宣传图等比限高 ' + (short ? 152 : 260) + '，功能区单独占行',
+      '图上文字和操作需要分开',
+      '宣传图不遮扫码入口',
+      'image',
+    );
+    add(
+      'service.actions',
+      '.charging-actions,.charging-actions button',
+      '充电快捷操作',
+      'row',
+      '三项等分，每项高度 ≥ 64',
+      '高频操作保持固定顺序',
+      '三项文字完整且可独立点击',
+      'touch',
+    );
+    add(
+      'service.maintenance',
+      '.maintenance,.progress-track',
+      '维保进度',
+      'bar',
+      '标题和里程允许换行，进度条独占下行',
+      '避免剩余天数在半栏丢失',
+      '同时显示里程与天数',
+    );
+    add(
+      'service.store',
+      '.store,.store img',
+      '服务门店',
+      'stack',
+      '门店图片按栏宽等比，店名允许换行，保留导航位',
+      '地址长度变化大',
+      '距离和导航不压住店名',
+    );
+    add(
+      'service.navigate',
+      '.store button',
+      '门店导航',
+      'control',
+      '导航与距离合并为尾部热区，最小边 ' + hit,
+      '避免长地址挤掉定位操作',
+      '门店名与距离能同时辨认，预览不发起真实导航',
+      'touch',
+    );
+    add(
+      'service.tools',
+      '.service-grid,.service-grid button',
+      '服务工具',
+      'grid',
+      '每格至少 ' + (wide ? 76 : 74) + '，列距 8，行距 16，空间不足换行',
+      '按本栏宽度排版，避免套用全屏列数',
+      '最后一行能滚到导航上方',
+    );
+    add(
+      'mine.page',
+      '.mine-content',
+      '我的布局',
+      'grid',
+      wide ? '左右 2∶3，左栏至少 256，资料吸顶，右栏滚动' : '资料、快捷入口与设置按序纵排',
+      '个人上下文保持稳定，功能列表可更长',
+      '操作末项时资料不压右侧',
+    );
+    add(
+      'mine.profile',
+      '.profile,.profile-top',
+      '个人资料',
+      'stack',
+      '头像、昵称与标识成组，统计信息另起一行',
+      '避免统计数字和昵称竞争行宽',
+      '折叠时资料先于设置显示',
+    );
+    add(
+      'mine.stats',
+      '.stats,.stats button',
+      '个人统计',
+      'row',
+      '四项等分，数字在上、标签在下',
+      '便于横向比较且避免跨行错配',
+      '每项触控宽高 ≥ ' + hit,
+      'touch',
+    );
+    add(
+      'mine.quick',
+      '.shortcuts,.shortcuts button',
+      '个人快捷入口',
+      'grid',
+      wide || L.W < 355 ? '单列显示车辆和订单' : '两张卡片并排',
+      '展开后左侧资料栏比整窗窄',
+      '文字可读，图标不占标题空间',
+    );
+    add(
+      'shell.settings',
+      '.settings-list,.settings-item',
+      '功能列表',
+      'list',
+      (el) => (wide && el.closest('.secondary-pane') ? '右侧功能栏' : '沿正文') + '单列，行高 ≥ 64，尾部保留箭头',
+      '保持功能名、状态和跳转关系',
+      '最后一行不被导航永久遮挡',
+    );
+    add(
+      'scene.map',
+      '.scene-map,.scene-map button',
+      '充电站点地图',
+      'map',
+      wide ? '右栏地图高 310，站点列表占左侧两份，地图占三份' : '地图优先，列表在下。低窗压缩图高',
+      '保留空间位置与列表选中项的对应',
+      '点标记再折叠，站点与详情仍一致。示意地图无定位',
+    );
+    add(
+      'scene.list',
+      '.scene-list,.scene-list button',
+      '场景选项',
+      'list',
+      (el) =>
+        wide
+          ? '左栏占 2/5，选中项联动右栏'
+          : el.closest('[data-scene=stations]')
+            ? '地图下方点选站点'
+            : '单栏点记录进入详情',
+      '列表是选中状态的来源',
+      '切换窗口不重置选中项',
+    );
+    add(
+      'scene.detail',
+      '.scene-panel,.scene-return',
+      '场景详情',
+      'stack',
+      (el) =>
+        wide
+          ? '右栏占 3/5，沟槽 12'
+          : el.closest('[data-scene=records]')
+            ? '单列详情，提供列表返回入口'
+            : '与关联信息纵向排列',
+      '小窗避免两个任务争抢宽度',
+      '检查选择与详情对应，折叠后可返回',
+    );
+    add(
+      'scene.score',
+      '.scene-score,.scene-panel progress',
+      '试驾评分',
+      'bar',
+      wide ? '左栏车图总评，右栏分项按行对齐' : '先总分后分项，进度条随正文宽度',
+      '方便对照总分与分项',
+      '每个分值都保留文字表示',
+    );
+    add(
+      'scene.form',
+      '.scene-form,.scene-form label',
+      '预约表单',
+      'stack',
+      '始终居中单列，最大宽 440，标签置于字段上方',
+      '跨栏填表会打断输入顺序',
+      '折叠和旋转后保留草稿，不发起预约',
+    );
+    add(
+      'scene.choice',
+      '.scene-form select',
+      '车型或门店',
+      'choice',
+      '行高 48，右侧预留展开指示位',
+      '浏览器默认控件高度可能小于热区',
+      '切换系统后仍选中同一值',
+      'touch',
+    );
+    add(
+      'scene.date',
+      '.scene-form input[type=date]',
+      '试驾日期',
+      'date',
+      '必填日期独占一行，按系统日期样式显示',
+      '日期需要本地化格式和有效性校验',
+      '留空显示校验，转屏保留已选日期',
+    );
+    add(
+      'scene.text',
+      '.scene-form input',
+      '预约输入',
+      'form',
+      '占满表单可用行宽，字段上方保留标签',
+      '避免用户输入时失去字段含义',
+      '切换机型后草稿保留，JSON 不导出用户输入',
+    );
+    add(
+      'scene.submit',
+      '.scene-form button',
+      '本地校验',
+      'control',
+      '占满表单一行，与最后一个字段分隔',
+      '将输入和校验分开',
+      '只反馈本地状态，不发起预约',
+      'touch',
+    );
+    add(
+      'scene.container',
+      '.scene-container',
+      '示例容器',
+      'grid',
+      (el) => el.closest('[data-scene]').dataset[wide ? 'expanded' : 'compact'],
+      '布局服从当前任务，容器上限 1080',
+      '切换窗口无需重建表单或选择',
+    );
+    add(
+      'discover.article',
+      '.replica-article-body,.replica-article-summary,.replica-author,.replica-comments,.replica-article-scroll',
+      '图文阅读',
+      'stack',
+      '正文居中，最大宽 660，底部预留操作区',
+      '限制横向阅读行长',
+      '滚到评论时最后一条可见',
+    );
+    add(
+      'discover.cover',
+      '.replica-article-cover,.replica-article-inline',
+      '图文配图',
+      'image',
+      '封面限高 420，正文图随内容列等比缩放',
+      '防止图内文字被裁掉',
+      '检查内外屏图片不变形',
+      'image',
+    );
+    add(
+      'discover.footer',
+      '.replica-article-actions,.replica-article-actions button,[data-follow]',
+      '文章操作',
+      'control',
+      '写评论让出尾部热区，点赞收藏独立响应，底部避让 ' + bottom,
+      '避免相邻动作误触',
+      '评论定位可用，草稿仅在预览保留',
+      'touch',
+    );
+    add(
+      'layer.close',
+      '[data-close],.replica-spec-close',
+      '关闭面板',
+      'control',
+      '面板顶部保留关闭热区 ≥ ' + hit,
+      '不能只靠拖动退出',
+      '短窗初始可见，关闭后恢复原页面',
+      'touch',
+    );
+    add(
+      'layer.sort',
+      '.vehicle-sort-sheet,.vehicle-sort-grid,.vehicle-sort-grid button,.vehicle-sort-reset',
+      '车型排序',
+      'grid',
+      '网格在面板剩余高度内滚动，底部恢复入口独立占位',
+      '避免拖动排序与整层下拉抢手势',
+      '拖动或方向键调整后，筛选条同步更新',
+      'sheet',
+    );
+    add(
+      'layer.search',
+      '.os7-search-box,.os7-search-box input',
+      '发现检索',
+      'search',
+      '面板内输入区占满一行，热区 ≥ ' + hit,
+      '输入和结果要在同一操作范围内',
+      '关键词即时过滤，返回后可继续阅读',
+      'touch',
+    );
+    add(
+      'layer.result',
+      '.os7-search-results,.os7-result',
+      '发现结果',
+      'list',
+      '缩略图与标题成行，最多四项，面板内滚动',
+      '缩短检索到阅读的路径',
+      '无匹配显示空状态，选结果后关闭弹层',
+    );
+    add(
+      'layer.draft',
+      '.replica-comment-form,.replica-comment-form textarea,.os7-draft,.os7-sheet textarea',
+      '本地草稿',
+      'form',
+      '输入随所在面板宽度伸缩，超高在层内滚动',
+      '键盘出现时需要保留输入与退出路径',
+      '只做本地预览，真机另测键盘避让',
+    );
+    add(
+      'layer.scan',
+      '[data-scan-demo]',
+      '模拟扫码',
+      'control',
+      '识别按钮置于示意图区下方，随面板滚动',
+      '避免模拟反馈与实际设备权限混淆',
+      '只更新示意状态，不调用摄像头',
+      'touch',
+    );
+    add(
+      'layer.compose',
+      '.replica-comment-form button,.os7-component-primary',
+      '草稿操作',
+      'control',
+      '主操作保持实体底色，与输入区分行',
+      '防止把预览误认为实际发布',
+      '反馈明确说明未发布',
+      'touch',
+    );
+    add(
+      'layer.resource',
+      '.resource-sheet,.resource-sheet button,[data-download]',
+      '车辆资源',
+      'dialog',
+      '确认框居中，最大宽度 440，两侧至少 16',
+      '资源准备需单独确认',
+      '取消和确认均可退出，只改变演示状态',
+    );
+    add(
+      'layer.menu',
+      '.os7-menu,.os7-menu button',
+      '发布菜单',
+      'menu',
+      '靠近触发工具，菜单内部可滚动',
+      '减少选择内容类型时的移动距离',
+      '进入草稿页后可取消',
+    );
+    add(
+      'layer.message',
+      '.os7-message,.os7-message-list,.os7-code-preview',
+      '消息与身份展示',
+      'list',
+      '限制在弹层宽度内，内容随层滚动',
+      '保留当前上下文',
+      '关闭后恢复原页面',
+    );
+    add(
+      'layer.sheet',
+      '.os7-sheet,[role=dialog]',
+      '操作面板',
+      'sheet',
+      '面板限宽 480，顶部避让 ' + top + '，底部避让 ' + bottom + '，内容超高内部滚动',
+      '避免折叠或方屏裁掉操作',
+      '关闭按钮可达，遮罩阻断底层操作',
+      'sheet',
+    );
+    add(
+      'shell.scroll',
+      '.scroll-content,.recommend-content,.replica-route-scroll,.tab-panel,.plain-scroll',
+      '滚动容器',
+      'list',
+      '使用当前正文宽 ' + content + unit + '，为悬浮导航预留尾部空间',
+      '系统避让与业务层各扣一次',
+      '末项可滚出导航遮挡，换屏后保留阅读位置',
+      'safe',
+    );
+    add(
+      'shell.other',
+      'input,select,textarea,button,[role=button],[role=link],summary',
+      '待补充专项规则',
+      'control',
+      '仅检查热区 ≥ ' + hit,
+      '此控件尚未登记',
+      '补齐业务行为后再交付',
+      'touch',
+    );
+    // A matching element is resolved before its ancestors. Within one element the most specific use wins.
+
+    const selector = rules.map((r) => r.selector).join(',');
+    const cache = new WeakMap();
+    function find(el) {
+      let r = cache.get(el);
+      if (!r) {
+        r = rules.find((rule) => el.matches(rule.selector));
+        if (!r) return null;
+        cache.set(el, r);
+      }
+      const how = typeof r.how === 'function' ? r.how(el) : r.how;
+      return { ...r, how, nativeSuggestion: native[r.role][index] };
+    }
+    return { rules, find, selector };
+  }
+  window.HimaComponents = { create };
+})();

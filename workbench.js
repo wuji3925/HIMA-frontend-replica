@@ -88,6 +88,17 @@
     }
     refresh();
   }
+  // Only move the tab strip. scrollIntoView would also pan the scaled stage.
+  function revealChannel() {
+    const tab = pages.get(state.main)?.querySelector('.channel-tab.active');
+    if (!tab || !tab.offsetWidth) return;
+    const bar = tab.parentElement,
+      bounds = bar.getBoundingClientRect(),
+      rect = tab.getBoundingClientRect();
+    if (rect.right > bounds.right) bar.scrollLeft += Math.ceil((rect.right - bounds.right) / scale);
+    else if (rect.left < bounds.left) bar.scrollLeft += Math.floor((rect.left - bounds.left) / scale);
+  }
+  for (const page of pages.values()) page.addEventListener('channelchange', revealChannel);
   function fit() {
     scale = Math.max(0.05, Math.min(1.1, (space.clientWidth - 38) / L.paneW, (space.clientHeight - 20) / L.paneH));
     frame.style.width = L.paneW * scale + 'px';
@@ -135,6 +146,8 @@
     const offset = anchor && (anchor.getBoundingClientRect().top - was.getBoundingClientRect().top) / scale;
     detail = Boolean(screen.querySelector('.replica-route:not([hidden]),.category-page'));
     L = resolve({ ...cfg, detail });
+    registry = HimaComponents.create(L);
+    hitSelector = registry.selector;
     W = L.content;
     H = L.paneH;
     const { os, model } = cfg,
@@ -144,6 +157,8 @@
     Object.assign(frame.dataset, {
       wide,
       short: L.mode === 3,
+      low: L.H < 480,
+      tight: L.H < 320,
       compact: L.mode === 2 || L.H < 480,
       narrow: L.W < 355,
       rail: !!L.rail,
@@ -162,7 +177,7 @@
         Math.min(wide ? 310 : L.mode === 2 ? 194 : 235, W * (wide ? 0.28 : 0.59), Math.max(115, L.H * 0.33)),
       ),
       hero: Math.round(Math.max(118, Math.min(300, L.H * 0.35))),
-      banner: Math.round(Math.max(180, L.H * 0.5)),
+      banner: Math.round(Math.max(180, L.H * (wide ? 0.78 : 0.5))),
     };
     for (const [k, v] of Object.entries(sizes)) frame.style.setProperty('--' + k, v + 'px');
     frame.dataset.feed = L.feed;
@@ -222,6 +237,7 @@
       );
     for (const [id, p] of pages) if (p.os7Motion) p.os7Motion.to(-state.channel[id] * W, 'instant', 0);
     fit();
+    revealChannel();
     if (anchor)
       was.scrollTop += (anchor.getBoundingClientRect().top - was.getBoundingClientRect().top) / scale - offset;
     pages.get(state.main).dispatchEvent(new Event('channelchange'));
@@ -251,15 +267,21 @@
       discover: [
         '信息流按卡片最小宽度重排，快捷入口可横滑。',
         '筛选吸顶，信息卡重排。',
-        '品牌入口随宽度换行，活动区横滑。',
-        '主视觉等比展示，配置纵向阅读。',
+        wide ? '品牌通栏，活动与话题分列。' : '品牌入口随宽度换行，活动和话题依次排列。',
+        L.mode >= 3 ? '主图与操作等分两栏，按钮随正文滚动。' : '主图等比展示，预约与预订随文排列。',
       ][state.channel.discover],
-      select: wide ? '头图和车型入口并排，商品区独立分列。' : '限制头图高度，商品等比展示。',
+      select: state.channel.select
+        ? '商品列表按可用宽度分列，每组四件。'
+        : wide
+          ? '头图和车型入口并排，商品区独立分列。'
+          : '限制头图高度，商品等比展示。',
       car: wide
         ? '车况、车辆图在左，操控和设置在右。'
-        : L.mode === 2
-          ? '阔屏限制车图高度，优先露出操作。'
-          : '车况在前，车图完整显示，控制入口横滑。',
+        : L.mode === 3
+          ? '车况与车图横排，操作区在下方。'
+          : L.mode === 2
+            ? '阔屏限制车图高度，优先露出操作。'
+            : '车况在前，车图完整显示，控制入口横滑。',
       service: wide ? '充电与维保、门店与更多服务并列。' : '服务按任务纵向排列，入口自动换行。',
       mine: wide ? '个人资料与功能列表分区并列。' : '个人资料在前，功能列表纵向排列。',
     };
@@ -285,7 +307,7 @@
             '最小宽 ' +
             (feed ? 160 : 152) +
             '，上限 ' +
-            (feed ? 5 : 6) +
+            (feed ? 5 : 4) +
             ' 列。当前 ' +
             n +
             ' 列，每卡 ' +
@@ -365,68 +387,7 @@
     true,
   );
   // Geometry uses transformed client rectangles, then removes only the stage zoom.
-  const roles = [
-    ['.scene-map', '站点地图', 'map'],
-    ['.scene-panel', '详情面板', 'card'],
-    ['.scene-list', '选项列表', 'list'],
-    ['.scene-form', '预约表单', 'form'],
-    ['.scene-form label', '表单字段', 'form'],
-    ['.scene-score', '评分总览', 'card'],
-    ['.scene-container', '场景布局', 'grid'],
-    ['.bottom-nav button', '一级导航项', 'nav'],
-    ['.service-grid button,.charging-actions button', '服务入口', 'control'],
-    ['.header-tools button', '标题工具', 'control'],
-    ['.like', '点赞', 'control'],
-    ['.brand-cards button', '品牌卡', 'card'],
-    ['.shortcuts button', '个人快捷入口', 'control'],
-    ['.bottom-nav', '一级导航', 'nav'],
-    ['.app-header,.title-bar,.replica-route-header,.category-title', '顶部导航', 'head'],
-    ['.status-bar', '系统状态区', 'safe'],
-    ['.channel-tabs,.channel-tab', '频道页签', 'nav'],
-    ['.search-field,.replica-query,.os7-search', '搜索栏', 'search'],
-    ['.brand-filter,.brand-options,.brand,.filter-tools', '车型筛选', 'row'],
-    ['.banner-carousel,.shop-banner,.replica-gallery', '轮播主图', 'hero'],
-    ['.quick-rail,.quick-action,.product-rail,.brand-cards', '快捷入口', 'grid'],
-    ['.feed-grid', '信息流', 'grid'],
-    ['.feed-card,.topics-card,.post', '内容卡片', 'card'],
-    ['.activities,.activity', '热门活动', 'row'],
-    ['.product,.replica-product-info', '商品信息', 'card'],
-    ['.products', '商品栅格', 'grid'],
-    ['.car-top,.range,.car-caption', '车况信息', 'card'],
-    ['.car-model,.device-campaign-hero', '车型展示', 'hero'],
-    ['.control-rail,.control', '车辆控制', 'control'],
-    ['.info-grid,.climate,.info-stack', '车辆功能', 'grid'],
-    ['.profile,.stats,.shortcuts', '个人信息', 'card'],
-    ['.settings-list,.settings-item', '设置列表', 'list'],
-    ['.service-grid,.charging-actions', '服务入口', 'grid'],
-    ['.charging-card,.maintenance,.store', '服务卡片', 'card'],
-    ['.os7-sheet,.os7-menu,.resource-sheet,.replica-spec,[role=dialog]', '弹层', 'sheet'],
-    ['.section-title', '分组标题', 'head'],
-    ['.replica-article-body,.replica-article-summary,.replica-comments,.replica-article-cover', '图文详情', 'card'],
-    ['.replica-article-actions,.replica-purchase,.collection-actions', '底部操作', 'control'],
-    ['input,textarea,button,[role=button]', '操作控件', 'control'],
-    [
-      '.car-content,.mine-content,.service-content,.shop-content,.plaza-content,.discover-promo,.replica-route-scroll,.scroll-content,.category-body',
-      '页面容器',
-      'list',
-    ],
-  ];
-  const native = {
-    map: ['Map', 'Map', 'GoogleMap'],
-    form: ['TextInput', 'TextField', 'TextField'],
-    nav: ['Tabs', 'TabView', 'NavigationBar'],
-    head: ['Navigation', 'NavigationStack', 'TopAppBar'],
-    safe: ['AvoidArea', 'safeAreaInsets', 'WindowInsets'],
-    search: ['Search', 'searchable', 'SearchBar'],
-    row: ['List', 'ScrollView', 'LazyRow'],
-    hero: ['ImageFit.Contain', 'scaledToFit', 'ContentScale.Fit'],
-    grid: ['GridRow / GridCol', 'LazyVGrid', 'LazyVerticalGrid'],
-    card: ['Column', 'VStack', 'Card'],
-    control: ['Button', 'Button', 'Button'],
-    list: ['List', 'List', 'LazyColumn'],
-    sheet: ['bindSheet', 'sheet', 'ModalBottomSheet'],
-  };
-  const hitSelector = roles.map((r) => r[0]).join(',');
+  let registry, hitSelector;
   function closest(el) {
     return el?.closest(hitSelector) || null;
   }
@@ -438,9 +399,10 @@
       y = (rect.top - base.top) / scale,
       width = rect.width / scale,
       height = rect.height / scale;
-    const [match, title, role] = roles.find(([sel]) => el.matches(sel));
-    const label = el.matches('.scene-form button')
-      ? '本地校验'
+    const rule = registry.find(el);
+    const { selector: match, title, role, id, how, why, accept, nativeSuggestion, sources } = rule;
+    const label = el.closest('.scene-form,.replica-history,.replica-comment-form,.os7-draft')
+      ? ''
       : el.getAttribute('aria-label') ||
         el.getAttribute('title') ||
         (el.matches('button,.section-title') ? el.innerText.trim().slice(0, 14) : '');
@@ -451,9 +413,14 @@
         : token;
     const text = el.querySelector(':scope > span:not(:empty),:scope > p,.feed-body > p,:scope > strong') || el;
     const type = getComputedStyle(text);
-    const grid = el.closest(
-      '.scene-container,.feed-grid,.products,.info-grid,.service-grid,.brand-cards,.shortcuts,.car-content,.bottom-nav,.quick-rail,.control-rail,.charging-actions,.mine-content,.service-content,.channel-tabs,.brand-options,.shop-content,.discover-promo',
+    const groups =
+      '.scene-container,.scene-form,.scene-list,.feed-grid,.products,.info-grid,.info-stack,.service-grid,.brand-cards,.shortcuts,.car-content,.bottom-nav,.quick-rail,.control-rail,.charging-actions,.mine-content,.service-content,.channel-tabs,.brand-options,.shop-content,.discover-promo,.stats,.header-tools,.filter-tools,.vehicle-sort-grid,.category-body,.collection-actions,.replica-product-body,.replica-article-actions,.topic-list,.activities,.plaza-content,.product-rail,.temperature,.device-campaign,.settings-list,.os7-search-results,.replica-hot-tags,.car-more,.car-top';
+    const grid = el.closest(groups);
+    const pane = el.closest('.pane');
+    const container = el.closest(
+      '.scene-container,.car-content,.mine-content,.service-content,.shop-content,.discover-promo,.device-campaign,.replica-product-body,.plaza-content',
     );
+    const tracks = container && getComputedStyle(container).gridTemplateColumns;
     const trackEls = grid
       ? [
           ...grid.querySelectorAll(
@@ -476,10 +443,32 @@
     );
     const unit = L.unit,
       sys = systems[cfg.os];
-    const isTarget = el.matches('button,input,select,textarea,[role=button],[role=link]');
+    const isTarget = el.matches('button,input,select,textarea,[role=button],[role=link],summary');
     const localInfo = sameRow.length ? sameRow.map((b) => round(b.width / scale)) : [];
     const data = {
-      module: title + (label ? ' · ' + label : ''),
+      ruleId: id,
+      how,
+      why,
+      accept,
+      sources,
+      implementation: el.closest('[data-scene]')
+        ? 'scenarios.js'
+        : el.closest('.replica-route,.replica-spec')
+          ? 'os7-routes.js'
+          : el.closest('.os7-overlay,.discover-search-tray,.brand-filter')
+            ? 'os7.js'
+            : 'adaptive.css',
+      gridPolicy: 'HIMA · CSS px 对应预览逻辑单位，热区按 DOM 边界检查',
+
+      mode: 'A' + L.mode,
+      parentColumns: tracks && tracks !== 'none' ? tracks.split(' ').map(parseFloat) : [],
+      pane: pane?.offsetWidth
+        ? {
+            side: pane.matches('.primary-pane') ? '左' : '右',
+            width: round(pane.getBoundingClientRect().width / scale),
+          }
+        : null,
+      module: title + (label && title !== label ? ' · ' + label : ''),
       selector,
       unit,
       x: round(x),
@@ -500,9 +489,9 @@
       rowWidths: localInfo,
       rowGaps: sameRow.slice(1).map((b, i) => round((b.left - sameRow[i].right) / scale)),
       nativeSuggestion:
-        role === 'nav' && L.rail
-          ? ['Navigation', 'NavigationSplitView', 'NavigationRail'][['harmony', 'ios', 'android'].indexOf(cfg.os)]
-          : native[role][['harmony', 'ios', 'android'].indexOf(cfg.os)],
+        isTarget && el.matches('button') && !['tab', 'side', 'channel', 'menu', 'search'].includes(role)
+          ? 'Button'
+          : nativeSuggestion,
       hit: isTarget
         ? (Math.min(width, height) + 0.1 < sys.hit ? '需复核' : '达标') + ' · 目标 ≥ ' + sys.hit + unit
         : null,
@@ -538,45 +527,46 @@
     const x = rect.left - base.left,
       y = rect.top - base.top;
     $('elementName').textContent = d.module;
-    $('selector').textContent =
-      d.selector +
-      ' · ' +
-      (selection.closest('[data-scene]')
-        ? 'scenarios.js'
-        : selection.closest('.replica-route')
-          ? 'os7-routes.js'
-          : 'adaptive.css');
+    $('selector').textContent = d.ruleId + ' · ' + d.selector + ' · ' + d.implementation;
     const edge = d.pageColumns;
     const compact = (a) =>
       new Set(a).size === 1 ? a.length + ' × ' + a[0] : a.slice(0, 6).join(' / ') + (a.length > 6 ? ' …' : '');
     $('geometry').innerHTML =
-      pair('宽 × 高', d.width + ' × ' + d.height + ' ' + d.unit) +
-      pair('X / Y', d.x + ' / ' + d.y) +
+      pair('实测宽 × 高', d.width + ' × ' + d.height + ' ' + d.unit) +
+      (d.parentColumns.length > 1 ? pair('父级分栏', compact(d.parentColumns.map(round))) : '') +
+      (d.pane ? pair(d.pane.side + '栏可用宽', d.pane.width + ' ' + d.unit) : '') +
       pair(
         '覆盖基准列',
         edge.length ? '第 ' + edge[0] + (edge.length > 1 ? '–' + edge.at(-1) : '') + ' 列' : '列外',
       ) +
       (d.rowWidths.length ? pair('局部格宽', compact(d.rowWidths)) : '') +
       (d.rowGaps.length ? pair('格间距', [...new Set(d.rowGaps)].join(' / ')) : '') +
+      (d.hit ? pair('热区尺寸', d.hit) : '');
+    $('styles').innerHTML =
+      pair('X / Y', d.x + ' / ' + d.y) +
       pair('内距 ↑ → ↓ ←', d.padding.join(' / ')) +
       pair('距栅格左 / 右', d.offsetFromGridEdges.join(' / ')) +
       pair('圆角 / 字号', d.radius + ' / ' + d.fontSize) +
       pair('字重 / 行高', d.fontWeight + ' / ' + d.lineHeight) +
-      (d.filter !== 'none' ? pair('背景滤镜', d.filter) : '') +
-      (d.hit ? pair('点击范围', d.hit) : '');
-    const tips = {
-      map: '切换分栏时保留选中站点。',
-      form: '表单最大宽 440，折叠后保留输入。',
-      hero: '等比展示，避免裁车。',
-      grid: '按可用宽度重排，局部格宽以实测为准。',
-      control: '保留操作反馈，检查点击范围。',
-      nav: L.rail ? '侧边导航常显。' : '随浏览方向显隐，保留当前项。',
-      search: '文字实色，搜索随滚动收展。',
-      sheet: '内容限宽，短窗内可滚动。',
-      safe: '系统提供避让值，预览为模拟。',
-    };
-    $('implementation').textContent =
-      '建议 ' + d.nativeSuggestion + ' · ' + (tips[role] || '按内容自适应，保持当前状态。');
+      (d.filter !== 'none' ? pair('背景滤镜', d.filter) : '');
+    for (const k of ['how', 'why', 'accept']) $(k).textContent = d[k];
+    $('native').textContent = d.nativeSuggestion;
+    const evidence = $('evidence');
+    const key = cfg.os + d.ruleId;
+    if (evidence.dataset.key !== key) {
+      evidence.dataset.key = key;
+      evidence.replaceChildren(
+        ...d.sources.map(({ kind, label, url }) => {
+          const a = document.createElement('a');
+          a.textContent = label + ' ↗';
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.href = url;
+          a.title = kind;
+          return a;
+        }),
+      );
+    }
     $('parentModule').disabled = !closest(selection.parentElement);
     $('outline').style.cssText =
       'left:' + x + 'px;top:' + y + 'px;width:' + rect.width + 'px;height:' + rect.height + 'px';
@@ -661,31 +651,27 @@
   $('copySpec').onclick = () => copy(JSON.stringify({ ...snapshot(), selected: measure(selection).data }, null, 2));
   $('exportSpec').onclick = () => {
     const base = frame.getBoundingClientRect();
-    const items = [...screen.querySelectorAll(hitSelector)]
-      .filter((e) => {
-        if (e.closest('[hidden],[inert]')) return false;
-        const r = e.getBoundingClientRect();
-        if (
-          !r.width ||
-          !r.height ||
-          r.right <= base.left ||
-          r.left >= base.right ||
-          r.bottom <= base.top ||
-          r.top >= base.bottom
-        )
-          return false;
-        const x = (Math.max(base.left, r.left) + Math.min(base.right, r.right)) / 2,
-          y = (Math.max(base.top, r.top) + Math.min(base.bottom, r.bottom)) / 2;
-        return e.contains(document.elementFromPoint(x, y));
-      })
-      .map((e) => measure(e).data);
+    // Include the rest of the current scrollable page without scrolling it or exposing field values.
+    const modules = [],
+      items = [];
+    for (const e of screen.querySelectorAll(hitSelector)) {
+      if (e.closest('[hidden],[inert]') || !e.offsetWidth || getComputedStyle(e).visibility === 'hidden') continue;
+      const r = e.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      const d = measure(e).data;
+      modules.push(d);
+      if (r.right <= base.left || r.left >= base.right || r.bottom <= base.top || r.top >= base.bottom) continue;
+      const x = (Math.max(base.left, r.left) + Math.min(base.right, r.right)) / 2;
+      const y = (Math.max(base.top, r.top) + Math.min(base.bottom, r.bottom)) / 2;
+      if (e.contains(document.elementFromPoint(x, y))) items.push(d);
+    }
     const a = document.createElement('a');
     a.download = 'HIMA-' + cfg.os + '-' + cfg.model + '-' + state.main + '.json';
     a.href = URL.createObjectURL(
       new Blob(
         [
           JSON.stringify(
-            { ...snapshot(), selected: selection ? measure(selection).data : null, visible: items },
+            { ...snapshot(), selected: selection ? measure(selection).data : null, visible: items, modules },
             null,
             2,
           ),
@@ -695,7 +681,7 @@
     );
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    notice('已导出 ' + items.length + ' 个可见模块');
+    notice('已导出 ' + modules.length + ' 个模块，当前可见 ' + items.length + ' 个');
   };
   for (const id of ['safe', 'inspect']) $(id).checked = q.has(id) ? q.get(id) === 'true' : id === 'safe';
   for (const id of ['split', 'fold'])

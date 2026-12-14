@@ -138,10 +138,12 @@
     const overlay = mountOverlay(`<section class="os7-sheet" role="dialog" aria-modal="true" aria-label="${inShop ? '搜索精选商品' : '搜索鸿蒙智行内容'}"><div class="sheet-handle" aria-hidden="true"></div><header><h2>搜索</h2><button data-close>取消</button></header><label class="os7-search-box">${svg('search')}<input type="search" aria-label="搜索内容" placeholder="${hint}" autocomplete="off"></label><div class="os7-search-results" aria-live="polite"></div></section>`, '搜索');
     const input = overlay.querySelector('input');
     const results = overlay.querySelector('.os7-search-results');
-    const candidates = inShop ? [...new Map([...activeScroller().querySelectorAll('.product')].map(card => {
-      const title = card.querySelector('p').textContent;
+    const cards = inShop ? activeScroller().querySelectorAll('.product')
+      : pages.get('discover').querySelectorAll('[data-panel="'+sourceChannel+'"] .feed-card');
+    const candidates = [...new Map([...cards].map(card => {
+      const title = card.querySelector(inShop ? 'p' : '.feed-body>p').textContent;
       return [title, {title, imageUrl:card.querySelector('img').getAttribute('src')}];
-    })).values()] : feedData.map((item, index) => ({ image: item[0], title: item[1], index }));
+    })).values()];
     function renderResults() {
       const query = input.value.trim().toLowerCase();
       const matches = candidates.filter(item => !query || item.title.toLowerCase().includes(query));
@@ -149,7 +151,7 @@
       matches.slice(0, 4).forEach(item => {
         const button = document.createElement('button'); button.className = 'os7-result';
         button.innerHTML = `<img alt=""><span></span>${svg('chevron')}`;
-        button.querySelector('img').src = item.imageUrl || asset(item.image);
+        button.querySelector('img').src = item.imageUrl;
         button.querySelector('span').textContent = item.title;
         button.addEventListener('click', () => {
           const destination = inShop ? 'select' : 'discover';
@@ -229,7 +231,9 @@
   }
   function placeMenu(overlay, anchor) {
     const rect = anchor.getBoundingClientRect(), bounds = screen.getBoundingClientRect();
-    overlay.querySelector('.os7-menu').style.top = `${Math.max(0,Math.min(H - 260, (rect.bottom - bounds.top) / (phone.clientWidth / W) + 6))}px`;
+    const menu=overlay.querySelector('.os7-menu'),style=getComputedStyle(screen);
+    const start=parseFloat(style.getPropertyValue('--top'))||0,end=parseFloat(style.getPropertyValue('--bottom'))||0;
+    menu.style.top = Math.max(start,Math.min(H-end-menu.offsetHeight-4,(rect.bottom-bounds.top)/(phone.clientWidth/W)+6))+'px';
   }
   function componentSheet(title, content) {
     const overlay = mountOverlay(`<section class="os7-sheet" role="dialog" aria-modal="true" aria-label="${title}"><div class="sheet-handle" aria-hidden="true"></div><header><h2>${title}</h2><button data-close aria-label="关闭${title}">完成</button></header>${content}</section>`, title);
@@ -444,7 +448,24 @@
       page.querySelector('.title-bar').inert = hide;
     }
   }
+  // Group related blocks once. Changing a breakpoint never recreates their controls.
+  function groupPanes(root, first, second) {
+    if (!root || root.querySelector('.pane')) return;
+    for (const [index, selectors] of [first, second].entries()) {
+      const pane = document.createElement('div');
+      pane.className = 'pane ' + (index ? 'secondary-pane' : 'primary-pane');
+      pane.append(...root.querySelectorAll(selectors));
+      root.append(pane);
+    }
+  }
   function bindEnhancements() {
+    groupPanes(screen.querySelector('.car-content'),
+      ':scope > :is(.car-top,.range,.car-model,.rail-indicator:not(.control-indicator),.car-caption)',
+      ':scope > :is(.control-rail,.control-indicator,.info-grid,.settings-list)');
+    const car = screen.querySelector('.car-content');
+    if (car?.firstElementChild?.matches('.car-more')) car.append(car.firstElementChild);
+    groupPanes(screen.querySelector('.mine-content'), ':scope > :is(.profile,.shortcuts)', ':scope > .settings-list');
+    groupPanes(screen.querySelector('.service-content'), ':scope > :nth-child(-n+4)', ':scope > :not(.pane)');
     screen.querySelectorAll('.discover-page').forEach(page=>{
       if(page.dataset.deviceStructure)return;page.dataset.deviceStructure='true';
       const searchButton=page.querySelector('.discover-promo .search-field');
@@ -483,8 +504,8 @@
         return {panel,row,anchor};
       });
       const campaign=page.querySelector('.collection-content');
-      if(campaign){campaign.classList.add('device-campaign');campaign.innerHTML=`${search()}<img class="device-campaign-hero" src="./research/20261102/assets/campaign-hero.png" alt="享界V8 家庭智慧旗舰MPV"><section class="device-campaign-more"><h2>参数配置</h2><p>车型内容展示</p><h2>探索更多</h2></section>`;}
-      const actions=page.querySelector('.collection-actions');if(actions){actions.children[1].textContent='立即预订';actions.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>showToast('预览模式，未提交预约或订单')));}
+      if(campaign){campaign.classList.add('device-campaign');campaign.innerHTML=`${search()}<img class="device-campaign-hero" src="./research/20261102/assets/campaign-hero.png" alt="享界V8 家庭智慧旗舰MPV"><section class="device-campaign-more"><small>车型展示</small><h2>享界 V8</h2><p>家庭智慧旗舰 MPV</p></section>`;}
+      const actions=page.querySelector('.collection-actions');if(actions){campaign.querySelector('.device-campaign-more').append(actions);actions.children[1].textContent='立即预订';actions.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>showToast('预览模式，未提交预约或订单')));}
     });
     screen.querySelectorAll('.service-grid').forEach(grid=>{
       if(grid.dataset.deviceStructure)return;grid.dataset.deviceStructure='true';

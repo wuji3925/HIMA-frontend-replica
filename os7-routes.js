@@ -62,7 +62,8 @@
   }
   function product(item){
     const images=[...new Set(item.gallery||[item.thumb])];
-    const node=route('精选商品详情',`${header('<span class="replica-product-nav" hidden>商品详情</span>')}<div class="replica-route-scroll replica-product-body"><div class="replica-gallery" aria-label="商品图集">${images.map((src,index)=>`<img src="${src}" alt="${item.title} 展示 ${index+1}" data-product-owner="${item.id}" draggable="false">`).join('')}</div><div class="replica-gallery-dots" ${images.length===1?'hidden':''}>${images.map((_,index)=>`<i class="${index===0?'active':''}"></i>`).join('')}</div><section class="replica-product-info"><h1></h1><div class="replica-price">¥${item.price}<small>最多可使用积分抵扣</small></div><div class="replica-benefits">${(item.benefits||[]).map(label=>`<span>${label}</span>`).join('')}</div><button class="replica-fact" data-spec><small>已选</small><span>${item.sku}</span>${svg('chevron')}</button><button class="replica-fact" data-service><small>服务</small><span>${item.service||'购买前请确认商品服务范围'}</span>${svg('chevron')}</button><details><summary>适配车型</summary><p>${item.fit}</p></details></section><section class="replica-product-description"><h2>商品介绍</h2><p>购买前请确认车型、规格与服务适用范围。</p></section></div><footer class="replica-purchase"><button data-spec>立即购买</button></footer>`);
+    const node=route('精选商品详情',`${header('<span class="replica-product-nav" hidden>商品详情</span>')}<div class="replica-route-scroll replica-product-body"><div class="gallery-frame"><div class="replica-gallery" aria-label="商品图集">${images.map((src,index)=>`<img src="${src}" alt="${item.title} 展示 ${index+1}" data-product-owner="${item.id}" draggable="false">`).join('')}</div><div class="replica-gallery-dots" ${images.length===1?'hidden':''}>${images.map((_,index)=>`<i class="${index===0?'active':''}"></i>`).join('')}</div></div><section class="replica-product-info"><h1></h1><div class="replica-price">¥${item.price}<small>最多可使用积分抵扣</small></div><div class="replica-benefits">${(item.benefits||[]).map(label=>`<span>${label}</span>`).join('')}</div><button class="replica-fact" data-spec><small>已选</small><span>${item.sku}</span>${svg('chevron')}</button><button class="replica-fact" data-service><small>服务</small><span>${item.service||'购买前请确认商品服务范围'}</span>${svg('chevron')}</button><details><summary>适配车型</summary><p>${item.fit}</p></details></section><section class="replica-product-description"><h2>商品介绍</h2><p>购买前请确认车型、规格与服务适用范围。</p></section></div><footer class="replica-purchase"><button data-spec>立即购买</button></footer>`);
+    node.querySelector('.replica-product-info').append(node.querySelector('.replica-product-description'));
     node.querySelector('h1').textContent=item.title;
     node.querySelectorAll('[data-spec]').forEach(button=>button.onclick=()=>openSpec(node,item,button));
     node.querySelector('[data-service]').onclick=()=>{node.querySelector('.replica-product-description').scrollIntoView({behavior:bodyMotion()?'smooth':'instant',block:'start'});};
@@ -94,6 +95,7 @@
     spec.querySelector('.replica-spec-close').onclick=clearSpec;spec.querySelector('.replica-spec-scrim').onclick=clearSpec;
     spec.querySelector('.replica-buy-confirm').onclick=()=>{spec.querySelector('.replica-purchase-note').textContent='已到达购买演示边界，未提交订单';};
     spec.querySelector('.replica-spec-close').focus({preventScroll:true});
+    spec.querySelector('.replica-spec').scrollTop=0;
   }
   document.addEventListener('keydown',event=>{if(!stack.length)return;
     if(document.getElementById('inspect')?.checked)return;
