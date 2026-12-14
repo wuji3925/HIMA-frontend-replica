@@ -79,7 +79,7 @@
     // Legacy research links remain usable; unsupported grip controls are retired.
     current.searchParams.delete('grip');
     for (const [key, value] of Object.entries(preferences)) current.searchParams.set(key, value);
-    history.replaceState({}, '', current);
+    history.replaceState(history.state, '', current);
     updateReferenceLink();
   }
   document.querySelectorAll('[data-setting]').forEach(group => group.addEventListener('click', event => {
@@ -159,7 +159,8 @@
           if (!card) return;
           card.hidden = false;
           const scale = phone.clientWidth / W;
-          const clearance = inShop ? 176 : 98 + pages.get('discover').os7SearchSpace.offsetHeight + 58 + 8;
+          const headerHeight = pages.get(state.main).querySelector('.app-header').offsetHeight;
+          const clearance = inShop ? headerHeight + 78 : headerHeight + pages.get('discover').os7SearchSpace.offsetHeight + 58 + 8;
           const target = panel.scrollTop + (card.getBoundingClientRect().top - panel.getBoundingClientRect().top) / scale - clearance;
           panel.scrollTo({ top: target, behavior: body.dataset.motion === 'reduce' ? 'instant' : 'smooth' });
         });
@@ -228,7 +229,7 @@
   }
   function placeMenu(overlay, anchor) {
     const rect = anchor.getBoundingClientRect(), bounds = screen.getBoundingClientRect();
-    overlay.querySelector('.os7-menu').style.top = `${Math.min(H - 260, (rect.bottom - bounds.top) / (phone.clientWidth / W) + 6)}px`;
+    overlay.querySelector('.os7-menu').style.top = `${Math.max(0,Math.min(H - 260, (rect.bottom - bounds.top) / (phone.clientWidth / W) + 6))}px`;
   }
   function componentSheet(title, content) {
     const overlay = mountOverlay(`<section class="os7-sheet" role="dialog" aria-modal="true" aria-label="${title}"><div class="sheet-handle" aria-hidden="true"></div><header><h2>${title}</h2><button data-close aria-label="关闭${title}">完成</button></header>${content}</section>`, title);

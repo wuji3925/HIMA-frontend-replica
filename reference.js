@@ -1,5 +1,5 @@
 // Geometry: original screenshots 1176 × 2480, rendered at one-third scale.
-const W = 392, H = 2480 / 3;
+let W = 392, H = 2480 / 3; // The responsive preview updates these without recreating the page.
 const screen = document.querySelector('#screen');
 const phone = document.querySelector('#phone');
 const adaptiveViewport = screen.hasAttribute('data-adaptive-viewport');
@@ -141,7 +141,7 @@ function updateGuide() {
   document.querySelector('#nextButton').disabled=!c||i===3;
   const url=new URL(location.href);url.searchParams.set('page',state.main);url.searchParams.delete('step');
   if(c)url.searchParams.set('channel',i);else url.searchParams.delete('channel');
-  history.replaceState({},'',url);
+  if (url.href !== location.href) history.replaceState(history.state,'',url);
 }
 function setupChannels(page,id) {
   const viewport=page.querySelector('.tab-viewport'),track=page.querySelector('.tab-track');

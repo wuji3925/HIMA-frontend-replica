@@ -1,0 +1,81 @@
+// Serve the repo root on 4173. With playwright-core and its browser installed:
+// ENGINE=webkit BASE=http://127.0.0.1:4173/os7.html node tests/workbench.browser.cjs
+const pw = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+const assert = require('node:assert/strict');
+(async () => {
+  const browser = await pw[process.env.ENGINE || 'chromium'].launch();
+  try {
+    const p = await browser.newPage({ viewport: { width: 1360, height: 860 } }),
+      errors = [];
+    p.setDefaultTimeout(7000);
+    p.on('pageerror', (e) => errors.push(e.message));
+    p.on('response', (r) => {
+      if (r.status() >= 400) errors.push(r.url());
+    });
+    const base = process.env.BASE || 'http://127.0.0.1:4173/os7.html';
+    const click = (s) => p.locator(s).first().click();
+    const value = (s) => p.locator(s).first().innerText();
+    await p.goto(base + '?page=car&motion=reduce');
+    assert.match(await value('#mode'), /A1/);
+    await click('#inspect');
+    await p.locator('.control').first().hover();
+    await p.getByText('车辆控制 · 车锁', { exact: true }).waitFor();
+    await click('.control');
+    assert.equal(await value('#pin'), '解锁');
+    const [download] = await Promise.all([p.waitForEvent('download'), click('#exportSpec')]);
+    const spec = JSON.parse(require('node:fs').readFileSync(await download.path()));
+    assert(spec.visible.length > 5 && spec.selected.width > 0 && spec.selected.rowWidths.length === 5);
+    await p.keyboard.press('Escape');
+    await click('#inspect');
+    await click('[data-main=discover]');
+    await click('[data-setting=navigation] [data-value=both]');
+    for (const channel of [0, 1]) {
+      await click('[data-channel="' + channel + '"]');
+      const panel = p.locator('.discover-page [data-panel="' + channel + '"]');
+      await panel.evaluate((el) => (el.scrollTop = 300));
+      await p.locator('.bottom-nav').waitFor({ state: 'hidden' });
+      await p.waitForFunction(
+        () =>
+          document.querySelector('.main-page:not([hidden]) .app-header').getBoundingClientRect().bottom <=
+          document.getElementById('phone').getBoundingClientRect().top + 0.5,
+      );
+      await panel.evaluate((el) => (el.scrollTop -= 38));
+      await p.locator('.bottom-nav').waitFor();
+    }
+    await p.selectOption('#device', 'xt');
+    for (const pose of [0, 1, 2, 0]) {
+      await click('[data-pose="' + pose + '"]');
+      const [offset, width] = await p.evaluate(() => {
+        const a = document.querySelector('.tab-panel:not([inert])').getBoundingClientRect(),
+          b = document.getElementById('phone').getBoundingClientRect();
+        return [a.left - b.left, a.width - b.width];
+      });
+      assert(Math.abs(offset) < 1 && Math.abs(width) < 1);
+    }
+    await click('#examples [data-scene=records]');
+    await click('[data-item="1"]');
+    await click('[data-pose="2"]');
+    assert.equal(await value('.scene-panel h2'), '冬季检测');
+    await click('#examples [data-scene=stations]');
+    await click('.scene-map [data-item="2"]');
+    await click('[data-pose="0"]');
+    assert.equal(await value('.scene-panel h2'), '中心公园站');
+    await click('#examples [data-scene=form]');
+    await p.fill('input[maxlength="60"]', '测试草稿');
+    await click('[data-os=ios]');
+    await click('#rotate');
+    assert.equal(await p.inputValue('input[maxlength="60"]'), '测试草稿');
+    await click('[data-route-back]');
+    await p.locator('.replica-route').waitFor({ state: 'detached' });
+    assert.equal(new URL(p.url()).searchParams.get('os'), 'ios');
+    await click('[data-os=android]');
+    await p.selectOption('#device', 'tri');
+    assert.match(await value('#mode'), /A5/);
+    await p.setViewportSize({ width: 390, height: 844 });
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual(errors, []);
+    console.log('PASS', browser.browserType().name(), base);
+  } finally {
+    await browser.close();
+  }
+})();
