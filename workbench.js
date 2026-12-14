@@ -686,8 +686,6 @@
   for (const id of ['safe', 'inspect']) $(id).checked = q.has(id) ? q.get(id) === 'true' : id === 'safe';
   for (const id of ['split', 'fold'])
     if ([...$(id).options].some((o) => o.value === q.get(id))) $(id).value = q.get(id);
-  state.carReady = true;
-  pages.get('car')?.classList.add('car-ready');
   selectProfile(false);
   window.addEventListener('popstate', () => {
     const u = new URL(location.href);

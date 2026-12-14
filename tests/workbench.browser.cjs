@@ -15,7 +15,20 @@ const assert = require('node:assert/strict');
     const base = process.env.BASE || 'http://127.0.0.1:4173/os7.html';
     const click = (s) => p.locator(s).first().click();
     const value = (s) => p.locator(s).first().innerText();
+    // A cold cache can put the workbench beyond the replica's 420 ms download timer.
+    if (process.env.DELAY_START) {
+      await p.route(
+        '**/workbench.js*',
+        async (route) => {
+          await new Promise((resolve) => setTimeout(resolve, 1100));
+          await route.continue();
+        },
+        { times: 1 },
+      );
+    }
     await p.goto(base + '?page=car&motion=reduce');
+    assert.equal(await p.locator('.resource-sheet').count(), 0);
+    assert(await p.locator('#resources').isChecked());
     assert.match(await value('#mode'), /A1/);
     await click('#inspect');
     await p.locator('.control').first().hover();
