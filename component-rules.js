@@ -1,8 +1,8 @@
 // Native equivalents are implementation suggestions. The sizing policy belongs to HIMA.
 (() => {
   const native = {
-    tab: ['Tabs', 'TabView', 'NavigationBar'],
-    side: ['Navigation', 'NavigationSplitView', 'NavigationRail'],
+    tab: ['HdsTabs', 'TabView', 'NavigationBar'],
+    rail: ['Tabs', 'TabView', 'NavigationRail'],
     channel: ['Tabs', 'ScrollView + Picker', 'PrimaryScrollableTabRow'],
     head: ['Navigation', 'NavigationStack', 'TopAppBar'],
     safe: ['AvoidArea', 'safeAreaInsets', 'WindowInsets'],
@@ -27,6 +27,9 @@
   const repo = 'https://github.com/wuji3925/HIMA-frontend-replica/blob/main/';
   function create(L) {
     const { os, mode, unit, rail, feed, products, content, top, bottom, margin, H } = L;
+    const vertical = L.axis !== 'none',
+      gap = L.gap,
+      sources = HimaLayout.sources;
     const sys = HimaLayout.systems[os],
       index = ['harmony', 'ios', 'android'].indexOf(os);
     const wide = mode >= 4,
@@ -62,6 +65,17 @@
       safe: ref[os === 'harmony' ? 1 : os === 'ios' ? 0 : 2],
       image: ref[os === 'ios' ? 2 : 1],
       ...special,
+      nav: [
+        os === 'harmony'
+          ? 'HdsTabs 默认值'
+          : vertical || L.model === 'duo'
+            ? 'Duo 控件位置'
+            : os === 'ios'
+              ? 'Tab bars'
+              : '典型布局',
+        os === 'harmony' ? sources.hds : L.navSource,
+      ],
+      tool: vertical ? ['Duo 工具栏', sources.duo] : special.touch,
     };
     const rules = [];
     const add = (id, selector, title, role, how, why, accept, source = 'layout') => {
@@ -76,13 +90,36 @@
         accept,
         sources: [
           { kind: '平台参考', label, url },
+          ...(os === 'ios' && ['shell.nav', 'shell.tool', 'shell.inset'].includes(id)
+            ? [
+                {
+                  kind: '组件模板',
+                  label: 'iOS 27 UI Kit',
+                  url:
+                    id === 'shell.nav'
+                      ? sources.iosTabKit
+                      : id === 'shell.tool'
+                        ? sources.iosTools
+                        : sources.iosStatus,
+                },
+              ]
+            : []),
+          ...(os === 'harmony' && ['shell.inset', 'shell.top', 'discover.search'].includes(id)
+            ? [{ kind: '组件模板', label: '华为 Sketch 组件库', url: sources.harmonyKit }]
+            : []),
+          ...(id === 'shell.nav' && os === 'harmony'
+            ? [
+                { kind: '平台参考', label: '设计规范', url: sources.tabs },
+                { kind: '平台参考', label: '设备选择', url: L.navSource },
+              ]
+            : []),
           { kind: 'HIMA 项目', label: '布局约定', url: repo + 'ADAPTIVE.md#' + id.split('.')[0] },
           { kind: 'HIMA 项目', label: '规则表', url: repo + 'component-rules.js' },
         ],
       });
     };
     const two = wide
-      ? '正文左右各 ' + (content - 2 * margin - 12) / 2 + unit + '，沟槽 12'
+      ? '正文左右各 ' + (content - 2 * margin - gap) / 2 + unit + '，沟槽 ' + gap
       : '单栏按任务顺序向下滚动';
     const material = () =>
       os !== 'android' && document.body.dataset.light === 'off'
@@ -92,17 +129,25 @@
           : os === 'ios'
             ? '玻璃仅承载导航和工具，保留边缘高光'
             : '沉浸光感用于悬浮层，文字与背景分层';
-    const nav = rail ? '预留左侧 80，五项纵排常显' : '五项底部等分，避让底边 ' + bottom + unit;
+    const nav = rail
+      ? '预留左侧 80，五项纵排常显'
+      : vertical
+        ? L.navLabel + '，Tab Bar 放下部，顶部留给状态与工具。项目预留 ' + L.axisWidth + ' pt'
+        : os === 'harmony'
+          ? 'HdsTabs 悬浮居中，宽 min(窗口宽 − 2 × ' + margin + ', 328) = ' + L.navWidth + ' vp，高 56 vp'
+          : '五项底部等分，避让底边 ' + bottom + unit;
     const inFlow = (el) =>
       el.closest('.single-layout')
         ? '手动单列优先，容器上限 560'
-        : '按 160 最小卡宽、12 沟槽计算，当前 ' + feed + ' 列，上限 5';
+        : '按 160 最小卡宽、' + gap + ' 沟槽计算，当前 ' + feed + ' 列，上限 5';
     add(
       'shell.inset',
-      '.status-bar',
+      '.status-bar,.axis-status',
       '系统状态区',
       'safe',
-      '读取窗口避让，本窗顶部 ' + top + unit + '。背景可延伸到边缘',
+      vertical
+        ? '系统状态靠侧边，外屏相机常驻，内屏不模拟相机启用。'
+        : '读取窗口避让，本窗顶部 ' + top + unit + '。背景可延伸到边缘',
       '防止标题与系统图标相撞',
       '横屏和分屏重读四边，勿重复扣除',
       'safe',
@@ -112,7 +157,12 @@
       '.app-header,.title-bar,.replica-route-header,.category-title,.replica-route-bar',
       '标题栏',
       'head',
-      () => '标题行 ' + (H < 480 ? 48 : 60) + '，另加顶部避让。' + material(),
+      () =>
+        (os === 'harmony' ? 'TitleBar 单行模板 ' : '标题行 ') +
+        L.titleHeight +
+        unit +
+        '，另加顶部避让。' +
+        material(),
       '短窗需要更多阅读高度',
       '弱光、关闭材质和深色下仍能辨认标题',
       'material',
@@ -122,38 +172,51 @@
       '[data-route-back],[data-back]',
       '返回',
       'control',
-      '保留前导热区 ≥ ' + hit + '，返回上一层',
-      '详情占满原侧栏空间，需明确退出路径',
+      vertical ? '竖向工具区最上方放返回键，热区 ≥ ' + hit : '保留前导热区 ≥ ' + hit + '，返回上一层',
+      rail ? '详情释放侧栏空间，需明确退出路径' : '保留返回路径，避免与内容和系统保留区重叠',
       '折叠后返回原频道和位置',
       'touch',
     );
     add(
       'shell.tool',
-      '.header-tools button,.category-title button',
+      '.header-tools button,.category-title button,.axis-more',
       '标题工具',
       'control',
-      '尾部图标不收缩，热区 ≥ ' + hit + '，标题优先让位',
+      L.smallAxis
+        ? '更多工具展开原有操作，保留五个一级入口。单项热区 ≥ ' + hit
+        : vertical
+          ? '侧边工具置于状态区之后，按功能分组，单项热区 ≥ ' + hit
+          : '尾部图标不收缩，热区 ≥ ' + hit + '，标题优先让位',
       '避免搜索、消息和分类在窄窗被挤出',
       '末项可点，工具之间没有交叠',
-      'touch',
+      'tool',
     );
     add(
       'shell.nav',
       '.bottom-nav,.bottom-nav button',
       '一级导航',
-      rail ? 'side' : 'tab',
+      rail ? 'rail' : 'tab',
       () =>
         nav +
+        (L.tabSize
+          ? '。' + L.tabSize.join(' × ') + ' pt' + (L.smallAxis ? '，短窗优先保留页签，将工具收进更多' : '')
+          : '') +
         '。' +
-        (rail
+        (rail || vertical
           ? ''
           : { fixed: '导航常显。', title: '仅标题随浏览收起。', both: '向下浏览 16 收起，回看 8 恢复。' }[
               document.body.dataset.navigation
             ] || '') +
         material(),
-      '一级目的地需要稳定可达，宽窗释放垂直空间',
+      os === 'harmony'
+        ? '手机与折叠屏通常用底部页签。设计图五项上限 360 vp，本预览跟随 HdsTabs 接口默认上限 328 vp。'
+        : vertical
+          ? 'Duo 将工具和页签排在同一边以保留垂直空间，无需添加侧边栏。'
+          : os === 'ios'
+            ? '普通 iPhone 与 Duo 竖向内屏使用水平页签。'
+            : '宽窗可为内容释放垂直空间。',
       '内外屏切换保持当前项，详情层隐藏一级导航',
-      rail ? 'layout' : 'tab',
+      'nav',
     );
     add(
       'shell.channel',
@@ -181,11 +244,12 @@
       (el) =>
         el.closest('.device-campaign')
           ? '搜索入口通栏，随主图滚动'
-          : el.closest('.discover-page')?.querySelector('[data-panel="2"]:not([inert])')
-            ? '广场首屏展示，随内容上滑收起，回滑 5 重新显示'
-            : (el.closest('.discover-page')?.querySelector('[data-panel="1"]:not([inert])')
-                ? '动态首屏收起'
-                : '推荐、广场首屏展示') + '。回滑 5 露出，筛选吸顶时轻滑可唤出，持续向下浏览 52 收起',
+          : (os === 'harmony' ? 'SearchBar 高 56 vp，输入面高 40，上下各 8。' : '') +
+            (el.closest('.discover-page')?.querySelector('[data-panel="2"]:not([inert])')
+              ? '广场首屏展示，随内容上滑收起，回滑 5 重新显示'
+              : (el.closest('.discover-page')?.querySelector('[data-panel="1"]:not([inert])')
+                  ? '动态首屏收起'
+                  : '推荐、广场首屏展示') + '。回滑 5 露出，筛选吸顶时轻滑可唤出，持续向下浏览 52 收起'),
       '减少搜索占高，回看时可以快速重新检索',
       '推荐与动态整组收起时不留空带，广场回滑复现',
       'material',
@@ -308,7 +372,7 @@
       '.plaza-content',
       '广场',
       'grid',
-      wide ? '搜索和品牌通栏，下方活动与话题等分，间隔 12' : '品牌、活动、话题和图集依次排列',
+      wide ? '搜索和品牌通栏，下方活动与话题等分，间隔 ' + gap : '品牌、活动、话题和图集依次排列',
       '活动配图与话题榜阅读节奏不同',
       '伸缩时标题与内容保持成组',
     );
@@ -402,7 +466,7 @@
       '.products',
       '商品栅格',
       'grid',
-      '目标卡宽 ≥ 152，列间 12、行间 16，当前 ' + products + ' 列',
+      '目标卡宽 ≥ 152，列间 ' + gap + '、行间 16，当前 ' + products + ' 列',
       '每组只有四件，限制四列避免右侧空轨',
       '变宽不留第五、第六个空列',
     );

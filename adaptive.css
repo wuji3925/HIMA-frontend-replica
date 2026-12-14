@@ -1,6 +1,6 @@
 /* All coordinates here are unscaled logical units. Only #screen is scaled for display. */
 #frame {
-  --head: calc(60px + var(--top));
+  --head: calc(var(--title-height) + var(--top));
   --demo-safe-bottom: var(--bottom);
   --pad: var(--margin);
   --tab-height: 56px;
@@ -1090,13 +1090,10 @@
 #frame[data-low='true'] .main-page > .app-header .title-bar,
 #frame[data-low='true'] .replica-route-bar,
 #frame[data-low='true'] .category-title {
-  height: 48px;
-}
-#frame[data-low='true'] {
-  --head: calc(48px + var(--top));
+  height: var(--title-height);
 }
 #frame[data-low='true'] .main-page.title-retracted:not(.full-feed-header) {
-  --title-lift: 48px;
+  --title-lift: var(--title-height);
 }
 #screen .replica-spec {
   min-height: 0;
@@ -1356,4 +1353,427 @@
 }
 [data-theme='dark'] #screen .replica-route:has(.replica-product-body) .replica-product-nav {
   color: var(--font-primary);
+}
+
+/* HarmonyOS Component Library · Navigation/TitleBar, Input/SearchBar. */
+[data-os-preview='harmony'] #frame #screen :is(.title-bar, .replica-route-bar, .category-title) {
+  height: var(--title-height);
+}
+[data-os-preview='harmony'] #frame .main-page.title-retracted:not(.full-feed-header) {
+  --title-lift: var(--title-height);
+}
+[data-os-preview='harmony'] #screen .discover-page {
+  --search-row: 56px;
+}
+[data-os-preview='harmony'] #screen .plaza-content .discover-search-space {
+  height: 56px;
+  margin: 0;
+}
+[data-os-preview='harmony'] #screen .discover-search-tray .search-field {
+  height: 40px;
+  bottom: 8px;
+  min-height: 40px;
+}
+[data-os-preview='ios'] #frame[data-axis='none'] #screen > .bottom-nav {
+  width: var(--tab-w);
+  height: var(--tab-h);
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  bottom: var(--bottom);
+}
+[data-os-preview='ios'] #frame[data-tight='true'] .tab-viewport,
+[data-os-preview='ios'] #frame[data-tight='true'] .main-page .plain-scroll {
+  bottom: calc(var(--bottom) + 66px);
+}
+/* Window grid from HarmonyOS layout basics. Keep control-local spacings independent. */
+#screen .feed-grid {
+  gap: var(--page-gap);
+}
+#screen .select-page .products {
+  column-gap: var(--page-gap);
+}
+#frame[data-wide='true'] :is(.car-content, .mine-content, .service-content, .plaza-content) {
+  column-gap: var(--page-gap);
+}
+#frame[data-feed='2'] .tab-panel:not(.single-layout) .feed-column {
+  gap: var(--page-gap);
+}
+[data-os-preview='harmony'] #frame #screen > .bottom-nav {
+  height: 56px;
+  width: var(--hds-width);
+  max-width: 328px;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  bottom: var(--bottom);
+  padding: 0 8px;
+  border-radius: 28px;
+}
+[data-os-preview='harmony'] #screen .bottom-nav button {
+  height: 56px;
+  gap: 2px;
+  padding-block: 4px;
+}
+[data-os-preview='harmony'] #frame[data-tight='true'] .main-page .plain-scroll,
+[data-os-preview='harmony'] #frame[data-tight='true'] .tab-viewport {
+  bottom: calc(var(--bottom) + 60px);
+}
+[data-os-preview='harmony'] #screen .app-header .status-bar {
+  padding-inline: 22px;
+}
+[data-os-preview='ios'] #screen .status-time {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.1px;
+}
+[data-os-preview='ios'] #frame[data-island='true'] #screen .status-bar {
+  padding-inline: 11% 8%;
+}
+[data-os-preview='ios'] #frame[data-island='true'] .status-bar::before {
+  width: 122px;
+  height: 36px;
+  top: 11px;
+}
+[data-os-preview='ios'] #frame #screen::before {
+  opacity: 0;
+}
+[data-os-preview='ios'] #frame[data-model='se'] .status-bar {
+  padding-inline: 10px;
+}
+[data-os-preview='ios'] #frame[data-model='se'] .status-time {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  font-size: 12px;
+}
+[data-os-preview='ios'] #frame[data-model='se'] .status-bar::after {
+  margin-left: auto;
+}
+[data-os-preview='ios'] #screen .bottom-nav .active {
+  background: color-mix(in srgb, var(--font-primary) 7%, transparent);
+}
+/* iPhone Duo uses a vertical tab bar and a separate toolbar, on the physical edge.
+   The gutter and control dimensions below approximate the HIG diagram in CSS. */
+.axis-status {
+  display: none;
+}
+#frame:is([data-axis='left'], [data-axis='right']) {
+  --axis-x: calc(100% + (var(--axis-width) - 48px) / 2);
+  --tools-top: 115px;
+  --axis-gap: 6px;
+}
+#frame[data-axis='left'] {
+  --axis-x: calc((var(--axis-width) + 48px) / -2);
+}
+#frame:is([data-axis='left'], [data-axis='right'])[data-outer='true'] {
+  --tools-top: 164px;
+}
+#frame:is([data-axis='left'], [data-axis='right'])[data-safe='false'] {
+  --tools-top: 22px;
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen {
+  --axis-glass: color-mix(in srgb, var(--os-card) 64%, transparent);
+  --axis-key: 0 3px 14px #1117231c, inset 0 1px 1px #ffffff9c, inset 0 -1px 1px #24334f1a;
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen .axis-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  position: absolute;
+  left: var(--axis-x);
+  top: 28px;
+  width: 48px;
+  min-height: 83px;
+  justify-content: center;
+  z-index: 95;
+  color: var(--font-primary);
+  font-size: 15px;
+  font-weight: 680;
+  pointer-events: auto;
+}
+#frame[data-outer='true'] #screen .axis-status::before {
+  content: '';
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: #020202;
+  margin: 1px 0 10px;
+}
+#screen .axis-status svg {
+  width: 34px;
+}
+#frame[data-safe='false'] #screen .axis-status {
+  display: none;
+}
+#frame:is([data-axis='left'], [data-axis='right'])
+  #screen
+  :is(.page-host, .main-page, .app-header, .title-bar, .category-page, .replica-route, .replica-route-header) {
+  overflow: visible;
+  clip-path: none;
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen .status-bar {
+  display: none;
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen .title-bar {
+  position: relative;
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen .header-tools {
+  position: absolute;
+  inset: var(--tools-top) auto auto var(--axis-x);
+  flex-direction: column;
+  gap: var(--axis-gap);
+  width: 48px;
+  margin: 0;
+  padding: 0;
+  z-index: 5;
+  background: transparent;
+  transition: none !important;
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen .title-retracted .header-tools {
+  visibility: hidden;
+}
+#frame:is([data-axis='left'], [data-axis='right'])
+  #screen
+  :is(.header-tools button, .category-title button, .replica-route-bar [data-route-back]) {
+  background: var(--axis-glass);
+  box-shadow: var(--axis-key);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.35);
+  width: 48px;
+  height: 48px;
+  color: var(--font-primary);
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+#frame:is([data-axis='left'], [data-axis='right'])
+  #screen
+  :is(.category-title button, .replica-route-bar [data-route-back]) {
+  position: absolute;
+  top: var(--tools-top);
+  left: var(--axis-x);
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen .category-title button:last-child {
+  top: calc(var(--tools-top) + 54px);
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen > .bottom-nav {
+  position: absolute;
+  inset: auto auto 28px var(--axis-x);
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(5, 1fr);
+  height: var(--tab-h);
+  width: var(--tab-w);
+  max-width: none;
+  margin: 0;
+  gap: 0;
+  border-radius: 27px;
+  background: var(--axis-glass);
+  box-shadow: var(--axis-key);
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen > .bottom-nav button {
+  width: 48px;
+  height: 100%;
+  padding: 0;
+  min-height: 44px;
+  place-items: center;
+  display: grid;
+  border-radius: 28px;
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen > .bottom-nav button span {
+  display: none;
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen > .bottom-nav button .nav-glyph {
+  width: 24px;
+  height: 24px;
+}
+#frame:is([data-axis='left'], [data-axis='right'])
+  #screen:has(.replica-route, .category-page, .os7-overlay, .modal-layer)
+  > .bottom-nav {
+  visibility: hidden;
+  pointer-events: none;
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen .main-page .scroll-content {
+  padding-bottom: calc(24px + var(--bottom));
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen::after {
+  display: none;
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen .title-bar :is(.channel-tabs, h1) {
+  padding-top: 5px;
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen .title-bar:has(.compact-alert) {
+  justify-content: flex-start;
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen .replica-spec-overlay,
+#frame:is([data-axis='left'], [data-axis='right']) #screen > :is(.os7-overlay, .modal-layer) {
+  right: calc(-1 * var(--axis-width));
+}
+#frame[data-axis='left'] #screen .replica-spec-overlay,
+#frame[data-axis='left'] #screen > :is(.os7-overlay, .modal-layer) {
+  left: calc(-1 * var(--axis-width));
+  right: 0;
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen .replica-article-actions {
+  max-width: 660px;
+  margin-inline: auto;
+}
+#frame:is([data-axis='left'], [data-axis='right'])[data-small-axis='true'] {
+  --tools-top: 94px;
+  --axis-gap: 0px;
+}
+#frame:is([data-axis='left'], [data-axis='right'])[data-small-axis='true'] #screen > .bottom-nav {
+  bottom: 16px;
+}
+#frame:is([data-axis='left'], [data-axis='right'])[data-small-axis='true'] #screen .axis-status {
+  top: 6px;
+  gap: 0;
+}
+#frame:is([data-axis='left'], [data-axis='right'])[data-small-axis='true'] #screen .axis-status::before {
+  width: 26px;
+  height: 26px;
+  margin: 0 0 4px;
+}
+#frame:is([data-axis='left'], [data-axis='right'])[data-small-axis='true'] #screen .axis-status svg {
+  width: 32px;
+}
+#frame:is([data-axis='left'], [data-axis='right'])[data-small-axis='true'] #screen .header-tools button {
+  width: 44px;
+  height: 44px;
+}
+[data-light='off'] #frame[data-model='duo'] #screen {
+  --axis-glass: var(--os-card);
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen .page-host[inert] .header-tools,
+#frame:is([data-axis='left'], [data-axis='right']) #screen:has(.replica-route) .category-title button {
+  visibility: hidden;
+}
+#frame[data-axis='right'] #screen .category-page {
+  right: calc(-1 * var(--axis-width));
+}
+#frame[data-axis='right'] #screen .category-page > :is(header, .category-body) {
+  right: var(--axis-width);
+}
+#frame[data-axis='left'] #screen .category-page {
+  left: calc(-1 * var(--axis-width));
+}
+#frame[data-axis='left'] #screen .category-page > :is(header, .category-body) {
+  left: var(--axis-width);
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen .category-page > header {
+  position: absolute;
+  overflow: visible;
+  clip-path: none;
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen .category-title {
+  overflow: visible;
+  clip-path: none;
+  position: relative;
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen .category-title button[aria-label='搜索'] {
+  top: calc(var(--tools-top) + 54px);
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen .header-tools button::before {
+  display: none;
+}
+#frame.reflowing[data-model='duo'] #screen *,
+#frame.reflowing[data-model='duo'] #screen *::before,
+#frame.reflowing[data-model='duo'] #screen *::after {
+  transition-property: none !important;
+}
+/* Rotating the outer display moves the lens to the lower corner. */
+#frame[data-outer-land='true'][data-small-axis='true'] {
+  --tools-top: 93px;
+}
+#frame[data-outer-land='true'][data-small-axis='true'] #screen .axis-status::before {
+  position: absolute;
+  top: calc(var(--height) - 43px);
+  margin: 0;
+  left: 11px;
+}
+#frame[data-outer-land='true'][data-small-axis='true'] #screen > .bottom-nav {
+  bottom: 46px;
+}
+#frame[data-outer-land='true'][data-small-axis='true'] #screen .axis-status {
+  top: 5px;
+}
+/* Measure the final search slot even during a platform change. */
+#frame #screen .discover-search-space {
+  transition-property: none !important;
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen > .bottom-nav {
+  grid-template-rows: repeat(5, 48px);
+  padding: 0;
+  align-content: space-evenly;
+  border: 0;
+}
+#frame:is([data-axis='left'], [data-axis='right']) #screen > .bottom-nav button {
+  height: 48px;
+}
+
+#screen .axis-more {
+  display: none;
+}
+#frame[data-small-axis='true'] #screen .main-page:not(.title-retracted) .axis-more {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  left: var(--axis-x);
+  top: var(--tools-top);
+  width: 48px;
+  height: 48px;
+  letter-spacing: 1px;
+  border-radius: 50%;
+  background: var(--axis-glass);
+  box-shadow: var(--axis-key);
+  color: var(--font-primary);
+  font-weight: 650;
+}
+#frame[data-small-axis='true'] #screen .page-host[inert] .axis-more {
+  visibility: hidden;
+}
+#frame[data-small-axis='true'] #screen .main-page .axis-more + .header-tools {
+  display: none;
+  position: absolute;
+  left: auto;
+  right: 4px;
+  top: var(--tools-top);
+  width: 156px;
+  gap: 0;
+  padding: 4px;
+  z-index: 25;
+  border-radius: 18px;
+  background: var(--os-card);
+  box-shadow: 0 8px 36px #0002;
+}
+#frame[data-small-axis='true'][data-axis='left'] #screen .main-page .axis-more + .header-tools {
+  left: 4px;
+  right: auto;
+}
+#frame[data-small-axis='true'] #screen .main-page .axis-more[aria-expanded='true'] + .header-tools {
+  display: flex;
+}
+#frame[data-small-axis='true'] #screen .main-page .axis-more + .header-tools button {
+  display: flex;
+  justify-content: start;
+  gap: 10px;
+  padding: 0 12px;
+  box-shadow: none;
+  background: transparent;
+  width: 100%;
+  height: 48px;
+  font-size: 15px;
+  transform: none;
+}
+#frame[data-small-axis='true'] #screen .axis-more + .header-tools button::after {
+  content: attr(aria-label);
+}
+#frame[data-small-axis='true'] #screen .main-page:has(.axis-more[aria-expanded='true']) .app-header {
+  z-index: 45;
 }

@@ -52,6 +52,10 @@ const assert = require('node:assert/strict');
     await p.waitForFunction(() => document.querySelector('#how').innerText.includes('五等分'));
     assert.match(await value('#geometry'), /右栏可用宽/);
     assert.equal(await p.locator('#evidence a').count(), 3);
+    await click('#sizes [data-basis=design]');
+    assert.equal(await p.inputValue('#width'), '1108');
+    await click('#sizes [data-basis=engineering]');
+    assert.equal(await p.inputValue('#width'), '1107');
     await click('#origin + details summary');
     for (const [kind, expected] of [
       ['book', 'A2'],
@@ -106,8 +110,50 @@ const assert = require('node:assert/strict');
     await p.locator('.channel-tab').first().hover();
     await p.waitForFunction(() => document.getElementById('native').textContent === 'Tabs');
     await p.locator('.bottom-nav button').first().hover();
-    await p.waitForFunction(() => document.getElementById('native').textContent === 'Navigation');
+    await p.waitForFunction(() => document.getElementById('native').textContent === 'HdsTabs');
     await click('#inspect');
+    await click('[data-os=ios]');
+    await p.selectOption('#device', 'duo');
+    await click('[data-main=mine]');
+    const verifyAxis = async (axis) => {
+      assert.equal(await p.getAttribute('#frame', 'data-axis'), axis);
+      if (axis === 'none') return;
+      const isClear = await p.evaluate(() => {
+        const items = [
+          ...document.querySelectorAll(
+            '.main-page:not([hidden]) .header-tools button,.main-page:not([hidden]) .axis-more,.bottom-nav button',
+          ),
+        ].filter((el) => el.offsetWidth);
+        return items.every((el) => {
+          const r = el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+        });
+      });
+      assert(isClear, 'Duo toolbar and tabs must be independently reachable');
+    };
+    await verifyAxis('right');
+    await click('#rotate');
+    await verifyAxis('none');
+    await click('[data-pose="1"]');
+    await verifyAxis('right');
+    await click('#rotate');
+    await verifyAxis('right');
+    await click('.mine-page .axis-more');
+    await verifyAxis('right');
+    await click('.mine-page [aria-label="消息"]');
+    await p.locator('.os7-overlay').waitFor();
+    await p.keyboard.press('Escape');
+    await p.locator('.os7-overlay').waitFor({ state: 'detached' });
+    await click('[data-pose="0"]');
+    await click('[data-main=select]');
+    await click('.select-page [data-category]');
+    await click('.category-title [aria-label="搜索"]');
+    await p.locator('.replica-query').waitFor();
+    await click('[data-route-back]');
+    await p.locator('.replica-route').waitFor({ state: 'detached' });
+    await click('.category-title [data-back]');
+    await click('[data-os=harmony]');
+    await p.selectOption('#device', 'xt');
     await click('#examples [data-scene=records]');
     await click('[data-item="1"]');
     await click('[data-pose="2"]');

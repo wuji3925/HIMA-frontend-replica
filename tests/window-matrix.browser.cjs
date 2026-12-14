@@ -8,7 +8,10 @@ fs.mkdirSync(out, { recursive: true });
 const cases = [];
 for (const [os, list] of Object.entries(devices))
   for (const [model, [, ...poses]] of Object.entries(list))
-    poses.forEach(([, w, h], pose) => {
+    poses.forEach(([, w, h, , , design], pose) => {
+      if (design)
+        for (const turn of [0, 1])
+          cases.push({ os, model, pose, turn, basis: 'design', width: design[turn], height: design[1 - turn] });
       for (const turn of [0, 1]) cases.push({ os, model, pose, turn, width: turn ? h : w, height: turn ? w : h });
     });
 if (process.env.EDGES)
@@ -28,7 +31,7 @@ if (process.env.EDGES)
     ].entries())
       cases.push({ os, model, pose: 'edge' + turn, turn, width, height });
 async function check(p, params) {
-  const id = [params.model, params.pose, params.turn].join('-'),
+  const id = [params.model, params.pose, params.turn].join('-') + (params.basis ? '-design' : ''),
     hits = systems[params.os].hit;
   const url = new URL(process.env.BASE || 'http://127.0.0.1:4188/os7.html');
   url.search = new URLSearchParams({
@@ -42,6 +45,19 @@ async function check(p, params) {
   const results = [];
   const shot = (process.env.SHOTS || '').split(',').includes(id);
   async function sample(name, selector, expected) {
+    if (
+      selector &&
+      (await p
+        .locator(selector)
+        .first()
+        .evaluate(
+          (el) =>
+            el.closest('.header-tools') && el.offsetWidth === 0 && el.closest('[data-small-axis=true]') !== null,
+        ))
+    ) {
+      await p.locator('.main-page:not([hidden]) .axis-more').click();
+      await p.locator(selector).first().waitFor({ state: 'visible' });
+    }
     if (selector)
       await p
         .locator(selector)
@@ -71,6 +87,8 @@ async function check(p, params) {
           HimaLayout.resolve({
             os: document.body.dataset.osPreview,
             model: document.querySelector('#device').value,
+            basis: document.querySelector('#sizes [aria-pressed=true]')?.dataset.basis,
+            pose: Number(document.querySelector('#poses [aria-pressed=true]')?.dataset.pose) || 0,
             width: Number(document.querySelector('#width').value),
             height: Number(document.querySelector('#height').value),
             safe: document.querySelector('#safe').checked,
@@ -158,6 +176,40 @@ async function check(p, params) {
           (n.top < box.top - 1 || n.bottom > box.bottom + 1)
         )
           result.add('outside:nav');
+        if (!nav.inert && getComputedStyle(nav).visibility === 'visible') {
+          if (
+            document.body.dataset.osPreview === 'harmony' &&
+            (nav.offsetWidth > 328 || nav.offsetHeight !== 56 || frame.dataset.rail === 'true')
+          )
+            result.add('hds-tab-size');
+          if (document.body.dataset.osPreview === 'ios') {
+            if (
+              frame.dataset.axis === 'none'
+                ? nav.offsetHeight !== 62
+                : nav.offsetHeight !== 260 || nav.offsetWidth !== 48
+            )
+              result.add('ios-tab-size');
+          }
+          if (
+            document.body.dataset.osPreview === 'harmony' &&
+            expected.includes('discover') &&
+            expected.includes('data-panel="0"')
+          ) {
+            const tray = frame.querySelector('.discover-search-tray');
+            if (tray.offsetHeight !== 56 || tray.firstElementChild.offsetHeight !== 40)
+              result.add('harmony-search');
+          }
+          if (frame.dataset.axis !== 'none') {
+            const tools = frame
+              .querySelector(
+                frame.dataset.smallAxis === 'true'
+                  ? '.main-page:not([hidden]) .axis-more'
+                  : '.main-page:not([hidden]) .header-tools',
+              )
+              ?.getBoundingClientRect();
+            if (tools && tools.bottom > n.top + 1) result.add('duo-tool-overlap');
+          }
+        }
         const active = frame.querySelector('.main-page:not([hidden]) .channel-tab.active');
         if (active && active.offsetWidth) {
           const tab = active.getBoundingClientRect(),

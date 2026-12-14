@@ -13,6 +13,7 @@
   const cfg = {
     os: pick(q.get('os'), systems, 'harmony'),
     model: q.get('model'),
+    basis: q.get('basis') === 'design' ? 'design' : 'engineering',
     pose: Number(q.get('pose')) || 0,
   };
   let L,
@@ -79,7 +80,9 @@
     $('platforms')
       .querySelectorAll('button')
       .forEach((b) => b.setAttribute('aria-pressed', b.dataset.os === cfg.os));
-    const [, width, height] = poses[cfg.pose];
+    if (cfg.os !== 'harmony') cfg.basis = 'engineering';
+    const preset = HimaLayout.profile({ ...cfg, width: null, height: null });
+    const [width, height] = preset.logical;
     $('width').value = reset ? width : q.get('width') || width;
     $('height').value = reset ? height : q.get('height') || height;
     if (reset) {
@@ -103,7 +106,10 @@
     scale = Math.max(0.05, Math.min(1.1, (space.clientWidth - 38) / L.paneW, (space.clientHeight - 20) / L.paneH));
     frame.style.width = L.paneW * scale + 'px';
     frame.style.height = L.paneH * scale + 'px';
-    frame.style.borderRadius = Math.min(36, L.paneW * 0.082) * scale + 'px';
+    const radius =
+      cfg.model === 'se' ? 3 : cfg.os === 'ios' ? Math.min(52, L.paneW * 0.12) : Math.min(36, L.paneW * 0.082);
+    const corners = L.outer ? [14, radius, radius, 14] : [radius];
+    frame.style.borderRadius = corners.map((r) => r * scale + 'px').join(' ');
     phone.style.cssText =
       '--duo-scale:' +
       scale +
@@ -145,6 +151,9 @@
       );
     const offset = anchor && (anchor.getBoundingClientRect().top - was.getBoundingClientRect().top) / scale;
     detail = Boolean(screen.querySelector('.replica-route:not([hidden]),.category-page'));
+    // Atomically reposition controls and content when the window changes shape.
+    dismissTools();
+    frame.classList.add('reflowing');
     L = resolve({ ...cfg, detail });
     registry = HimaComponents.create(L);
     hitSelector = registry.selector;
@@ -162,6 +171,12 @@
       compact: L.mode === 2 || L.H < 480,
       narrow: L.W < 355,
       rail: !!L.rail,
+      axis: L.axis,
+      smallAxis: L.smallAxis,
+      outerLand: L.outer && L.paneW > L.paneH,
+      outer: L.outer,
+      model,
+      safe: cfg.safe,
       island: os === 'ios' && L.top >= 50 && model !== 'duo',
       home: L.bottom > 0,
       mode: 'A' + L.mode,
@@ -173,6 +188,12 @@
       bottom: L.bottom,
       hit: system.hit,
       margin: L.margin,
+      'title-height': L.titleHeight,
+      'tab-w': L.tabSize?.[0] || 0,
+      'tab-h': L.tabSize?.[1] || 0,
+      'page-gap': L.gap,
+      'axis-width': L.axisWidth,
+      'hds-width': L.navWidth || 0,
       'car-height': Math.round(
         Math.min(wide ? 310 : L.mode === 2 ? 194 : 235, W * (wide ? 0.28 : 0.59), Math.max(115, L.H * 0.33)),
       ),
@@ -185,20 +206,78 @@
     frame.style.setProperty('--goods', L.products);
     document.querySelector('[data-setting=light]').closest('fieldset').hidden = os === 'android';
     $('unitLabel').textContent = '逻辑窗口 · ' + L.unit;
-    const [name, ...poses] = devices[os][model],
-      [pose, w, h] = poses[cfg.pose];
-    const custom = cfg.width !== w || cfg.height !== h;
+    const name = devices[os][model][0],
+      d = L.device;
+    const custom = d.custom || L.book || L.table || cfg.split !== 1;
+    const pose = d.label + (d.rotated ? ' · 旋转' : '');
     $('modelTitle').textContent =
       name + ' · ' + (custom ? '自定义' : pose) + '  ' + L.paneW + ' × ' + L.paneH + ' ' + L.unit;
+    $('deviceBasis').hidden = !d.design;
+    for (const b of $('sizes').children) b.setAttribute('aria-pressed', String(b.dataset.basis === cfg.basis));
+    $('pixelSize').textContent = d.pixels
+      ? (os === 'ios' ? '截图 ' : '屏幕 ') + d.pixels.join(' × ') + ' px'
+      : model === 'kit'
+        ? '组件库 · 非实机'
+        : '仅作布局测试';
+    $('ratioNote').textContent =
+      d.sizeKind +
+      (d.scale && !d.templateSize ? ' ' + d.scale + '×' : '') +
+      ' · ' +
+      d.logical.join(' × ') +
+      ' ' +
+      L.unit;
+    const anchors = [];
+    const addLink = (title, href) => {
+      const a = document.createElement('a');
+      a.textContent = title + ' ↗';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.href = href;
+      anchors.push(a);
+    };
+    if (d.source) addLink(d.templateSize ? '模板尺寸' : os === 'ios' ? '截图规格' : '尺寸表', d.source);
+    if (d.templateSize && os === 'ios') addLink('截图规格', HimaLayout.sources.capture);
+    if (d.design)
+      addLink(
+        cfg.basis === 'design' ? '工程指南' : '设计表',
+        cfg.basis === 'design'
+          ? HimaLayout.profile({ ...cfg, basis: 'engineering' }).source
+          : HimaLayout.sources.layout,
+      );
+    if (d.template && d.source !== d.template) addLink('设计资源', d.template);
+    $('profileLinks').replaceChildren(...anchors);
     $('origin').textContent =
-      (custom ? '预设 ' + w + ' × ' + h + '，当前自定义。' : '') +
+      (custom ? '当前为测试窗口。' : '') +
       (os === 'android'
-        ? '示例 dp，需用设备实际窗口校准。'
+        ? '示例 dp，需按设备校准。'
+        : model === 'base'
+          ? '原版截图参考，非官方设备。'
+          : os === 'ios' && !d.templateSize
+            ? 'pt 按截图倍率换算。'
+            : os === 'harmony' && cfg.safe
+              ? '模板上下占位 36 / 32 vp。'
+              : '') +
+      '安全区和外框为模拟。';
+    $('navLabel').textContent = L.navLabel;
+    $('navDoc').href = L.navSource;
+    $('navNote').textContent =
+      os === 'harmony'
+        ? '手机与折叠屏保留底部五项。HdsTabs 居中，当前 ' + L.navWidth + ' × 56 vp。'
         : os === 'ios'
-          ? '逻辑 pt 预设，系统栏为模拟值。'
-          : model === 'base'
-            ? '原版截图的逻辑画布。'
-            : '逻辑尺寸取自分享记录，避让值为模拟。');
+          ? model !== 'duo'
+            ? '普通 iPhone 使用底部 Tab Bar。'
+            : L.axis !== 'none'
+              ? '状态、工具与页签沿同一侧排列。当前为竖向 Tab Bar，非 Sidebar。'
+              : !custom
+                ? '内屏竖向时恢复上下栏。'
+                : '此测试窗口采用水平栏，原生位置由系统决定。'
+          : L.rail
+            ? 'Android 大屏使用 NavigationRail。'
+            : '按应用可用窗口切换导航。';
+    if (L.tabSize)
+      $('navNote').textContent +=
+        ' 当前 ' + L.tabSize.join(' × ') + ' pt。' + (L.smallAxis ? '短窗保留五项页签，标题工具收进更多。' : '');
+    $('gridBasis').textContent = os === 'harmony' ? '华为 · 窗口栅格' : 'HIMA 项目值';
     $('guides').hidden = !cfg.inspect;
     $('help').textContent = cfg.inspect
       ? '悬停查看尺寸，点击锁定，再点或按 Esc 解锁。蓝色为页面列，绿色为局部格。'
@@ -217,11 +296,14 @@
       )
       .join('');
     $('decision').innerHTML =
-      pair('窗口 · H/W', L.w + ' × ' + L.h + ' · ' + L.ratio) +
-      pair(os === 'ios' ? 'Size Class 推断' : '平台窗口等级', L.platform.join(' / ')) +
-      pair('避让 · 上右下左', [L.top, L.right, L.bottom, L.left].join(' / ')) +
+      pair('分区 · H/W', L.paneW + ' × ' + L.paneH + ' · ' + L.ratio) +
+      pair(
+        os === 'ios' ? 'Size Class' : os === 'harmony' ? '横向 / 纵向断点' : '平台窗口等级',
+        L.platform.join(' / '),
+      ) +
+      pair('模拟避让 ↑ → ↓ ←', [L.top, L.right, L.bottom, L.left].join(' / ')) +
       pair('可用 W × H', L.W + ' × ' + L.H + ' ' + L.unit) +
-      pair('决策条件', modes[L.mode][1]) +
+      pair('项目断点', modes[L.mode][1]) +
       (L.rail ? pair('侧导航 / 正文', L.rail + ' / ' + W) : '') +
       (cfg.fold !== 'none'
         ? pair('折痕 · 16', L.book ? '仅预览左区' : L.table ? '仅预览上区' : '分区过窄，保持全窗')
@@ -240,6 +322,8 @@
     revealChannel();
     if (anchor)
       was.scrollTop += (anchor.getBoundingClientRect().top - was.getBoundingClientRect().top) / scale - offset;
+    void screen.offsetWidth;
+    frame.classList.remove('reflowing');
     pages.get(state.main).dispatchEvent(new Event('channelchange'));
     if (!cfg.inspect || !pinned) {
       mouse = null;
@@ -249,6 +333,7 @@
     syncURL();
   }
   function explain() {
+    installToolMenus();
     const wide = L.mode >= 4;
     const route = screen.querySelector('.replica-route:not([hidden])');
     const scene = route?.dataset.scene;
@@ -285,8 +370,7 @@
       service: wide ? '充电与维保、门店与更多服务并列。' : '服务按任务纵向排列，入口自动换行。',
       mine: wide ? '个人资料与功能列表分区并列。' : '个人资料在前，功能列表纵向排列。',
     };
-    $('rule').textContent =
-      (L.rail ? '侧导航常显。' : L.mode === 3 ? '低高度优先，保留底栏。' : '底部导航。') + descriptions[state.main];
+    $('rule').textContent = L.navLabel + '。' + descriptions[state.main];
     if (route)
       $('rule').textContent = scene
         ? route.dataset[wide ? 'expanded' : 'compact']
@@ -325,7 +409,7 @@
       '   /   ' +
       L.unit +
       ' · ' +
-      (L.book ? '左半屏' : L.table ? '上半屏' : detail ? '详情布局' : L.rail ? '侧边导航' : '底部导航');
+      (L.book ? '左半屏' : L.table ? '上半屏' : detail ? '详情布局' : L.navLabel);
     $('resourceRow').hidden = state.main !== 'car';
     $('resources').checked = state.carReady;
     if (selection && (!selection.isConnected || selection.closest('[hidden],[inert]'))) choose(null);
@@ -350,6 +434,16 @@
       cfg.pose = Number(e.target.dataset.pose);
       selectProfile();
     }
+  };
+  $('sizes').onclick = (e) => {
+    const basis = e.target.dataset.basis;
+    if (!basis || basis === cfg.basis) return;
+    const rotate = L.device.rotated;
+    cfg.basis = basis;
+    const [w, h] = HimaLayout.profile({ ...cfg, width: null, height: null }).logical;
+    $('width').value = rotate ? h : w;
+    $('height').value = rotate ? w : h;
+    refresh();
   };
   $('resetSize').onclick = () => selectProfile();
   $('rotate').onclick = () => {
@@ -489,7 +583,7 @@
       rowWidths: localInfo,
       rowGaps: sameRow.slice(1).map((b, i) => round((b.left - sameRow[i].right) / scale)),
       nativeSuggestion:
-        isTarget && el.matches('button') && !['tab', 'side', 'channel', 'menu', 'search'].includes(role)
+        isTarget && el.matches('button') && !['tab', 'rail', 'channel', 'menu', 'search'].includes(role)
           ? 'Button'
           : nativeSuggestion,
       hit: isTarget
@@ -552,7 +646,7 @@
     for (const k of ['how', 'why', 'accept']) $(k).textContent = d[k];
     $('native').textContent = d.nativeSuggestion;
     const evidence = $('evidence');
-    const key = cfg.os + d.ruleId;
+    const key = cfg.os + cfg.model + L.axis + d.ruleId;
     if (evidence.dataset.key !== key) {
       evidence.dataset.key = key;
       evidence.replaceChildren(
@@ -686,6 +780,52 @@
   for (const id of ['safe', 'inspect']) $(id).checked = q.has(id) ? q.get(id) === 'true' : id === 'safe';
   for (const id of ['split', 'fold'])
     if ([...$(id).options].some((o) => o.value === q.get(id))) $(id).value = q.get(id);
+  // Preserve the original actions, accessible names and listeners in the overflow menu.
+  function dismissTools() {
+    for (const more of screen.querySelectorAll('.axis-more[aria-expanded=true]'))
+      more.setAttribute('aria-expanded', 'false');
+  }
+  function installToolMenus() {
+    for (const tools of screen.querySelectorAll('.main-page .header-tools')) {
+      if (tools.previousElementSibling?.matches('.axis-more')) continue;
+      if (!tools.querySelector('button')) continue;
+      const more = document.createElement('button');
+      more.className = 'axis-more';
+      more.textContent = '•••';
+      more.setAttribute('aria-label', '更多工具');
+      more.setAttribute('aria-expanded', 'false');
+      tools.id ||= 'tools-' + tools.closest('.main-page').classList[1];
+      more.setAttribute('aria-controls', tools.id);
+      tools.before(more);
+      more.onclick = () =>
+        more.setAttribute('aria-expanded', String(more.getAttribute('aria-expanded') !== 'true'));
+      tools.addEventListener('click', dismissTools);
+    }
+  }
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!e.target.closest('.axis-more,.header-tools')) dismissTools();
+    },
+    true,
+  );
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      const trigger = screen.querySelector('.axis-more[aria-expanded=true]');
+      if (e.key === 'Escape' && trigger) {
+        dismissTools();
+        trigger.focus();
+      }
+    },
+    true,
+  );
+  const axisStatus = document.createElement('div');
+  axisStatus.className = 'axis-status';
+  axisStatus.setAttribute('aria-label', '模拟系统状态');
+  axisStatus.innerHTML =
+    '<span>9:41</span><svg viewBox="0 0 40 38" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20a15 15 0 1 1 30 0M10 16q10-10 20 0m-16 4q6-6 12 0m-8 4q2-2 4 0"/><path d="M11 31h3m2 0h3m2 0h3m2 0h3" stroke-width="4"/></svg>';
+  screen.append(axisStatus);
   selectProfile(false);
   window.addEventListener('popstate', () => {
     const u = new URL(location.href);

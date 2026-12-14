@@ -4,29 +4,58 @@
 
 在左侧选系统和机型。点选内外屏、单至三屏，或输入逻辑宽高后回车。右侧同时呈现平台窗口等级和 HIMA 页面决策。关闭标注可操作原页面。开启后悬停或点选，点击锁定，Esc 解锁，「上一级」查看容器。蓝色显示基准列，橙色斜纹显示模拟的上下避让区，绿色显示局部同排格子。屏幕外缩放只影响演示大小。
 
+## 屏幕与模板来源
+
+工作台左栏提供尺寸、像素来源和设计资源链接。设计稿按「设计画布」复核，开发联调默认看「工程窗口」。旋转交换宽高。手动改宽高、分屏与半折生成测试窗口，预设像素仅描述原设备。原版参考画布与 Android 窗口不作实机尺寸依据。
+
+| 机型 | 工程窗口 vp 或预览 pt | 设计表 vp 或截图 px | 来源 |
+|---|---|---|---|
+| Pura 70 | 采用设计值 | 372 × 818 | [华为中文布局基础](https://developer.huawei.com/consumer/cn/doc/design-guides/design-layout-basics-0000001795579413/) |
+| Mate X5 内、外 | 711 × 798、345 × 801 | 712 × 798、346 × 802 | [双折叠工程指南](https://developer.huawei.com/consumer/cn/doc/best-practices/bpta-foldable-guide/) |
+| Mate XT 单、双、三 | 350 × 776、712 × 776、1107 × 776 | 单双同左，三屏 1108 × 776 | [响应式布局](https://developer.huawei.com/consumer/cn/doc/best-practices/bpta-multi-device-responsive-layout/) |
+| Pura X 内、外 | 440 × 707、326 × 326 | 440 × 706、326 × 326 | [阔屏工程指南](https://developer.huawei.com/consumer/cn/doc/best-practices/bpta-purax-guide) |
+| Pura X Max 内、外 | 939 × 664、459 × 672 | 940 × 665、460 × 672 | 同上，内屏竖向交换宽高 |
+| Pura X View | 440 × 744 | 沿用工程窗口 | 同上 |
+| iPhone SE 第三代 | 375 × 667 | 750 × 1334 | [Apple 截图规格](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) ÷ 2 |
+| iPhone 15 Pro | 393 × 852 | 1179 × 2556 | 同上 ÷ 3 |
+| iPhone 17 Pro Max | 440 × 956 | 1320 × 2868 | 同上 ÷ 3 |
+| iPhone 18 Pro、Pro Max | 402 × 874、440 × 956 | 1206 × 2622、1320 × 2868 | [Apple UI Kit · Bezels](https://www.sketch.com/s/04c24d8b-38fb-4afb-8836-36617e022f02/components?g=Bezels) |
+| iPhone Duo 内、外 | 951 × 669、466 × 678 | 2853 × 2007、1398 × 2034 | [Apple UI Kit · Layout Guide](https://www.sketch.com/s/04c24d8b-38fb-4afb-8836-36617e022f02/components?g=Layout%2520Guide) |
+
+华为设计表与开发示例的取整存在差异，保留两组值。iOS 优先用组件库的画布尺寸，SE、15 Pro 和 17 Pro Max 用截图像素与预览倍率推算逻辑尺寸，截图不能代替面板分辨率或运行时 bounds。设计验收请对照[华为设计资源](https://developer.huawei.com/consumer/cn/design/resource/)、[Apple Design Resources](https://developer.apple.com/design/resources/#ios-apps) 和 [iOS 27 UI Kit](https://www.figma.com/community/file/1651309003795292092/ios-and-ipados-27)。网页没有嵌入原始设计套件，机身圆角、状态栏、安全区和材质是示意，不能当作开发常量。
+
+### 已核对的设计模板
+
+- [华为设计资源](https://developer.huawei.com/consumer/cn/design/resource/)中选择「手机/折叠屏/平板/电脑」的 Sketch 组件库（2026-06-12）。工作台「华为组件库 · 基准画布」对应 HarmonyOS Component Library 的 Templates / Design size。Phone / Port 为 360 × 792，Phone / Land 为 792 × 360，Foldable / Port 为 740 × 834。模板状态栏高 36，底部区域从画布底端上方 32 开始。手机竖向模板底部指示器图层自身高 28。网页取上 36、下 32 作为预览占位。
+- 同库 Navigation / TitleBar 单行高 56。Input / SearchBar / Phone 的搜索行高 56，内层为 328 × 40，上下各 8。预览中推荐、动态、广场按此高度共用搜索行，宽度跟随窗口。组件库 BottomTabBar 中 Phone 和 Foldable 都有横向五项样例，Tablet / Land 有竖向样例。当前使用悬浮款，尺寸按下方 HdsTabs 说明复核。
+- [Apple UI Kit · Status Bars](https://www.sketch.com/s/04c24d8b-38fb-4afb-8836-36617e022f02/components?g=Status%2520Bars)中 18 Pro 和 Pro Max 的竖屏状态区高 62。Duo 侧边状态组件为 48 × 83，摄像头另占空间。内屏竖向的水平状态组件高 48。
+- [Tab Bars](https://www.sketch.com/s/04c24d8b-38fb-4afb-8836-36617e022f02/components?g=Tab%2520Bars)里 Tabs – No Search 五项横栏样例为 346 × 62，Duo 竖栏为 48 × 260，单项 48 × 48。站内搜索位于页面上方，因此选用无独立搜索页签的款式。横栏按可用宽度缩窄，346 是本项目采用的样例值。竖栏可用高度不足时，一级页面保留页签，工具收进「更多」，详情隐藏页签，返回置顶。参考 [Toolbars](https://www.sketch.com/s/04c24d8b-38fb-4afb-8836-36617e022f02/components?g=Toolbars) 和 [Duo 的控件优先级](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)。
+
 ## 研发应按什么顺序实现
 
 1. 读取运行时应用窗口、方向变化后的安全区、折叠遮挡与系统字号。设备名称只用于测试。页面内一个 CSS px 对应预览中的一个逻辑单位。鸿蒙、Android 与 iOS 分别用 vp、dp 和 pt 表示距离，开发时按平台处理 fp、sp 和 Dynamic Type。
-2. 先取窗口的平台等级。再对应用分区扣除四边避让，得到项目可用 W、H。侧导航属于应用布局，在决定模式后扣除。窗口缩放、折叠和分屏要重新计算，保留导航栈、当前项目、筛选与表单内容。
+2. 先取窗口的平台等级。再对应用分区扣除四边避让，得到项目可用 W、H。Duo 竖向控件已计入侧边避让。Android 的侧导航在决定模式后另扣。窗口缩放、折叠和分屏要重新计算，保留导航栈、当前项目、筛选与表单内容。
 3. 依据下表确定容器，再按模块最小可用宽度计算实际卡片列数。产品分栏要求与平台窗口等级独立。平台没有统一规定下表、控制尺寸、圆角或 CSS 透明度。
 4. 页面外壳、原生接入和 H5 内容分别验收。若内容通过 WebView 加载，容器负责传递可用窗口，H5 仍需响应自身宽度变化。工作台使用浏览器布局，未调用原生组件或系统传感器。
 
-| 模式 | HIMA 试行条件 | 基准列 | 页面行为 |
+| 模式 | HIMA 试行条件 | 项目列（iOS / Android） | 页面行为 |
 |---|---|---:|---|
 | A0 极窄 | W < 320 | 4 | 缩小页边距，卡片单列，横滑入口，收起装饰 |
 | A1 标准 | 320 ≤ W < 420 | 4 | 纵向主任务，内容流按可用宽度计算 |
 | A2 阔屏 | 420 ≤ W < 600 | 4 | 继续单栏，车图区限高 194 |
 | A3 紧凑横屏 | W ≥ 600 且 H < 480 | 8 | 压缩主视觉，发现横排推广与入口，避免强制详情分栏 |
-| A4 中型 | 600 ≤ W < 840 且 H ≥ 480 | 8 | 主辅并列，保留底部导航 |
-| A5 宽屏 | W ≥ 840 且 H ≥ 480 | 12 | 一级页面预留 80 的常显侧导航，详情收回导航空间 |
+| A4 中型 | 600 ≤ W < 840 且 H ≥ 480 | 8 | 主辅并列，导航遵循系统规则 |
+| A5 宽屏 | W ≥ 840 且 H ≥ 480 | 12 | 内容展开，只有 Android 一级页预留侧导航 |
 
-基准列宽 = (正文宽 − 2M − (基准列数 − 1) × G) / 基准列数。边距 M 为 16，A0 为 12。沟槽 G 为 12。正文宽为 W 扣除侧导航。信息流列数 = min(上限, max(1, floor((正文宽 − 2M + G) / (最小卡宽 + G))))。信息卡目标最小宽 160，上限 5 列。商品卡目标最小宽 152，上限 4 列。强制单列优先。以 711 宽为例，M=16、G=12，基准 8 列每列 74.375，信息流为 4 列，每卡 160.75。保留小数直到最终渲染。
+鸿蒙窗口按[布局基础](https://developer.huawei.com/consumer/cn/doc/design-guides/design-layout-basics-0000001795579413/)选栅格，独立于 A0–A5。窗口宽小于 600、600 至不足 840、840 及以上分别取 4、8、12 列。项目选用的边距 M / 沟槽 G 分别为 16/8、24/12、32/16 vp。短横屏仍按窗口宽度确定栅格。
+
+基准列宽 = (正文宽 − 2M − (基准列数 − 1) × G) / 基准列数。iOS 与 Android 的项目边距 M 为 16，A0 为 12。沟槽 G 为 12。正文宽为 W 扣除侧导航。信息流列数 = min(上限, max(1, floor((正文宽 − 2M + G) / (最小卡宽 + G))))。信息卡目标最小宽 160，上限 5 列。商品卡目标最小宽 152，上限 4 列。强制单列优先。以 Mate X5 内屏 711 vp 为例，M=24、G=12，基准 8 列每列 72.375，信息流为 3 列，每卡 213。保留小数直到最终渲染。
 
 ## 按页面交付
 
 | 页面 | 布局与状态 | 开发检查 |
 |---|---|---|
-| 发现 | 频道横滑，推荐与动态保留搜索和车型吸顶联动，广场共享搜索。宽屏推广与快捷区并排 | 往下浏览时两种隐藏模式收起推荐、动态整组顶部，回滑恢复。A5 侧栏常显 |
+| 发现 | 频道横滑，推荐与动态保留搜索和车型吸顶联动，广场共享搜索。宽屏推广与快捷区并排 | 往下浏览时两种隐藏模式收起推荐、动态整组顶部，回滑恢复。Android 侧导航与 Duo 竖向页签常显 |
 | 精选 | 商品随容器分列，宽屏详情图文并排，操作区留底 | 检查规格层与横滑图集，切屏保留当前详情 |
 | 爱车 | 单栏按车况、车辆图、控制组排列，A4/A5 左车况右控制 | 车辆图等比完整显示。默认载入车图，取消勾选可看资源弹层。无真实车控执行 |
 | 服务、我的 | 服务与账户信息分组重排 | 检查入口换行、底部留白和滚动可达 |
@@ -41,8 +70,12 @@
 <a id="shell"></a>
 ### 导航与页面外壳
 
-- A5 一级页面先留出 80，再算正文栅格。侧栏是一级导航，频道始终在标题区。进入详情或分类释放 80。收窄时先恢复底栏，再校正频道偏移和可见性。
-- 可用高度小于 480 时标题行从 60 降为 48，另加顶部避让。可选的滚动隐藏模式按浏览方向累计，往下阅读 16 收起，回看 8 恢复。折叠时保留当前频道、筛选和列表锚点。
+- 鸿蒙有侧边页签与侧边栏。[多设备设计](https://developer.huawei.com/consumer/cn/doc/design-guides/practices-overview-0000001746498066/)通常推荐手机及折叠屏用底部页签，平板等宽屏可以使用侧边导航。[Mate XT 工程指南](https://developer.huawei.com/consumer/cn/doc/best-practices/bpta-matext-guide/)给出了 HdsTabs.barFloatingStyle 三态连续方案。本项目保留五个一级入口，频道单独用 Tabs。折叠或旋转只重排内容，保留选中项。
+- [底部页签设计](https://developer.huawei.com/consumer/cn/doc/design-guides/bottomtab-0000001956787789/)悬浮栏高 56 vp，五项设计上限 360 vp。[HdsTabs 接口](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ui-design-hdstabs#hdsbarwidthrangeoptions)四项及以上默认最大宽 328 vp。预览采用后者，实际宽为 min(328, 窗口宽 − 2M)，居中，真机以 SDK 和实际避让为准。
+- iPhone 的 [Tab Bar](https://developer.apple.com/design/human-interface-guidelines/tab-bars) 表示一级功能。[Sidebar](https://developer.apple.com/design/human-interface-guidelines/sidebars) 适合需要展示层级的内容。此处没有额外目录层级，普通 iPhone 保持底栏。优先用 TabView 和系统 toolbar，不要在横屏手写一列按钮替代 TabView。
+- [iPhone Duo 设计指南](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)和[开发讲解](https://developer.apple.com/videos/play/tech-talks/111466/)说明系统会重新摆放工具和页签。外屏、横向内屏沿侧边，上方是状态和工具，下方是页签。竖向内屏回到上下栏。分屏模拟左侧应用。预览为竖向控件预留 80 pt，高不足 624 时将一级页工具收进「更多」，合成小窗宽不足 348 或高不足 466 使用水平布局兜底，这些数字仅服务网页压测。原生读取 traits、safeAreaInsets 和折叠保留区。
+- Android A5 一级页面预留 80 dp 给 NavigationRail。进入详情或分类释放占位，收窄恢复底栏。
+- 鸿蒙使用 56 的单行标题模板。iOS 和 Android 可用高度小于 480 时标题行从 60 降为 48，另加顶部避让。可选的滚动隐藏模式按浏览方向累计，往下阅读 16 收起，回看 8 恢复。折叠时保留当前频道、筛选和列表锚点。
 - 40 vp、44 pt、48 dp 为对应系统的项目热区检查值。尺寸合格仅表示 DOM 边界达到目标，仍需检查遮挡、手势竞争和辅助功能。
 
 <a id="discover"></a>
@@ -58,18 +91,18 @@
 <a id="car"></a>
 ### 爱车
 
-A4/A5 左栏展示车况和完整车图，右栏是车控、空调、位置、电量和设置。栏宽 = (正文宽 − 2M − 12) / 2。控制项宽 = (栏宽 − 4 × 4) / 5。五项全部同排，折回单栏时改为横滑，不挤掉前备箱。A3 里程和车图并排，操作仍放下方。高亮只表达预览选中，生产版必须等待业务回执。
+A4/A5 左栏展示车况和完整车图，右栏是车控、空调、位置、电量和设置。栏宽 = (正文宽 − 2M − G) / 2。控制项宽 = (栏宽 − 4 × 4) / 5。五项全部同排，折回单栏时改为横滑，不挤掉前备箱。A3 里程和车图并排，操作仍放下方。高亮只表达预览选中，生产版必须等待业务回执。
 
 | 预设窗口 | 正文宽 | 左右各宽 | 单个车控宽 |
 |---|---:|---:|---:|
-| Mate X5 内屏 711 | 711 | 333.5 | 63.5 |
-| Mate XT 双屏 712 | 712 | 334 | 63.6 |
-| Mate XT 三屏 1107 | 1027 | 491.5 | 95.1 |
+| Mate X5 内屏 711 | 711 | 325.5 | 61.9 |
+| Mate XT 双屏 712 | 712 | 326 | 62 |
+| Mate XT 三屏 1107 | 1107 | 513.5 | 99.5 |
 
 <a id="service"></a>
 ### 服务
 
-展开时充电和维保共用左栏，门店与服务工具在右栏，各栏独立排布。左右等分，间隔 12。充电固定三项，服务工具每项至少 76，列距 8。窄窗按充电、维保、门店、工具顺序恢复，工具目标最小宽度 74。
+展开时充电和维保共用左栏，门店与服务工具在右栏，各栏独立排布。左右等分，间隔 G。充电固定三项，服务工具每项至少 76，列距 8。窄窗按充电、维保、门店、工具顺序恢复，工具目标最小宽度 74。
 
 <a id="mine"></a>
 ### 我的
@@ -88,9 +121,9 @@ A4/A5 左栏展示车况和完整车图，右栏是车控、空调、位置、�
 
 ## 平台参考与项目模拟
 
-- 鸿蒙参考华为[响应式布局](https://developer.huawei.com/consumer/cn/doc/best-practices/bpta-multi-device-responsive-layout/)、[布局基础](https://developer.huawei.com/consumer/cn/doc/design-guides/design-layout-basics-0000001795579413/)与[沉浸光感](https://developer.huawei.com/consumer/cn/doc/design-guides/immersivelight-0000002612101053)。按分享记录录入设备尺寸与横向断点和 H/W 分类。建议窗口避让区、GridRow / GridCol、Navigation。顶部连续背景，前景保持实色。CSS 模糊强度不对应原生材质档位。
+- 鸿蒙参考华为[响应式布局](https://developer.huawei.com/consumer/cn/doc/best-practices/bpta-multi-device-responsive-layout/)、[布局基础](https://developer.huawei.com/consumer/cn/doc/design-guides/design-layout-basics-0000001795579413/)与[沉浸光感](https://developer.huawei.com/consumer/cn/doc/design-guides/immersivelight-0000002612101053)。按中文设计表和工程指南录入设备尺寸。建议窗口避让区、GridRow / GridCol、Navigation。顶部连续背景，前景保持实色。CSS 模糊强度不对应原生材质档位。
 - Android 参考 [Window Size Classes](https://developer.android.com/develop/adaptive-apps/guides/use-window-size-classes)、[Canonical layouts](https://developer.android.com/develop/adaptive-apps/guides/canonical-layouts) 和 [FoldingFeature](https://developer.android.com/develop/adaptive-apps/guides/foldables/make-your-app-fold-aware)。采用实体导航表面、选中指示和 WindowInsets 避让思路。三星 dp 是测试窗口，开发要采集实际窗口与密度。
-- iOS 参考 [HIG Layout](https://developer.apple.com/design/human-interface-guidelines/layout)、[Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/) 与 [Duo 适配](https://developer.apple.com/iphone-duo/prepare/)。玻璃集中在浮动导航、工具和搜索。Size Class 是网页估算，运行时以系统 traits、Safe Area、保留区域为准。
+- iOS 参考 [HIG Layout](https://developer.apple.com/design/human-interface-guidelines/layout)、[Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/) 与 [Duo 适配](https://developer.apple.com/iphone-duo/prepare/)。玻璃集中在浮动导航、工具和搜索。仅 Duo 全屏预设标注指南给出的宽度等级，运行时以系统 traits、Safe Area、保留区域为准。
 - 检查器用 40 vp、48 dp、44 pt 作为项目点击范围目标，检查 DOM 盒的宽和高。原生点击扩展、重叠、无障碍和真实触感需另测。分屏最小宽 280，半折时仅模拟单侧可操作区，16 为演示折痕，分区不足时显示原因。未模拟双区同时操作、真实键盘、字体缩放和硬件传感器。
 - Web 材质与真实光学效果存在差异。开发须检查深浅主题、减少动态、减少透明度、原生控件降级和高风险操作反馈。工作台与原版复刻共用素材，业务场景示例独立于实际线上业务。
 
@@ -105,7 +138,7 @@ A4/A5 左栏展示车况和完整车图，右栏是车控、空调、位置、�
 
 ### 复验范围 · 2026-12-14
 
-- [窗口矩阵测试](./tests/window-matrix.browser.cjs) 遍历 14 个预设的 24 种屏幕形态，分别按原方向和旋转方向运行。含参考画布和通用窗口，方屏旋转后尺寸相同。另有三平台各 7 个边界窗口。每种运行 30 个页面或弹层状态。
+- [窗口矩阵测试](./tests/window-matrix.browser.cjs) 遍历 17 个预设的 28 种屏幕形态，分别按原方向和旋转方向运行。含参考画布和通用窗口，方屏旋转后尺寸相同。另有 7 组不同的华为设计画布各两个方向，以及三平台各 7 个边界窗口。合计 91 个窗口组合，每种运行 30 个页面或弹层状态。
 - 30 个状态包括发现四频道与发布菜单、草稿、消息、文章、评论、排序、搜索，精选四频道与商品、规格、分类、检索、结果，爱车、服务、我的及资源确认、扫码、个人二维码，另有四个业务示例。
 - 检查页面和控件越界、触控尺寸、图片加载、频道偏移、分栏交叠、商品空列、车控换行、面板上沿、按钮规则缺失。矩阵以程序切换页面为主。[工作台测试](./tests/workbench.browser.cjs) 另测实际悬停、锁定、切屏、半折、分屏、滚动、草稿和下载的 JSON。
 - 本地从仓库根目录启动静态服务器并安装 Playwright 浏览器。设置 PLAYWRIGHT_CORE 为 playwright-core 的模块路径，或使用项目可解析的安装。可用 BASE 指向其他静态服务。运行示例如下。

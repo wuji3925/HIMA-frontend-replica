@@ -579,3 +579,35 @@ body.os7-preview {
 #measurement .pair b {
   overflow-wrap: anywhere;
 }
+.profile-ref {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid #dee6f3;
+  border-radius: 10px;
+  background: #f7faff;
+  font-size: 12px;
+}
+.profile-ref span {
+  color: #526479;
+}
+#profileLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+#profileLinks:empty {
+  display: none;
+}
+.nav-proof {
+  border-left: 3px solid #b2cafb;
+  padding-left: 10px;
+  margin: 12px 0;
+  font-size: 12px;
+}
+.nav-proof p {
+  margin: 4px 0;
+}
+#sizes {
+  margin: 10px 0;
+}

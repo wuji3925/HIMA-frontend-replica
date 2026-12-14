@@ -12,8 +12,8 @@
     <link rel="stylesheet" href="./os7-refinement.css?v=20261214" />
     <link rel="stylesheet" href="./os7-routes.css?v=20261124-nav" />
     <link rel="stylesheet" href="./os7-components.css?v=20261125-search-glass" />
-    <link rel="stylesheet" href="./workbench.css?v=20261214-review3" />
-    <link rel="stylesheet" href="./adaptive.css?v=20261214-review3" />
+    <link rel="stylesheet" href="./workbench.css?v=20261214-kit2" />
+    <link rel="stylesheet" href="./adaptive.css?v=20261214-kit2" />
   </head>
   <body class="os7-preview" data-theme="light" data-light="balanced" data-motion="full">
     <header class="studio-bar ui">
@@ -50,10 +50,19 @@
               ↻
             </button>
           </div>
+          <div id="deviceBasis" hidden>
+            <div class="segments" id="sizes" aria-label="华为尺寸口径">
+              <button data-basis="engineering">工程窗口</button><button data-basis="design">设计画布</button>
+            </div>
+          </div>
+          <div id="profile" class="profile-ref">
+            <strong id="pixelSize"></strong><span id="ratioNote"></span>
+            <div id="profileLinks"></div>
+          </div>
           <p id="origin"></p>
           <details>
             <summary>安全区与分屏</summary>
-            <label class="row">模拟安全区<input id="safe" type="checkbox" checked /></label>
+            <label class="row">模拟安全区 · 非实测<input id="safe" type="checkbox" checked /></label>
             <label class="row"
               >窗口占用<select id="split">
                 <option value="1">全屏</option>
@@ -169,6 +178,7 @@
           </div>
           <div id="decision"></div>
           <p id="rule"></p>
+          <div class="nav-proof"><strong id="navLabel"></strong><p id="navNote"></p><a id="navDoc" target="_blank" rel="noopener">导航依据 ↗</a></div>
           <details>
             <summary>查看 A0 – A5 断点</summary>
             <div id="thresholds"></div>
@@ -177,7 +187,7 @@
         <section>
           <div class="row">
             <h2>栅格规范</h2>
-            <small>HIMA 项目值</small>
+            <small id="gridBasis">HIMA 项目值</small>
           </div>
           <div id="ruler"></div>
           <div id="gridNumbers"></div>
@@ -202,9 +212,9 @@
     <script src="./os7-media.js?v=20261214-review3"></script>
     <script src="./os7.js?v=20261214-review3"></script>
     <script src="./os7-routes.js?v=20261214-review3"></script>
-    <script src="./layout-rules.js?v=20261214-review3"></script>
+    <script src="./layout-rules.js?v=20261214-kit2"></script>
     <script src="./scenarios.js"></script>
-    <script src="./component-rules.js?v=20261214-review3"></script>
-    <script src="./workbench.js?v=20261214-review4"></script>
+    <script src="./component-rules.js?v=20261214-kit2"></script>
+    <script src="./workbench.js?v=20261214-kit2"></script>
   </body>
 </html>
