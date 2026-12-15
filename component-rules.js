@@ -24,7 +24,7 @@
     menu: ['Menu', 'Menu', 'DropdownMenu'],
     dialog: ['CustomDialogController', 'alert', 'AlertDialog'],
   };
-  const repo = 'https://github.com/wuji3925/HIMA-frontend-replica/blob/main/';
+  const repo = './';
   function create(L) {
     const { os, mode, unit, rail, feed, products, content, top, bottom, margin, H } = L;
     const vertical = L.axis !== 'none',
@@ -85,6 +85,7 @@
         selector,
         title,
         role,
+        nativeByPlatform: Object.fromEntries(['harmony', 'ios', 'android'].map((os, i) => [os, native[role][i]])),
         how,
         why,
         accept,
@@ -200,7 +201,7 @@
       '.o-car button,.o-car,.o-hero,.o-product',
       '车型主视觉',
       'image',
-      '原版按 1176 × 2480 的 1/3 摆放。适配版分区宽度达到 640 时，车型在左、权益在右。',
+      '原版按 1176 × 2480 的 1/3 摆放，车图等比缩放',
       '车身、地平线和卖点保留相对位置',
       '不拉宽车身，缩窄回单列，首屏能看到所选车型',
     );
@@ -218,7 +219,7 @@
       '.o-guides button,.o-guides,.o-tools button,.o-tools,.o-details,.o-editions button,.o-editions,.o-series button,.o-series,.o-spec',
       '权益、版本与配置表',
       'grid',
-      '工具两列，版本与车型列表在分区宽 640 起两列，参数对比固定三列。',
+      '工具两列，版本与车型列表在容器宽 ' + HimaLayout.limits.showroom.width + ' 起两列，参数对比固定三列。',
       '只在容器能容纳两个完整卡片时分栏',
       '页面纵向滚动，参数名称和两款数值同排',
     );
@@ -227,7 +228,7 @@
       '.o-preview,.o-tabs button,.o-tabs,.o-tiles button,.o-tiles,.o-options',
       '选配与车身预览',
       'grid',
-      '分区宽 640 起左右 1.15 比 1。窄屏上车下选项，颜色和轮毂两列。',
+      '容器宽 ' + HimaLayout.limits.showroom.width + ' 起左右 1.15 比 1。窄屏上车下选项，颜色和轮毂两列。',
       '使车色、轮毂和价格具有同一选择上下文',
       '星际蓝与 20 英寸组合可回看明细，未采集的组合不推算',
     );
@@ -245,7 +246,7 @@
       '.cp-grab,.cp-drawer,.cp-list',
       '站点列表抽屉',
       'sheet',
-      '竖屏拖动把手或点击切换 55% / 94% 高度。宽度 ≥ 720 改左列表、右地图。',
+      '常规窄窗拖动把手或点击切换 ' + HimaLayout.limits.stationMap.drawer.join('% / ') + '% 高度',
       '单手保留地图上下文，宽屏不遮挡地图',
       '折叠前后的筛选与地图偏移保留。列表滚到顶部才能向下收回',
     );
@@ -384,7 +385,7 @@
       '.cp-map,.cp-base',
       '历史地图底图',
       'map',
-      '窄屏地图在上，容器 ≥ 720 时与站点信息并列。',
+      '窄屏地图在上，容器 ≥ ' + HimaLayout.limits.stationMap.width + ' 时与站点信息并列。',
       '地图范围与选中站点一起查看',
       '缩放 1 至 2.6 倍并限制平移，不调用实时导航或向车辆发送位置',
     );

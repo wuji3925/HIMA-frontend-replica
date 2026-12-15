@@ -4,18 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#eef1f5" />
-    <title>鸿蒙智行 · 多端适配工作台</title>
+    <title>鸿蒙智行前端复刻与三端研发验收台</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./reference.css?v=owner15" />
     <link rel="stylesheet" href="./os7.css?v=20261108-audit" />
     <link rel="stylesheet" href="./os7-top.css?v=20261125-search-glass" />
     <link rel="stylesheet" href="./os7-refinement.css?v=20261214" />
-    <link rel="stylesheet" href="./os7-routes.css?v=20261124-nav" />
+    <link rel="stylesheet" href="./os7-routes.css?v=acceptance19" />
     <link rel="stylesheet" href="./os7-components.css?v=20261125-search-glass" />
-    <link rel="stylesheet" href="./workbench.css?v=20261215-map17" />
+    <link rel="stylesheet" href="./workbench.css?v=acceptance19" />
     <link rel="stylesheet" href="./adaptive.css?v=20261215-map17" />
-    <link rel="stylesheet" href="./journeys.css?v=17" />
-    <link rel="stylesheet" href="./original.css?v=18" />
+    <link rel="stylesheet" href="./journeys.css?v=acceptance19" />
+    <link rel="stylesheet" href="./original.css?v=acceptance19" />
+    <link rel="stylesheet" href="./acceptance.css" />
   </head>
   <body class="os7-preview" data-theme="light" data-light="balanced" data-motion="full">
     <header class="studio-bar ui">
@@ -25,14 +26,19 @@
           <path d="M13 7v18m6-18v18" /></svg
       ></span>
       <b>HIMA</b>
-      <h1>多端适配工作台</h1>
+      <h1>前端复刻与三端研发验收台</h1>
       <a id="referenceLink" href="./index.html" target="_blank" rel="noopener">原版复刻 ↗</a>
-      <button id="copyLink">复制链接</button><button class="primary" id="exportSpec">导出标注 ↓</button>
+      <button id="copyLink">复制链接</button><button id="exportMd">Markdown ↓</button><button class="primary" id="exportSpec">导出 JSON ↓</button>
     </header>
     <main id="studio">
       <aside class="tools ui" aria-label="适配预览设置">
         <section>
-          <h2>预览设备</h2>
+          <h2>页面台账 <button class="link" id="ledgerSave">导出清单 ↓</button></h2>
+          <input id="pageQuery" type="search" aria-label="搜索页面" placeholder="搜索页面、状态或证据编号" />
+          <nav id="pageTree" aria-label="页面树"></nav>
+          <small id="ledgerCount"></small>
+        </section>
+        <section><h2>目标设备</h2>
           <div class="segments" id="platforms" role="group" aria-label="操作系统">
             <button data-os="android">Android</button><button data-os="ios">iOS</button
             ><button data-os="harmony">鸿蒙</button>
@@ -57,13 +63,15 @@
               <button data-basis="engineering">工程窗口</button><button data-basis="design">设计画布</button>
             </div>
           </div>
+          <details id="deviceSource"><summary>预设尺寸与来源</summary>
           <div id="profile" class="profile-ref">
             <strong id="pixelSize"></strong><span id="ratioNote"></span>
             <div id="profileLinks"></div>
           </div>
+          </details>
           <p id="origin"></p>
           <details>
-            <summary>安全区与分屏</summary>
+            <summary>高级参数 · 安全区与分屏</summary>
             <label class="row">模拟安全区 · 非实测<input id="safe" type="checkbox" checked /></label>
             <label class="row"
               >窗口占用<select id="split">
@@ -79,15 +87,11 @@
                 <option value="table">横向半折</option>
               </select></label
             >
-            <p>半折按单侧可操作区重排，预留 16 单位折痕。分屏只展示当前应用。</p>
+            <p>半折按单侧可操作区重排，斜纹色带标记折痕。分屏只展示当前应用。</p>
           </details>
         </section>
-        <section><h2>真机路径 <small>Android · r07</small></h2>
-          <select id="journeyPicker" aria-label="查看二三级页面"><option value="">按页面跳转</option></select>
-          <p>直接打开页面可核对样式。完整操作请从首页进入，数据仅在本页演示。</p>
-        </section>
         <section id="examples">
-          <h2>业务场景 <small>模拟数据</small></h2>
+          <h2>历史场景 <small>独立模拟</small></h2>
           <div class="example-actions">
             <button data-scene="records">服务记录</button><button data-scene="stations">充电地图</button
             ><button data-scene="report">试驾报告</button><button data-scene="form">预约表单</button>
@@ -95,6 +99,8 @@
         </section>
         <section id="prefs">
           <h2>外观与交互</h2>
+          <label class="row">样板大字模拟<input type="checkbox" id="bigText"></label>
+          <label class="row" id="imeRow" hidden>软键盘模拟<input type="checkbox" id="ime"></label>
           <fieldset>
             <legend>外观</legend>
             <div class="option-group" data-setting="theme">
@@ -133,11 +139,19 @@
         </section>
       </aside>
       <section id="canvas" aria-label="交互预览">
+        <div id="reviewBar" class="ui">
+          <div><b id="crumb"></b><small id="stateName"></small></div>
+          <div class="segments" id="compareMode"><button id="targetView" aria-pressed="true">目标适配</button><button id="rawView">原版</button></div>
+          <button id="lockState" aria-pressed="false">锁定对照</button>
+        </div>
         <div class="stage-info ui">
+          <div class="segments" id="quickSizes"><button id="slim">窄屏</button><button id="broad">展开屏</button></div>
           <span hidden id="stageView"></span><span id="modelTitle"></span><span id="zoom"></span>
         </div>
         <div id="space">
-          <div id="frame">
+          <div id="baseline" hidden></div>
+          <div id="windowBox"><div id="unused" hidden></div><div id="hinge" hidden></div>
+          <div id="frame"><button id="keyboard" hidden>模拟键盘　收起 ↓</button>
             <div id="phone" class="phone" tabindex="0">
               <div id="screen" data-adaptive-viewport class="screen"></div>
               <div id="toast" class="toast" role="status"></div>
@@ -150,9 +164,12 @@
             </div>
           </div>
         </div>
+        </div>
         <div class="stage-foot ui"><nav id="jump" aria-label="预览页面"></nav><span id="stageNote"></span></div>
       </section>
       <aside class="spec ui" aria-label="开发标注">
+        <section id="assessment"><div class="row"><h2>验收依据</h2><small>原生待验</small></div>
+          <div id="assessmentInfo"></div><details><summary>证据、缺口与逐端状态</summary><div id="ledgerInfo"></div><p id="pendingInfo"></p></details></section>
         <section>
           <label class="row"
             ><h2>可视化标注</h2>
@@ -167,7 +184,7 @@
               <h3>官方规范与模板</h3><p id="official"></p><p id="observed" hidden></p><h3>HIMA 适配策略</h3><p id="how"></p>
               <h3>设计原因</h3><p id="why"></p>
               <h3>验收要点</h3><p id="accept"></p>
-              <h3>原生选型建议 · HIMA</h3><p id="native"></p>
+              <h3>原生选型建议 · HIMA</h3><p id="native"></p><p id="support" hidden></p>
               <h3>依据 <small>平台参考与项目取值分开</small></h3><div id="evidence"></div>
             </div>
             <details><summary>坐标、内距与样式 · 网页实测</summary><div id="styles"></div></details>
@@ -208,7 +225,7 @@
           <h2 id="material"></h2>
           <p id="materialNote"></p>
           <div id="sources"></div>
-          <p>网页模拟 · 安全区与材质参数需真机校验。<a href="https://github.com/wuji3925/HIMA-frontend-replica/blob/main/ADAPTIVE.md" target="_blank">交付说明 ↗</a></p>
+          <p>网页模拟 · 安全区与材质参数需真机校验。<a href="./ADAPTIVE.md" target="_blank">交付说明 ↗</a></p>
         </section>
       </aside>
     </main>
@@ -217,13 +234,15 @@
     <script src="./os7-motion.js?v=20261102"></script>
     <script src="./os7-media.js?v=20261215-map17"></script>
     <script src="./os7.js?v=20261215-map17"></script>
-    <script src="./os7-routes.js?v=original18"></script>
-    <script src="./layout-rules.js?v=20261215-map17"></script>
+    <script src="./os7-routes.js?v=acceptance19"></script>
+    <script src="./layout-rules.js?v=acceptance19"></script>
     <script src="./scenarios.js"></script>
-    <script src="./component-rules.js?v=original18"></script>
-    <script src="./workbench.js?v=original18"></script>
-    <script src="./journey-paths.js?v=original18"></script>
-    <script src="./original.js?v=18"></script>
-    <script src="./journeys.js?v=original18"></script>
+    <script src="./component-rules.js?v=acceptance19"></script>
+    <script src="./workbench.js?v=acceptance19"></script>
+    <script src="./journey-paths.js?v=acceptance19"></script>
+    <script src="./original.js?v=acceptance19"></script>
+    <script src="./delivery.js"></script>
+    <script src="./acceptance.js"></script>
+    <script src="./journeys.js?v=acceptance19"></script>
   </body>
 </html>

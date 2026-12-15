@@ -989,6 +989,7 @@
     display: none;
   }
 }
+/* @pilot dual */
 @container (min-width:640px) {
   .o-editions,
   .o-series {
@@ -1030,6 +1031,7 @@
     display: none;
   }
 }
+/* @pilot scroll */
 @container (min-width:640px) and (height < 670px) {
   .o-show .o-hero {
     position: relative;
@@ -1042,9 +1044,10 @@
 #screen[data-adaptive-viewport] .o-show {
   --hero-w: 100cqw;
 }
+/* @pilot dual */
 @container (min-width:640px) {
   #screen[data-adaptive-viewport] .o-show {
-    --hero-w: min(47cqw, max(310px, 47.42cqh));
+    --hero-w: min(47cqw, max(302px, min(47.42cqh, (100cqh - var(--head) - 3 * var(--hit) - var(--bottom) - 10px) / 1.33)));
   }
 }
 #screen[data-adaptive-viewport] .o-page:not(.o-full) .replica-route-bar button {
@@ -1183,7 +1186,8 @@
   min-width: clamp(95px, 27%, 180px);
 }
 /* Short, wide phones scroll the original photograph instead of stretching its sides. */
-@container (max-width:639px) and (min-aspect-ratio: 53/100) {
+/* @pilot compact */
+@container (width < 640px) and (min-aspect-ratio: 53/100) {
   #screen[data-adaptive-viewport] .o-page .o-sky {
     height: calc(var(--head) + 2 * var(--hit));
   }

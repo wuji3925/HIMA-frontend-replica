@@ -1,0 +1,310 @@
+#canvas {
+  grid-template-rows: 56px 40px minmax(0, 1fr) 74px;
+  min-width: 0;
+}
+#windowBox {
+  position: relative;
+  grid-area: 1/1;
+  max-width: 100%;
+}
+#unused,
+#hinge {
+  position: absolute;
+  pointer-events: none;
+}
+#hinge {
+  background: repeating-linear-gradient(135deg, #e9a95b 0 5px, #9b5f1c 5px 9px);
+  z-index: 3;
+}
+#unused {
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(-45deg, #dee5ed 0 8px, #e5ebf2 8px 16px);
+  color: #536278;
+  font: 600 13px system-ui;
+  border-radius: 14px;
+  border: 1px solid #c2ccdd;
+}
+#keyboard {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1100;
+  background: linear-gradient(#d5dce7, #e7edf7);
+  font: 600 13px system-ui;
+  color: #293848;
+}
+#frame .journey[data-journey='contact'] .j-foot {
+  bottom: var(--avoid);
+  padding: 7px 12px;
+}
+#frame .journey[data-journey='contact'] .j-flow {
+  bottom: calc(var(--avoid) + var(--hit) + 19px);
+}
+#frame .journey[data-journey='contact'] .j-body {
+  padding-bottom: 12px;
+}
+#frame .journey[data-journey='contact'] textarea {
+  max-height: clamp(48px, 32cqh, 98px);
+}
+#frame[data-large='true']
+  .journey
+  :is(
+    .j-row,
+    .j-foot button,
+    input,
+    textarea,
+    .cp-station,
+    .cp-search button,
+    .o-docked button,
+    .o-ctas button,
+    .o-tools button
+  ) {
+  font-size: 1.19rem;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+}
+#frame[data-large='true'] .journey :is(.o-brands, .o-models) button {
+  font-size: 5cqw;
+}
+#frame[data-large='true'] .journey .cp-station small {
+  font-size: 15px;
+}
+#frame[data-large='true'] .journey .j-row > span {
+  flex-shrink: 0;
+}
+#frame .cp-map .cp-pin[aria-pressed='true'] {
+  z-index: 3;
+}
+#frame .o-page .o-details {
+  padding-bottom: max(48px, var(--bottom));
+}
+#frame .o-page .o-details > button {
+  width: 100%;
+}
+#baseline {
+  grid-area: 1/1;
+  overflow: hidden;
+  position: relative;
+  border-radius: 30px;
+  outline: 3px solid #364256;
+  box-shadow: 0 18px 50px #21324e24;
+  pointer-events: none;
+}
+#windowBox.underlay {
+  opacity: 0;
+  pointer-events: none;
+}
+#frame.comparing .is-diff {
+  outline: 2px solid #1578fb;
+  outline-offset: -2px;
+}
+#frame.comparing #screen {
+  user-select: none;
+}
+#reviewBar {
+  margin: 10px 18px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#reviewBar > div:first-child {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+#reviewBar b,
+#reviewBar small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#reviewBar b {
+  font-size: 15px;
+}
+#reviewBar small {
+  color: #5b6d86;
+}
+#compareMode,
+#quickSizes {
+  margin: 0;
+  padding: 3px;
+  display: flex;
+  width: auto;
+  background: #e1e9f5;
+}
+#compareMode button,
+#quickSizes button,
+#lockState {
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 6px 10px;
+}
+#quickSizes button {
+  padding: 3px 8px;
+}
+#lockState[aria-pressed='true'] {
+  background: #115fdb;
+  color: white;
+}
+#pageQuery {
+  width: 100%;
+  margin: 10px 0;
+  padding: 9px 11px;
+  background: #f6f8fc;
+}
+#ledgerSave {
+  float: right;
+  font-size: 12px;
+}
+#pageTree {
+  max-height: 245px;
+  overflow: auto;
+  scrollbar-width: thin;
+  margin: 0 0 10px;
+}
+#pageTree details {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#pageTree summary {
+  padding: 5px 8px;
+  cursor: pointer;
+  font-weight: 550;
+}
+#pageTree button {
+  display: block;
+  border: none;
+  font-size: 12px;
+  line-height: 1.35;
+  width: 100%;
+  text-align: left;
+  padding: 7px 7px 7px 18px;
+}
+#pageTree button[aria-current='true'],
+#pageTree button:hover {
+  background: #ebf2ff;
+  color: #115bd2;
+}
+#pageTree .samples button {
+  padding-left: 9px;
+  color: #1f4676;
+  font-weight: 600;
+}
+#pageTree .samples button:before {
+  content: '◆';
+  font-size: 9px;
+  margin-right: 9px;
+  color: #3574ee;
+}
+#pageTree .samples button[aria-current='true'] {
+  color: #0956dc;
+  background: #e6efff;
+}
+#assessment .row small {
+  color: #995415;
+  background: #fff2dc;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+#assessmentInfo p {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  margin: 6px 0;
+  line-height: 1.6;
+  color: #394c63;
+}
+#assessmentInfo b {
+  color: #77859a;
+  font-weight: 500;
+}
+#assessmentInfo div,
+#ledgerInfo {
+  font-size: 12px;
+  line-height: 1.6;
+  padding: 8px 10px;
+  background: #f2f6ff;
+  color: #345887;
+  border-radius: 8px;
+}
+#assessmentInfo small {
+  color: #15725e;
+}
+#assessmentInfo .changed {
+  color: #085de0;
+  font-weight: 600;
+}
+#studio .tools details:not(#pageTree details) {
+  margin-top: 10px;
+}
+#studio #origin {
+  font-size: 11px;
+}
+#studio .tools summary {
+  cursor: pointer;
+}
+#studio .tools > .pager {
+  margin-bottom: 20px;
+}
+#studio .spec:has(#measurement:not([hidden])) #assessment {
+  display: none;
+}
+#deviceSource summary {
+  font-size: 12px;
+}
+@media (max-width: 1090px) {
+  #reviewBar {
+    margin-inline: 6px;
+    gap: 3px;
+  }
+  #reviewBar button {
+    padding-inline: 6px;
+  }
+  #reviewBar b {
+    font-size: 12px;
+  }
+  #canvas .stage-info {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  #modelTitle {
+    font-size: 10px;
+  }
+}
+#frame .journey[data-journey='contact'] .j-flow {
+  container-type: size;
+}
+#frame .journey[data-journey='contact'] textarea {
+  min-height: var(--hit);
+  max-height: clamp(var(--hit), calc(100cqh - 16px), 98px);
+}
+/* Keep the stage and simulated IME in the same layout pass as the viewport. */
+#windowBox,
+#hinge,
+#unused,
+#baseline,
+#keyboard,
+#space,
+#frame,
+#frame .phone,
+#frame #screen,
+#frame.reflowing #screen * {
+  transition-property: none !important;
+}
+/* When the drawer is opened the complete station row must scroll above system bars. */
+#frame [data-journey='stationMap'] .cp-list {
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+#frame [data-journey='stationMap'] .cp-drawer[data-expanded='true'] .cp-results {
+  flex: 1 0 auto;
+}
+body[data-theme='dark'] #keyboard {
+  color: #e1e7ef;
+  background: linear-gradient(#323845, #222732);
+  border-color: #434b5b;
+}
+body[data-theme='dark'] #frame [data-journey='contact'] .j-foot [data-go='back'] {
+  color: #87baff;
+}

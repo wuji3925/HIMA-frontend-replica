@@ -658,6 +658,11 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
       });
     };
     paint();
+    // Re-opening a child sheet can redraw the parent. Retain the selected station.
+    if (drawer && stations[d.pin]) {
+      drawer.querySelector('.cp-results').innerHTML = stationCard(stations[d.pin], d.pin);
+      mapEl.querySelectorAll('.cp-pin').forEach((p, i) => p.setAttribute('aria-pressed', String(i === d.pin)));
+    }
     let suppress = false;
     function drag(el, start, move, end) {
       el.onpointerdown = (e) => {
@@ -737,14 +742,20 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
           if (e.target.closest('.cp-grab,.cp-chips') || !touchStart) return;
           const delta = e.changedTouches[0].clientY - touchStart;
           if (delta < -32) expand(true);
-          if (delta > 32 && drawer.querySelector('.cp-results').scrollTop <= 0) expand(false);
+          if (
+            delta > 32 &&
+            drawer.querySelector('.cp-results').scrollTop <= 0 &&
+            drawer.querySelector('.cp-list').scrollTop <= 0
+          )
+            expand(false);
         },
         { passive: true },
       );
       drawer.onwheel = (e) => {
         const list = drawer.querySelector('.cp-results');
         if (e.deltaY > 0 && !d.expanded) expand(true);
-        else if (e.deltaY < 0 && list.scrollTop === 0 && d.expanded) expand(false);
+        else if (e.deltaY < 0 && list.scrollTop === 0 && list.parentElement.scrollTop === 0 && d.expanded)
+          expand(false);
       };
     }
     node.querySelector('.cp-stage').onclick = (e) => {
@@ -761,6 +772,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
         d.tags = [];
         drawer.querySelectorAll('.cp-chips button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
         const i = Number(val);
+        d.pin = i;
         drawer.querySelector('.cp-results').innerHTML = stationCard(stations[i], i);
         drawer.querySelector('.cp-results').scrollTop = 0;
         expand(false);
@@ -770,6 +782,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
         return;
       }
       if (key === 'center') {
+        delete d.pin;
         Object.assign(mapState, { x: 0, y: 0, zoom: 1 });
         if (drawer) {
           drawer.querySelector('.cp-results').innerHTML = results(d);
@@ -819,6 +832,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
         d.pending = [];
         break;
       case 'applyTags':
+        delete d.pin;
         d.tags = d.pending || [];
         d.expanded = true;
         previous();
@@ -832,6 +846,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
         }
         break;
       case 'quickFilter':
+        delete d.pin;
         d.tags = toggle(d.tags || [], val);
         d.expanded = true;
         break;

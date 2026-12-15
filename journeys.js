@@ -812,10 +812,9 @@
   HimaOriginal.register(add);
   Object.defineProperty(catalog, 'excerpt', { enumerable: false });
   const railItems = () => [...screen.querySelectorAll('.control-rail .control')];
-  function open(initial, context) {
+  function defaults(initial) {
     const all = railItems().sort((a, b) => Number(a.style.order) - Number(b.style.order));
-    if (initial === 'excerpt' && !context?.excerpt) return;
-    const d = context || {
+    return {
       v: [
         'report',
         'stats',
@@ -848,6 +847,10 @@
       all: all.map((b) => b.ariaLabel),
       rail: all.filter((b) => !b.hidden).map((b) => b.ariaLabel),
     };
+  }
+  function open(initial, context) {
+    if (initial === 'excerpt' && !context?.excerpt) return;
+    const d = context || defaults(initial);
     let id = initial;
     const sheet = [
       ...paths.sheets,
@@ -865,6 +868,7 @@
     ].includes(initial);
     const node = HimaRoutes.preview(catalog[id].title, '');
     node.classList.add('journey');
+    node.journeyState = d;
     if (sheet) {
       node.classList.add('j-sheet');
       node.addEventListener('click', (e) => {
@@ -1256,55 +1260,67 @@
     },
     true,
   );
-  const chooser = document.getElementById('journeyPicker');
-  if (chooser) {
-    const names = {
-      events: '报名活动',
-      invites: '邀请活动',
-      city: '城市活动',
-      version: 'M6 软件版本',
-      sentry: 'M6 哨兵模式',
-      report: 'M6 行车周报',
-      reportMonth: 'M6 行车月报',
-      stats: 'M6 充电周报',
-      statsMonth: 'M6 充电月报',
-      alerts: 'M6 状态提醒',
-      contact: '预约联系人',
-      seat: '座椅',
-      tires: '胎压',
-      plugs: '交流桩',
-      wear: '穿戴钥匙',
-      reports: '试驾报告列表',
-      appointments: '我的预约',
-      nearStation: '金园站详情',
-      station: '万科城站详情',
-      arrow: '动态箭头寻车',
-      noticeDetail: '积分公告与评论',
-      post: '话题正文',
-      ota: 'OTA 说明',
-      scan: '充电方式',
-      offers: '活动商品',
-      series: '车型列表',
-      compare: '参数对比',
-      drive: '预约试驾表单',
-    };
-    for (const [id, item] of Object.entries(catalog)) {
-      if (['excerpt', 'stationDC', 'controls', 'months', 'weeks'].includes(id)) continue;
-      const option = new Option(names[id] || item.title, id);
-      chooser.add(option);
-    }
-    chooser.onchange = () => {
-      if (chooser.value && !layer && !HimaRoutes.active()) open(chooser.value);
-      chooser.value = '';
-    };
+  const labelsById = {
+    events: '报名活动',
+    invites: '邀请活动',
+    city: '城市活动',
+    version: 'M6 软件版本',
+    sentry: 'M6 哨兵模式',
+    report: 'M6 行车周报',
+    reportMonth: 'M6 行车月报',
+    stats: 'M6 充电周报',
+    statsMonth: 'M6 充电月报',
+    alerts: 'M6 状态提醒',
+    contact: '预约联系人',
+    seat: '座椅',
+    tires: '胎压',
+    plugs: '交流桩',
+    wear: '穿戴钥匙',
+    reports: '试驾报告列表',
+    appointments: '我的预约',
+    nearStation: '金园站详情',
+    station: '万科城站详情',
+    arrow: '动态箭头寻车',
+    noticeDetail: '积分公告与评论',
+    post: '话题正文',
+    ota: 'OTA 说明',
+    scan: '充电方式',
+    offers: '活动商品',
+    series: '车型列表',
+    compare: '参数对比',
+    drive: '预约试驾表单',
+  };
+  window.Journeys = { open, catalog, defaults, labelsById };
+  if (window.HimaBench) {
+    HimaBench.start();
+    return;
   }
-  window.Journeys = { open, catalog };
   const sample = params.get('sample');
   if (
-    ['arrow', 'noticeDetail', 'comments', 'post', 'showroom', 'legacy', 'config', 'announcements'].includes(sample)
+    [
+      'arrow',
+      'noticeDetail',
+      'comments',
+      'post',
+      'showroom',
+      'legacy',
+      'config',
+      'announcements',
+      'stationMap',
+      'booking',
+      'date',
+      'contact',
+    ].includes(sample)
   ) {
     requestAnimationFrame(() => {
-      const node = open(sample === 'comments' ? 'noticeDetail' : sample);
+      const preset = defaults(sample);
+      if (sample === 'showroom') preset.show = { v8: 0, m7: 1, m8: 2, m9: 3 }[params.get('stateId')] ?? 0;
+      const node = open(sample === 'comments' ? 'noticeDetail' : sample, preset);
+      if (sample === 'stationMap') {
+        const match = /^pin([01])/.exec(params.get('stateId'));
+        if (match) node.querySelector('[data-go="locate:' + match[1] + '"]').click();
+        if (params.get('stateId')?.endsWith('list')) node.querySelector('.cp-grab').click();
+      }
       if (sample === 'comments') {
         Promise.all([...node.querySelectorAll('img')].map((img) => img.decode().catch(() => {}))).then(() => {
           if (node.isConnected && !node.hidden) node.querySelector('[data-comments]').click();

@@ -1,4 +1,35 @@
-# HIMA 多端适配工作台 · 开发交付
+# 鸿蒙智行前端复刻与三端研发验收台
+
+[原版复刻](./index.html) · [验收台](./os7.html?sample=showroom) · [智选购车双栏](./os7.html?sample=showroom&stateId=m8&os=harmony&model=xt&compare=target) · [充电地图半折](./os7.html?sample=stationMap&stateId=pin1&os=android&model=fold7&fold=book) · [预约键盘](./os7.html?sample=contact&stateId=draft&day=16&slot=29&ime=true&os=ios&model=iphone)
+
+## 本轮验收范围
+
+先在页面树选状态，关闭标注完成业务操作。点「锁定对照」后，在原版和目标适配之间切换。原版是同一份 DOM、图片和表单数据套用原版样式的 392 × 827 静态参考，完整原版操作从顶栏进入。亮蓝框标出测量边界变化，说明卡给出原因和前后宽度。锁定时更换系统、设备或姿态不换数据。点「解锁对照」恢复操作。树中跳转会结束对照。锁定只在三个样板开放。
+
+台账逐项登记主页面、频道和现有业务路由及已区分的样本状态。可搜名称、ID、证据或缺口。「缺截图」含只有相邻态截图的记录。「缺流程」表示还没有登记可证明的入口链，页面树直接加载只用于测试。「缺状态」表示状态集合未核完整，包括无法验证的异常和成功态。非样板页面默认保留状态缺口。台账不统计全部可能的输入组合、临时浮层或原生功能总数。网页回归按样本状态记录，三端原生全为未验，WAP、小程序仅列建议。
+
+## 三条样板用例
+
+| 样板与证据 | 操作 | 核对 |
+|---|---|---|
+| 智选购车 E1900–1903、E1968、E1970 | 从原深链进入，核对「服务」，选问界、新 M8，查看试驾与定购操作，锁定并切窄屏、三屏、横屏 | 容器到 640 才并排，双栏高度到 670 才吸顶。车身等比，关键按钮可滚到安全区内。M8 进入版本页，V8 缺定购后续，不能推断已下单。M9 跨版本入口仅作项目串接 |
+| 充电地图 E602、E219，站点另见 E1869 | 从最优站点选万科城，展开和收起列表，切 Fold7 内屏与竖向半折，返回原窗口 | 720 dp 全窗为 Medium，16 dp 遮挡后左区 352 dp，局部 Compact。并排退回抽屉，保留选中标记。地图为历史截图局部，点位和坐标为模拟，未验证双区联动 |
+| 预约服务 E1409、E1418、E1500、E1502、E1504 | 从预约服务点下一步，选 16 日 14 时 30 分，下一步填写示例字段。打开模拟键盘、聚焦描述、切横屏、大字。点两次返回，再点下一步 | 输入区单列上限 560，底部取键盘与系统区最大值。第一次返回收键盘，第二次回到日期页，重新进入保留草稿。同标签刷新保留填写值，分享链接只携带示例态。无提交成功证据 |
+
+## 实现与交付
+
+- [测量模型](./layout-rules.js) 依次保留应用窗口、系统区、折痕、活动分区和内容边界。平台等级使用应用窗口，iOS 等待原生 traits。项目 A0–A5 用扣除避让后的 W、H，再扣业务导航得到正文宽。组件用实际 .j-flow 内容视口，导出元素坐标扣除预览缩放。机型仅提供预设尺寸、模拟避让和工具位置提示。
+- [页面与对照](./acceptance.js) 与 [组件目录](./component-rules.js) 复用原版数据和操作。[交付脚本](./delivery.js) 生成当前目标视图的 Markdown 和 JSON，含全部规则及是否已测量。未挂载规则只作条件说明。对照快照不能充当原生截图。网页大字是局部压力测试，模拟键盘高最多 280，标题下保留至少 144 个逻辑单位。
+- 修改样板阈值只改 HimaLayout.limits，执行 `node scripts/sync-pilot-layout.cjs` 更新带 @pilot 的 CSS，再执行 `node tests/acceptance-rules.test.cjs`。独立原版仍可直接从文件打开。
+- 静态服务器与 Playwright 安装同下文。两个引擎分别执行 `ENGINE=chromium node tests/acceptance.browser.cjs` 和 `ENGINE=webkit node tests/acceptance.browser.cjs`。将文件名换成 `tests/ledger.browser.cjs` 复验树和路由。默认输出到 output/playwright/acceptance。路由回归核对业务域、页面 ID 和状态，不验证每一条业务入口或真机像素。WebKit 的快速切换测试留出 History API 写入间隔。
+
+## 原生未验清单
+
+| 平台 | 待研发验证 |
+|---|---|
+| 鸿蒙 | 分别确认 [HdsNavigation](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ui-design-hdsnavigation)、[HdsTabs](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/ui-design-hdstabs)、[bindSheet](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-universal-attributes-sheet-transition) 版本、系统能力、焦点和返回栈。[材质接口](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/ui-design-hds-component-material) 另验设备支持、系统设置和实体回退。CSS 值不作 SDK 常量 |
+| iOS | [safeAreaInsets](https://developer.apple.com/documentation/uikit/uiview/safeareainsets)、实际 traits、[Dynamic Type](https://developer.apple.com/design/human-interface-guidelines/typography)、[减少动态](https://developer.apple.com/documentation/swiftui/environmentvalues/accessibilityreducemotion)、键盘焦点、手势返回和玻璃对比度 |
+| Android | [窗口等级](https://developer.android.com/develop/adaptive-apps/guides/use-window-size-classes)、[Insets 与 IME](https://developer.android.com/develop/ui/compose/system/insets)、[折痕、遮挡和分隔](https://developer.android.com/develop/adaptive-apps/guides/foldables/make-your-app-fold-aware)、[预测返回](https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture) 完成和取消、进程重建 |
 
 [爱车与标注](./os7.html?page=car&os=harmony&model=xt&inspect=true) · [iOS 发现](./os7.html?page=discover&os=ios&model=iphone) · [Android 站点](./os7.html?os=android&model=fold7&scene=stations)
 
@@ -112,7 +143,7 @@ A4/A5 左栏展示车况和完整车图，右栏是车控、空调、位置、�
 <a id="scene"></a>
 ### 业务示例
 
-「业务场景」中的服务记录、充电地图和试驾报告在 A4/A5 使用 2∶3 主辅栏，容器上限 1080。切窄后服务记录保留选中项，站点地图优先，报告按总分和分项纵排。表单上限 440，保持单列，选择和输入留在当前会话。
+「历史场景」保留旧 scene 链接，和三个验收样板使用不同的演示数据。其中的服务记录、充电地图和试驾报告在 A4/A5 使用 2∶3 主辅栏，容器上限 1080。切窄后服务记录保留选中项，站点地图优先，报告按总分和分项纵排。表单上限 440，保持单列，选择和输入留在当前会话。
 
 <a id="layer"></a>
 ### 面板与弹窗
@@ -179,7 +210,7 @@ done
 
 ## journey
 
-[知识库](https://github.com/wuji3925/android-app-competitive-analysis/tree/217f2737cb30c6c33e2d834b90249d558519246d/projects/automotive/竞品知识库/鸿蒙智行) 的 r02/r03、r06 操作记录和核查表用于确认入口，r07 原图用于比对画面。工作台「真机路径」可直接查看单个页面。选取后先关闭标注体验操作，再开启标注悬停检查。直接跳转缺少上级表单，选择结果需从首页流程验证。
+[知识库](https://github.com/wuji3925/android-app-competitive-analysis/tree/217f2737cb30c6c33e2d834b90249d558519246d/projects/automotive/竞品知识库/鸿蒙智行) 的 r02/r03、r06 操作记录和核查表用于确认入口，r07 原图用于比对画面。工作台「页面台账」可直接查看单个页面。选取后先关闭标注体验操作，再开启标注悬停检查。直接跳转缺少上级表单，选择结果需从首页流程验证。
 
 | 入口 | 观察编号 | 复核重点 |
 |---|---|---|
@@ -196,14 +227,14 @@ done
 
 ### 交付边界
 
-- E 编号是页面或相近状态的来源。安卓单屏不能证明 iOS 或鸿蒙的组件尺寸。直接跳转、示例车辆、部分入口串接、离线反馈、表单校验与折叠布局均为本项目策略。工作台保留独立的「业务场景」模拟样例。
+- E 编号是页面或相近状态的来源。安卓单屏不能证明 iOS 或鸿蒙的组件尺寸。直接跳转、示例车辆、部分入口串接、离线反馈、表单校验与折叠布局均为本项目策略。工作台保留独立的「历史场景」模拟样例。
 - 容器宽度达到 720 时，日期与时段、座舱与操作、账单与明细可并排，最大宽度 1024，沟槽 20。其余阅读流居中，最大宽 560。选择器按本地格数计算，间距 9。系统避让需在设备端重新测量。
 - 没有接入车控、支付、预约、账号修改、摄像头或实时定位。未覆盖所有配置、空态、详情与返回分支。上层图卡、地图、热线及部分说明文案仍有简化。
 - 本地启动静态站后运行 `node tests/owner.browser.cjs` 和 `node tests/journeys.browser.cjs`。设置 `REF_DIR` 为以数字命名的原图绝对目录后运行 `node tests/journeys-gallery.cjs`。图库输出到仓库外的上级目录，包含原图，勿同步到 Pages。
 
 ### 车主路径补充
 
-原图编号对应 r07 清单。E217–E263、E590–E620 是 r02/r03 的历史界面，不能据此认定 r06 一定具有相同的筛选结果。入口、动效和宽屏布局由网页项目实现。管理台的独立「业务场景」使用另一组演示数据，逐项检查需从五个首页或「真机路径」进入。
+原图编号对应 r07 清单。E217–E263、E590–E620 是 r02/r03 的历史界面，不能据此认定 r06 一定具有相同的筛选结果。入口、动效和宽屏布局由网页项目实现。管理台的独立「历史场景」使用另一组演示数据，逐项检查需从五个首页或「页面台账」进入。
 
 | 路径 | 真机依据 | 网页可复查范围 |
 |---|---|---|

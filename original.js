@@ -606,7 +606,7 @@ window.HimaOriginal = (() => {
       sc.onscroll = () =>
         node.classList.toggle(
           'o-down',
-          (sc.clientWidth < 640 || sc.clientHeight < 670) &&
+          !window.HimaLayout?.component('showroom', sc.clientWidth, sc.clientHeight).sticky &&
             sc.scrollTop > hero.offsetHeight - node.querySelector('header').offsetHeight - 120,
         );
       sc.onscroll();

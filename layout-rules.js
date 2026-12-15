@@ -82,6 +82,14 @@
       label,
       rotated,
       templateSize,
+      // Mock platform inputs from the preset. Business rules never branch on a product name.
+      hints: {
+        sideControls: model === 'duo',
+        outer: model === 'duo' && pose === 1,
+        legacyInsets: model === 'se',
+        top: ['p18', 'm18'].includes(model) ? 62 : 54,
+        navDoc: model === 'xt' ? sources.xt : sources.practice,
+      },
       custom,
       logical: rotated ? [b, a] : [a, b],
       pixels: px ? (rotated ? [py, px] : [px, py]) : null,
@@ -156,45 +164,146 @@
       },
     },
   };
+  // Application window, available region, and the measured module are separate axes.
+  const limits = {
+    android: { width: [600, 840, 1200, 1600], height: [480, 900] },
+    harmony: { width: [320, 600, 840, 1440], ratio: [0.8, 1.2] },
+    content: { width: [320, 420, 600, 840], height: [480] },
+    pane: { minimum: 280, hinge: 16 },
+    ios: { sideWidth: 348, sideHeight: 466, compactHeight: 624, landscapeWidth: 380 },
+    showroom: { width: 640, stickyHeight: 670, ratio: [53, 100] },
+    stationMap: { width: 720, drawer: [55, 94], list: [332, 0.4, 440], short: 500, tight: 350, wideShort: 400 },
+    contact: { max: 560, keyboard: 280, reserve: 144 },
+  };
+  const [a, b, c, d] = limits.content.width,
+    [short] = limits.content.height;
   const modes = [
-    ['极窄窗口', 'W < 320'],
-    ['标准单栏', '320 ≤ W < 420'],
-    ['阔屏单栏', '420 ≤ W < 600'],
-    ['紧凑横屏', 'W ≥ 600 且 H < 480'],
-    ['中型大屏', '600 ≤ W < 840 且 H ≥ 480'],
-    ['宽屏大屏', 'W ≥ 840 且 H ≥ 480'],
+    ['极窄窗口', 'W < ' + a],
+    ['标准单栏', a + ' ≤ W < ' + b],
+    ['阔屏单栏', b + ' ≤ W < ' + c],
+    ['紧凑横屏', 'W ≥ ' + c + ' 且 H < ' + short],
+    ['中型大屏', c + ' ≤ W < ' + d + ' 且 H ≥ ' + short],
+    ['宽屏大屏', 'W ≥ ' + d + ' 且 H ≥ ' + short],
   ];
+  const tier = (n, breaks) => breaks.filter((x) => n >= x).length;
   function classify(os, w, h) {
+    if (os === 'ios') return ['读取系统 traits'];
     if (os === 'android')
       return [
-        w < 600 ? 'Compact' : w < 840 ? 'Medium' : w < 1200 ? 'Expanded' : w < 1600 ? 'Large' : 'Extra Large',
-        h < 480 ? 'Compact' : h < 900 ? 'Medium' : 'Expanded',
+        ['Compact', 'Medium', 'Expanded', 'Large', 'Extra Large'][tier(w, limits.android.width)],
+        ['Compact', 'Medium', 'Expanded'][tier(h, limits.android.height)],
       ];
-    if (os === 'ios') return ['读取系统 traits'];
     return [
-      w < 320 ? 'xs' : w < 600 ? 'sm' : w < 840 ? 'md' : w < 1440 ? 'lg' : 'xl',
-      h / w < 0.8 ? 'sm' : h / w < 1.2 ? 'md' : 'lg',
+      ['xs', 'sm', 'md', 'lg', 'xl'][tier(w, limits.harmony.width)],
+      ['sm', 'md', 'lg'][tier(h / w, limits.harmony.ratio)],
     ];
+  }
+  function component(pageId, width, height) {
+    const t = limits[pageId];
+    if (!['showroom', 'stationMap', 'contact'].includes(pageId)) return null;
+    const dual = width >= t.width,
+      driver = 'componentBounds.width / height';
+    const basis = { pageId, componentBounds: { width, height }, driver };
+    if (pageId === 'showroom')
+      return {
+        ...basis,
+        dual,
+        sticky: dual && height >= t.stickyHeight,
+        compact: !dual && width / height >= t.ratio[0] / t.ratio[1],
+        condition:
+          '海报容器宽 ≥ ' +
+          t.width +
+          ' 分栏，双栏且高 ≥ ' +
+          t.stickyHeight +
+          ' 时海报吸顶。单栏宽高比 ≥ ' +
+          t.ratio.join('/') +
+          ' 时收紧上下留白',
+        result: dual
+          ? height >= t.stickyHeight
+            ? '左侧车型吸顶，右侧权益'
+            : '左侧车型随文滚动，右侧权益'
+          : '海报在前，权益随正文下滑',
+        why: '保持车身比例，留出试驾和定购操作区',
+        retain: '品牌、车型与历史权益样本',
+        fallback: '短窗改随文滚动，底部操作避让系统栏',
+      };
+    if (pageId === 'stationMap') {
+      const [min, ratio, max] = t.list;
+      const short = height <= t.short,
+        tight = height <= t.tight,
+        wideShort = dual && height <= t.wideShort;
+      return {
+        ...basis,
+        dual,
+        short,
+        tight,
+        wideShort,
+        listWidth: dual ? Math.min(max, Math.max(min, width * ratio)) : width,
+        condition:
+          '地图容器宽 ≥ ' +
+          t.width +
+          ' 并排，列表宽夹在 ' +
+          min +
+          ' 与 ' +
+          max +
+          ' 之间，按 ' +
+          ratio * 100 +
+          '% 计算。高 ≤ ' +
+          t.short +
+          ' 精简工具，窄窗高 ≤ ' +
+          t.tight +
+          ' 或宽窗高 ≤ ' +
+          t.wideShort +
+          ' 进一步压缩',
+        result: dual ? '左列表，右地图' : short ? '短窗地图与精简列表' : '地图与可展开列表',
+        why: '窄窗保留可点的站点，宽窗同时查看列表与位置',
+        retain: '已选站点、筛选与抽屉状态',
+        fallback: '地图不可用时优先站点列表，短窗精简工具',
+      };
+    }
+    return {
+      ...basis,
+      dual: false,
+      condition:
+        '表单最大宽 ' +
+        t.max +
+        '，键盘与底部系统区取较大值。模拟键盘上限 ' +
+        t.keyboard +
+        '，标题下至少留 ' +
+        t.reserve +
+        ' 给输入与操作',
+      result: '单列填写，主操作停在可用区底部',
+      why: '缩短输入视线移动，避免键盘遮住下一步',
+      retain: '日期、时段与本标签页中的草稿',
+      fallback: '短窗滚动到焦点，先收键盘再返回',
+    };
   }
   function resolve(options) {
     const { os, model, width, height, safe, split = 1, fold, detail = false, pose = 0 } = options;
     const device = profile(options);
     const [w, h] = [Math.floor(width / split), height];
-    const book = fold === 'book' && w >= 576,
-      table = fold === 'table' && h >= 576;
-    const paneW = book ? Math.floor((w - 16) / 2) : w,
-      paneH = table ? Math.floor((h - 16) / 2) : h;
+    const hinge = limits.pane.hinge,
+      minimum = limits.pane.minimum * 2 + hinge;
+    const book = fold === 'book' && w >= minimum,
+      table = fold === 'table' && h >= minimum;
+    const paneW = book ? Math.floor((w - hinge) / 2) : w,
+      paneH = table ? Math.floor((h - hinge) / 2) : h;
     const ios = os === 'ios',
       harmony = os === 'harmony',
-      duo = ios && model === 'duo',
-      outer = duo && pose === 1;
+      hints = options.previewHints || device?.hints || {},
+      duo = ios && !!hints.sideControls,
+      outer = duo && !!hints.outer;
     // HIG vertical controls are a system placement of tab/tool bars. They are not a sidebar.
-    const vertical = duo && paneW >= 348 && paneH >= 466 && (outer || width > height || split > 1);
+    const vertical =
+      duo &&
+      paneW >= limits.ios.sideWidth &&
+      paneH >= limits.ios.sideHeight &&
+      (outer || width > height || split > 1);
     const axis = vertical ? (split > 1 || book ? 'left' : 'right') : 'none';
-    const modern = ios && model !== 'se';
-    const landscape = modern && !duo && paneW > paneH && paneW >= 380;
+    const modern = ios && !hints.legacyInsets;
+    const landscape = modern && !duo && paneW > paneH && paneW >= limits.ios.landscapeWidth;
     // Project clearance budget. Never use as constants in a native app.
-    const axisWidth = vertical ? Math.min(80, Math.max(0, paneW - 280)) : 0;
+    const axisWidth = vertical ? Math.min(80, Math.max(0, paneW - limits.pane.minimum)) : 0;
     const left = axis === 'left' ? axisWidth : safe && landscape ? 48 : 0;
     const right = axis === 'right' ? axisWidth : safe && landscape ? 48 : 0;
     const top =
@@ -202,15 +311,13 @@
         ? 0
         : duo
           ? 48
-          : ['p18', 'm18'].includes(model)
-            ? 62
-            : modern
-              ? 54
-              : ios
-                ? 20
-                : os === 'android'
-                  ? 28
-                  : 36;
+          : modern
+            ? (hints.top ?? 54)
+            : ios
+              ? 20
+              : os === 'android'
+                ? 28
+                : 36;
     const bottom = !safe
       ? 0
       : vertical
@@ -224,15 +331,15 @@
             : os === 'android'
               ? 24
               : 32;
-    const titleHeight = harmony ? 56 : paneH - top - bottom < 480 ? 48 : 60;
-    const smallAxis = vertical && paneH < 624;
+    const titleHeight = harmony ? 56 : paneH - top - bottom < short ? 48 : 60;
+    const smallAxis = vertical && paneH < limits.ios.compactHeight;
     const tabSize = vertical ? [48, 260] : ios ? [Math.min(paneW - left - right - 32, 346), 62] : null;
     const W = paneW - left - right,
       H = paneH - top - bottom;
-    const mode = W < 320 ? 0 : W < 420 ? 1 : W < 600 ? 2 : H < 480 ? 3 : W < 840 ? 4 : 5;
+    const mode = W < a ? 0 : W < b ? 1 : W < c ? 2 : H < short ? 3 : W < d ? 4 : 5;
     const rail = os === 'android' && mode === 5 && !detail ? 80 : 0,
       content = W - rail;
-    const columns = harmony ? (paneW < 600 ? 4 : paneW < 840 ? 8 : 12) : [4, 4, 4, 8, 8, 12][mode];
+    const columns = harmony ? (paneW < c ? 4 : paneW < d ? 8 : 12) : [4, 4, 4, 8, 8, 12][mode];
     const margin = harmony ? (columns === 4 ? 16 : columns === 8 ? 24 : 32) : mode === 0 ? 12 : 16;
     const gap = harmony ? (columns === 4 ? 8 : columns === 8 ? 12 : 16) : 12;
     const navWidth = harmony ? Math.min(328, content - 2 * margin) : null;
@@ -252,9 +359,7 @@
         : ios
           ? sources.iosTabs
           : harmony
-            ? model === 'xt'
-              ? sources.xt
-              : sources.practice
+            ? hints.navDoc || sources.practice
             : systems.android.links.典型布局;
     const cards = (minimum, max) =>
       Math.min(max, Math.max(1, Math.floor((content - 2 * margin + gap) / (minimum + gap))));
@@ -298,15 +403,56 @@
       feed: cards(160, 5),
       products: cards(152, 4), // Each catalog section contains four tiles.
       posts: cards(292, 3),
-      platform:
-        duo && split === 1 && !book && !table && !device?.custom
-          ? [outer ? 'Compact 宽度' : 'Regular 宽度']
-          : classify(os, paneW, paneH),
+      appWindow: { width: w, height: h, source: '模拟应用窗口' },
+      systemInsets: {
+        top,
+        bottom,
+        left: axis === 'left' ? 0 : left,
+        right: axis === 'right' ? 0 : right,
+        source: '模拟占位',
+      },
+      foldFeatures:
+        book || table
+          ? [
+              {
+                type: book ? 'book' : 'table',
+                x: book ? paneW : 0,
+                y: table ? paneH : 0,
+                width: book ? hinge : w,
+                height: table ? hinge : h,
+                occlusion: '模拟完全遮挡',
+                isSeparating: true,
+              },
+            ]
+          : [],
+      activePane: {
+        x: 0,
+        y: 0,
+        width: paneW,
+        height: paneH,
+        scope: book ? '仅左区' : table ? '仅上区' : '全窗',
+        dualValidated: false,
+      },
+      contentBounds: { x: left + rail, y: top, width: content, height: H },
+      platform: classify(os, w, h),
+      platformSource: ios ? '等待原生 traits' : '按应用窗口模拟',
+      paneClass: classify(os, paneW, paneH),
+      presetSource: device?.custom
+        ? '手动窗口'
+        : model === 'base'
+          ? '项目实机截图折算'
+          : os === 'android'
+            ? '工程示例'
+            : device?.templateSize || device?.sizeKind === '华为设计尺寸'
+              ? '官方设计稿'
+              : ios
+                ? '截图推算'
+                : '官方工程示例',
       ratio: (paneH / paneW).toFixed(2),
       unit: systems[os].unit,
     };
   }
-  const api = { devices, systems, modes, resolve, profile, sources };
+  const api = { devices, systems, modes, resolve, profile, sources, classify, limits, component };
   if (typeof module !== 'undefined') module.exports = api;
   else window.HimaLayout = api;
 })();

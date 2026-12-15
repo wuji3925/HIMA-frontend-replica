@@ -5,6 +5,7 @@
   const hot=['Mate 90','G9车顶帐篷','ETC','手机','充电桩','香氛','手表','头枕','耳机','车衣','小桌板','麦克风','充电','MagLink','ADS智驾包'];
   const catalog=window.HimaMedia.products;
   const initialURL=new URL(location.href);initialURL.searchParams.delete('view');
+  if(adaptiveViewport)for(const k of ['sample','stateId','draft','filters','sort','slot','day','kind','compare'])initialURL.searchParams.delete(k);
   history.replaceState({...history.state,himaDepth:0},'',initialURL);
   let spec;
   function clearSpec(){if(!spec)return;spec.remove();spec=null;const top=stack.at(-1);if(top){top.node.inert=false;top.focus?.focus({preventScroll:true});}}
@@ -133,7 +134,11 @@
     card.addEventListener('keydown',event=>{if(event.target===card&&event.key==='Enter'){event.preventDefault();card.click();}});
   });}
   new MutationObserver(bindCards).observe(host,{childList:true,subtree:true});bindCards();
-  window.HimaRoutes={openSearch,preview(title,html){
+  window.HimaRoutes={openSearch,reset(after){
+    if(!stack.length){after();return;}
+    window.addEventListener('popstate',()=>{finishExit();after();},{once:true});
+    history.go(-stack.length);
+  },preview(title,html){
     const node=route(title,header('<strong>'+title+'</strong>')+html,true);
     return node;
   },active:()=>stack.length>0};
