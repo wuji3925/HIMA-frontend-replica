@@ -195,7 +195,7 @@
       'axis-width': L.axisWidth,
       'hds-width': L.navWidth || 0,
       'car-height': Math.round(
-        Math.min(wide ? 310 : L.mode === 2 ? 194 : 235, W * (wide ? 0.28 : 0.59), Math.max(115, L.H * 0.33)),
+        Math.min(wide ? 310 : L.mode === 2 ? 194 : 235, W * (wide ? 0.28 : 0.49), Math.max(115, L.H * 0.33)),
       ),
       hero: Math.round(Math.max(118, Math.min(300, L.H * 0.35))),
       banner: Math.round(Math.max(180, L.H * (wide ? 0.78 : 0.5))),
@@ -333,6 +333,10 @@
     syncURL();
   }
   function explain() {
+    for (const button of $('jump').children) {
+      button.setAttribute('aria-pressed', String(button.dataset.page === state.main));
+      button.disabled = !!detail || !!layer;
+    }
     installToolMenus();
     const wide = L.mode >= 4;
     const route = screen.querySelector('.replica-route:not([hidden])');
@@ -352,14 +356,14 @@
       discover: [
         '信息流按卡片最小宽度重排，快捷入口可横滑。',
         '筛选吸顶，信息卡重排。',
-        wide ? '品牌通栏，活动与话题分列。' : '品牌入口随宽度换行，活动和话题依次排列。',
+        wide ? '品牌通栏，活动与话题分列。' : '品牌入口三列两行，活动和话题依次排列。',
         L.mode >= 3 ? '主图与操作等分两栏，按钮随正文滚动。' : '主图等比展示，预约与预订随文排列。',
       ][state.channel.discover],
       select: state.channel.select
         ? '商品列表按可用宽度分列，每组四件。'
         : wide
           ? '头图和车型入口并排，商品区独立分列。'
-          : '限制头图高度，商品等比展示。',
+          : '活动商品优先，图片等比展示。',
       car: wide
         ? '车况、车辆图在左，操控和设置在右。'
         : L.mode === 3
@@ -542,6 +546,16 @@
     const data = {
       ruleId: id,
       official: platformEvidence(id),
+      observed:
+        {
+          'car.switch': 'r06 · E1386 / E1396　当前车辆在首位，默认标记独立。',
+          'car.status': 'r06 · E1463　车辆离线，页面保留历史状态。',
+          'discover.brand': 'r06 · E1733　广场六张图卡分两行，每行三项。',
+          'shop.home': 'r06 · E1765　手机首屏直接展示活动商品。展开态头图为项目扩展。',
+          'service.maintenance': 'r06 · E1404　已行驶里程、保养余量、进度条与预约入口。',
+          'service.booking': 'r06 · E1407–E1413　按项目预约。网页仅预览项目选择。',
+          'mine.quick': 'r01 · E5　车辆和订单快捷入口并列。',
+        }[id] || null,
       measurementSource: 'Web 渲染实测，已还原预览缩放',
       strategySource: 'HIMA 项目策略与验收建议',
       how,
@@ -602,9 +616,10 @@
       if (id === 'shell.inset') return '模板状态栏高 36 vp，实机以窗口避让区为准。';
       if (id === 'discover.search') return '华为手机搜索模板行高 56 vp，输入面高 40 vp。';
     }
-    if (L.os === 'ios' && id === 'shell.nav') return L.axis === 'none'
-      ? 'iOS 27 UI Kit 无搜索页签的五项横栏示例为 346 × 62 pt。'
-      : 'Duo 竖向五项页签模板 48 × 260 pt。空间紧张时优先保留导航。';
+    if (L.os === 'ios' && id === 'shell.nav')
+      return L.axis === 'none'
+        ? 'iOS 27 UI Kit 无搜索页签的五项横栏示例为 346 × 62 pt。'
+        : 'Duo 竖向五项页签模板 48 × 260 pt。空间紧张时优先保留导航。';
     return '下方平台资料提供设计方向。未核实该业务组件有官方固定尺寸或分栏比例。';
   }
   function choose(el, lock = false) {
@@ -659,6 +674,8 @@
       pair('字重 / 行高', d.fontWeight + ' / ' + d.lineHeight) +
       (d.filter !== 'none' ? pair('背景滤镜', d.filter) : '');
     for (const k of ['official', 'how', 'why', 'accept']) $(k).textContent = d[k];
+    $('observed').hidden = !d.observed;
+    $('observed').textContent = d.observed ? '真机观察 · Android 3.0.4.260 ' + d.observed : '';
     $('native').textContent = d.nativeSuggestion;
     const evidence = $('evidence');
     const key = cfg.os + cfg.model + L.axis + d.ruleId;
@@ -841,6 +858,18 @@
   axisStatus.innerHTML =
     '<span>9:41</span><svg viewBox="0 0 40 38" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20a15 15 0 1 1 30 0M10 16q10-10 20 0m-16 4q6-6 12 0m-8 4q2-2 4 0"/><path d="M11 31h3m2 0h3m2 0h3m2 0h3" stroke-width="4"/></svg>';
   screen.append(axisStatus);
+  for (const [id, label] of Object.entries(names)) {
+    const jump = document.createElement('button');
+    jump.textContent = label;
+    jump.dataset.page = id;
+    jump.onclick = () => {
+      if (!detail && !layer) {
+        choose(null);
+        switchMain(id);
+      }
+    };
+    $('jump').append(jump);
+  }
   selectProfile(false);
   window.addEventListener('popstate', () => {
     const u = new URL(location.href);

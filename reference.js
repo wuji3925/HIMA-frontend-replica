@@ -8,7 +8,7 @@ const screenScale = () => adaptiveViewport
   : phone.clientWidth / W;
 const pages = new Map();
 const names = { discover:'发现', select:'精选', car:'爱车', service:'服务', mine:'我的' };
-const channels = { discover:['推荐','动态','广场','尊界典藏'], select:['推荐','新车必备','今日上新','软件服务'] };
+const channels = { discover:['推荐','动态','广场','尊界典藏'], select:['推荐','双12','今日上新','V8专属'] };
 const params = new URLSearchParams(location.search);
 const state = { main: names[params.get('page')] ? params.get('page') : 'discover', channel:{discover:0,select:0}, carReady:adaptiveViewport, downloading:false };
 if (channels[state.main]) state.channel[state.main] = Math.max(0,Math.min(3,Number(params.get('channel')) || 0));
@@ -64,25 +64,90 @@ function feed() { return `<div class="feed-grid"><div class="feed-column">${feed
 function recommend() { return `<div class="recommend-content"><div class="discover-promo">${search()}${carousel()}${quickActions()}</div>${brands()}${feed()}</div>`; }
 function post(name,copy,index) { return `<article class="post"><div class="post-author"><span class="avatar-placeholder">${svg('people')}</span><strong>${name}</strong><button class="follow" aria-pressed="false">关注</button></div><p class="post-copy">${copy}</p><span class="post-topic">#${index?'智界R7':'爱车随手拍'}</span><div class="post-gallery${index?' single':''}">${Array.from({length:index?1:3},()=>'<span class="media-placeholder"></span>').join('')}</div><div class="post-footer"><span>刚刚</span><div><span>${svg('eye')}浏览</span><button class="like" aria-pressed="false">${svg('thumb')}赞</button><button class="save" aria-pressed="false">${svg('star')}收藏</button><button>${svg('comment')}评论</button></div></div></article>`; }
 function moments() { return `${brands('最新')}<div class="posts">${post('Vivi','偶然在路上遇见温柔落日，停下脚步，拍下问界M7的侧影。漫天霞光倾泻而下，给车身镀上一层暖金色光晕，柔和的光影勾勒出舒展流畅的车身线条，沉稳大气的…',0)}${post('雾中期盼','【求助】27 款智界 R7 到底上不上 L3？准车主纠结到失眠<br>最近准备冲 27 款 R7，续航升级、HUD 补齐、座椅…',1)}${post('官方资讯','敢这？？<br>预订智界RX → 链接',1)}</div>`; }
-function plaza() { return `<div class="plaza-content">${search()}<div class="brand-cards">${['问界','智界','享界','尊界','尚界','购车攻略'].map((n,i)=>`<button>${img(`brand-${i}`,n)}<span>${n}</span></button>`).join('')}</div>${sectionTitle('热门活动')}<div class="activities">${['分享鸿蒙智行用车体验（9月）','华为家充桩，居家便捷充电','金秋焕新'].map((t,i)=>`<article class="activity">${img(`activity-${i}`,t)}<div><p>${t}</p><small>${['09月01日','08月24日','08月27日'][i]}</small><footer><span>◉◉ ${[3306,3574,1268][i]}人报名</span><button>立即报名</button></footer></div></article>`).join('')}</div>${sectionTitle('热门话题')}<div class="topic-list">${['金秋出行游记','小艺真香时刻','爱车随手拍','华为Mate XT2','华为家充桩','我的V8提车日记'].map((t,i)=>`<button># ${t}<small>${i+1}.0w次参与</small></button>`).join('')}</div>${sectionTitle('视频图集')}${img('feed-m8','车主图集','plaza-image')}</div>`; }
+function plaza() { return `<div class="plaza-content">${search()}<div class="brand-cards">${['智界','享界','尊界','尚界','问界','购车攻略'].map((n,i)=>`<button>${img(`brand-${[1,2,3,4,0,5][i]}`,n)}<span>${n}</span></button>`).join('')}</div>${sectionTitle('热门活动')}<div class="activities">${['分享鸿蒙智行用车体验（9月）','华为家充桩，居家便捷充电','金秋焕新'].map((t,i)=>`<article class="activity">${img(`activity-${i}`,t)}<div><p>${t}</p><small>${['09月01日','08月24日','08月27日'][i]}</small><footer><span>◉◉ ${[3306,3574,1268][i]}人报名</span><button>立即报名</button></footer></div></article>`).join('')}</div>${sectionTitle('热门话题')}<div class="topic-list">${['金秋出行游记','小艺真香时刻','爱车随手拍','华为Mate XT2','华为家充桩','我的V8提车日记'].map((t,i)=>`<button># ${t}<small>${i+1}.0w次参与</small></button>`).join('')}</div>${sectionTitle('视频图集')}${img('feed-m8','车主图集','plaza-image')}</div>`; }
 function collection() { return `<div class="collection-content"><div class="collection-intro"><p>尊界 S800 <em>Grand Design</em></p><h2>典 藏 大 观</h2><p>立即定购 享多重购车权益</p><button>立即定购 ›</button></div>${img('collection-car','尊界S800','collection-car')}<section class="collection-spec"><h2>参数配置</h2><div><strong>尊界 S800 Grand Design 典藏大观</strong><p>¥ 138.8万起</p><p>· 臻奢设计主题<br>· 全新一代超级途灵平台<br>· 全新一代全车身融合感知系统</p></div></section><section class="collection-story"><h2>见证不凡之旅</h2>${img('collection-car','尊界典藏')}<h2>以匠心，敬不凡</h2><p>每一处细节，皆为典藏。</p></section></div><div class="collection-actions"><button>预约试驾</button><button>立即定购</button></div>`; }
 function productRail() { return `<div class="product-rail" data-horizontal>${['product-m7','product-m8','product-m9','product-m7'].map((n,i)=>`<button aria-label="M${i+7}专属">${img(n,'车型专属')}</button>`).join('')}</div>`; }
-function products() { return `<div class="products">${[['product-etc1','隐藏式内置ETC V9/Z7…','499'],['product-etc2','隐藏式内置ETC M9/M…','499'],['product-charger','华为家充桩 7kW','3800'],['product-ads','ADS 高阶功能包','720']].map(([photo,title,price])=>`<article class="product">${img(photo,title)}<p>${title}</p><span>¥${price}</span></article>`).join('')}</div>`; }
-function shop(index=0) { return index===0 ? `<div class="shop-content"><div class="shop-banner">${img('select-banner','开新日，多款新品上架')}</div>${productRail()}<div class="shop-section">${sectionTitle('新车必备')}${products()}${sectionTitle('今日上新')}${products()}</div></div>` : `<div class="shop-section">${sectionTitle(channels.select[index])}${products()}${products()}</div>`; }
+function products(promo=false) { const list=[['product-etc1','隐藏式内置ETC V9/Z7…','499'],['product-etc2','隐藏式内置ETC M9/M…','499'],['product-charger','华为家充桩 7kW','3800'],['product-ads','ADS 高阶功能包', '720']]; if(promo)list.unshift(...list.splice(2)); return `<div class="products">${list.map(([photo,title,price])=>`<article class="product">${img(photo,title)}<p>${title}</p><span>¥${price}</span></article>`).join('')}</div>`; }
+function shop(index=0) { return index===0 ? `<div class="shop-content"><div class="shop-banner">${img('select-banner','开新日，多款新品上架')}</div>${productRail()}<div class="shop-section">${sectionTitle('双12')}${products(true)}${sectionTitle('今日上新')}${products()}</div></div>` : `<div class="shop-section">${sectionTitle(channels.select[index])}${products()}${products()}</div>`; }
 function settings(items) { return `<div class="settings-list">${items.map(([label,ico,sub='',end=''])=>`<button class="settings-item">${svg(ico)}<span>${label}${sub?`<small>${sub}</small>`:''}</span>${end?`<em>${end}</em>`:''}${svg('chevron')}</button>`).join('')}</div>`; }
 function car() { return `<div class="car-content"><div class="car-top"><span class="door-pill"><i></i>车门未关</span><button class="charge-pill">${svg('bolt')}充电服务 ${svg('chevron')}</button></div><div class="range"><strong>303</strong><span><small>SUM</small>km</span><p>电量 57%</p><i><b></b></i></div><div class="car-model">${img('car-model','问界M8纯电Max+')}<div class="car-placeholder"><svg viewBox="0 0 360 160"><path d="m35 90 47-13 47-49h111l48 48 37 22-6 28H36Z"/><path d="m90 76 46-41h98l34 40Z"/><circle cx="91" cy="119" r="25"/><circle cx="271" cy="119" r="25"/></svg><button data-download>下载车辆资源</button></div></div><div class="rail-indicator"><i></i></div><div class="car-caption">车辆不在线 更新于 03/24 18:53 <small>♧ NFC</small><br>ADS 高阶功能包（未生效） ${svg('info')}</div><div class="control-rail" data-horizontal>${[['车锁','lock'],['后备箱','trunk'],['车窗','window'],['闪灯鸣笛','sound'],['前备箱','trunk']].map(([label,ico],i)=>`<button class="control${i===0?' selected':''}" aria-label="${label}"><b>${svg(ico)}</b><span>${label}</span></button>`).join('')}</div><div class="rail-indicator control-indicator"><i></i></div><div class="info-grid"><section class="climate"><header><b class="fan">✤</b><span>空调</span><button aria-label="空调开关">${svg('power')}</button></header><div class="temperature"><button aria-label="降低温度">−</button><strong>20.5</strong><button aria-label="升高温度">＋</button></div><small>车内温度: 23.3°C</small></section><div class="info-stack"><section><header><b class="pin">${svg('pin')}</b>位置</header><small>1064km · 停泊中</small></section><section><header><b class="bolt">${svg('bolt')}</b>电量</header><small>57% · 未充电</small></section></div></div>${settings([['数字车钥匙','key','未开通'],['遥控泊车','park'],['泊车代驾辅助','park'],['哨兵模式','shield','未开启'],['智慧场景','cube'],['一键备车','car'],['冷暖箱','book'],['车辆状态','wheel']])}<div class="car-more">${img('product-m9','了解新车')}${img('product-charger','立即充电')}</div></div>`; }
-function service() { return `<div class="service-content">${sectionTitle('充电服务')}<div class="charging-card">${img('service-banner','App所有充电站均可积分充电')}<div class="charging-actions">${[['scan','扫码充电'],['location','最优站点'],['people','我的充电']].map(([ico,n])=>`<button>${svg(ico)}<span>${n}</span></button>`).join('')}</div></div>${sectionTitle('维保服务')}<section class="maintenance"><div><strong>距离下次保养</strong><small>剩余18940 km/201天</small></div><div class="progress-track"><i></i></div></section>${sectionTitle('服务门店')}<article class="store">${img('store','华为旗舰店')}<div><strong>华为旗舰店 · 深圳华为坂田G区</strong><p>广东省深圳市龙岗区隆平路与冲之大道交汇处华为坂田基地G区9栋</p><button aria-label="门店导航">${svg('location')}<small>0.44km</small></button></div></article>${sectionTitle('更多服务')}<div class="service-grid">${[['book','ETC服务'],['pin','道路救援'],['wheel','预约试驾'],['cube','体验中心'],['car','智选购车'],['grid','金融试算器'],['charger','我的家充桩'],['car','置换服务'],['grid','软件'],['book','车主指南']].map(([ico,n],i)=>`<button style="--service-color:${[1,5].includes(i)?'#ffad1b':i>5?'#51c7b6':'#43b6dd'}">${svg(ico)}<span>${n}</span></button>`).join('')}</div></div>`; }
+function service() { return `<div class="service-content">${sectionTitle('充电服务')}<div class="charging-card">${img('service-banner','App所有充电站均可积分充电')}<div class="charging-actions">${[['scan','扫码充电'],['location','最优站点'],['people','我的充电']].map(([ico,n])=>`<button>${svg(ico)}<span>${n}</span></button>`).join('')}</div></div>${sectionTitle('维保服务')}<section class="maintenance"><div><strong>已行驶里程</strong><small class="odo">1,200 km</small></div><div><strong>距离下次保养</strong><small class="due">剩余 18,800 km / 240 天</small></div><div class="progress-track"><i></i></div><button class="book-service">去预约</button></section>${sectionTitle('服务门店')}<article class="store">${img('store','华为旗舰店')}<div><strong>华为旗舰店 · 深圳华为坂田G区</strong><p>广东省深圳市龙岗区隆平路与冲之大道交汇处华为坂田基地G区9栋</p><button aria-label="门店导航">${svg('location')}<small>0.44km</small></button></div></article>${sectionTitle('更多服务')}<div class="service-grid">${[['book','ETC服务'],['pin','道路救援'],['wheel','预约试驾'],['cube','体验中心'],['car','智选购车'],['grid','金融试算器'],['charger','我的家充桩'],['car','置换服务'],['grid','软件'],['book','车主指南']].map(([ico,n],i)=>`<button style="--service-color:${[1,5].includes(i)?'#ffad1b':i>5?'#51c7b6':'#43b6dd'}">${svg(ico)}<span>${n}</span></button>`).join('')}</div></div>`; }
 function mine() { return `<div class="mine-content"><section class="profile"><div class="profile-top">${img('profile-avatar','头像')}<div><strong>耄耋寻欢</strong><p><b>M6</b> <b>M7</b> <span>🏅</span></p></div>${svg('chevron')}</div><div class="stats">${[['7','发布'],['28','收藏'],['41','关注'],['17','粉丝']].map(([n,t])=>`<button><strong>${n}</strong><span>${t}</span></button>`).join('')}</div></section><div class="shortcuts"><button><strong>我的车辆</strong><small>问界M8纯电Ultra</small><i>${navIcon('car')}</i></button><button><strong>我的订单</strong><small>精选/充电/购车等</small><i>${svg('book')}</i></button></div>${settings([['浏览记录','clock'],['邀请好友','people'],['我的积分','coins','','0'],['我的家充桩','charger'],['我的活动','bookmark']])}${settings([['预约试驾','wheel'],['新手考试','edit'],['车屏互联','screens'],['车主权益','diamond'],['车主指南','book']])}${settings([['设置','gear'],['服务热线','phone'],['意见反馈','edit'],['帮助中心','help'],['关于我们','info']])}</div>`; }
 
 const host = document.createElement('div'); host.className='page-host';
 const nav = document.createElement('nav'); nav.className='bottom-nav'; nav.setAttribute('aria-label','一级导航');
 nav.innerHTML=Object.entries(names).map(([id,name])=>`<button data-main="${id}" aria-label="切换到${name}">${navIcon(id)}<span>${name}</span></button>`).join('');
 screen.append(host,nav);
+// Private r06 references E1386/E1396 show current-first ordering independent of default.
+// All vehicle values here are fictional. Never send a command or persist a selection.
+const garage=[
+  {model:'问界M8纯电Max+',range:303,charge:57,temp:20.5,odo:1200,days:240,image:asset('car-model')},
+  {model:'问界M8纯电Ultra',range:420,charge:78,temp:25,odo:8600,days:90,image:'./assets/device-20261102/car-model.png',default:true}
+];
+function paintVehicle(){
+  const v=garage[0],car=pages.get('car'),service=pages.get('service');
+  if(car){
+    car.querySelector('.garage-trigger').textContent=v.model+' ▾';
+    car.querySelector('.range strong').textContent=v.range;
+    car.querySelector('.range p').textContent='电量 '+v.charge+'%';
+    car.querySelector('.range i b').style.width=v.charge+'%';
+    car.querySelector('.info-stack section:last-child small').textContent=v.charge+'% · 未充电';
+    car.querySelector('.temperature strong').textContent=v.temp.toFixed(1);
+    const photo=car.querySelector('.car-model>img');
+    photo.dataset.legacyMedia='garage';photo.src=v.image;photo.alt=v.model+' 示意图';
+    car.querySelector('.car-caption').firstChild.textContent='车辆不在线 · 示例 '+(v.default?'09/12 16:20':'03/10 18:30')+' ';
+    car.querySelector('.door-pill').innerHTML='<i></i>'+(v.default?'车窗未关':'车门未关');
+    car.querySelectorAll('.control')[2].classList.toggle('selected',!!v.default);
+  }
+  if(service){
+    service.querySelector('.odo').textContent=v.odo.toLocaleString('en-US')+' km';
+    service.querySelector('.due').textContent='剩余 '+(20000-v.odo).toLocaleString('en-US')+' km / '+v.days+' 天';
+    service.querySelector('.progress-track i').style.width=v.odo/200+'%';
+  }
+}
+function setupVehiclePage(page,id){
+  paintVehicle();
+  const trigger=page.querySelector(id==='car'?'.garage-trigger':'.book-service');
+  const scrim=document.createElement('div');
+  scrim.className='owner-panel';scrim.hidden=true;page.append(scrim);
+  function close(){
+    scrim.hidden=true;trigger.setAttribute('aria-expanded','false');
+    page.querySelector('.plain-scroll').inert=false;
+  }
+  page.closeOwnerPanel=close;
+  trigger.onclick=()=>{
+    if(!scrim.hidden){close();return;}
+    if(id==='car'){
+      scrim.innerHTML='<div class="owner-list">'+garage.map((v,i)=>`<button class="vehicle-option" aria-pressed="${!i}"><img data-legacy-media="garage" src="${v.image}" alt=""><span>${v.model} ${v.default?'<em>默认</em>':''}<small>授权我的车辆</small></span></button>`).join('')+'</div>';
+      scrim.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+        garage.unshift(...garage.splice(i,1));paintVehicle();close();
+        page.querySelector('.plain-scroll').scrollTop=0;trigger.focus({preventScroll:true});
+      });
+    }else{
+      scrim.innerHTML=`<div class="owner-list booking"><strong>维保预约</strong><p>${garage[0].model}</p><p>选择服务项目</p><div>${['保养','机电','钣喷','美容'].map(n=>'<button aria-pressed="false">'+n+'</button>').join('')}</div><p class="booking-note">仅供演示，不会提交预约</p><button class="booking-close">关闭</button></div>`;
+      scrim.querySelectorAll('button[aria-pressed]').forEach(b=>b.onclick=()=>{
+        for(const item of b.parentElement.children)item.setAttribute('aria-pressed',String(item===b));
+        scrim.querySelector('.booking-note').textContent=b.textContent+' · 预约预览，未提交';
+      });
+      scrim.querySelector('.booking-close').onclick=close;
+    }
+    scrim.hidden=false;trigger.setAttribute('aria-expanded','true');
+    page.querySelector('.plain-scroll').inert=true;
+    scrim.scrollTop=0;
+  };
+  scrim.onclick=e=>{if(e.target===scrim)close()};
+  document.addEventListener('keydown',e=>{if(!scrim.hidden&&e.key==='Escape'){close();trigger.focus({preventScroll:true})}});
+}
 function createPage(id) {
   const page=document.createElement('section'); page.className=`main-page ${id}-page`; page.dataset.page=id;
   const isChannel=!!channels[id];
-  page.innerHTML=`<header class="app-header">${status()}<div class="title-bar">${isChannel?`<div class="channel-tabs" role="tablist">${channels[id].map((title,i)=>`<button class="channel-tab" data-channel="${i}" role="tab">${title}</button>`).join('')}</div>`:`<h1>${id==='car'?'问界M8纯电Max+<small>▼</small>':names[id]}</h1>${id==='car'?'<span class="compact-alert"><i></i>1项</span>':''}`}<div class="header-tools">${id==='mine'?tool('qr','个人二维码'):''}${tool(id==='discover'?'plus':id==='select'?'menu':'scan',id==='select'?'全部分类':id==='discover'?'发布':'扫一扫',id==='select'?'data-category':'')}${tool(id==='select'?'search':'bell',id==='select'?'搜索':'消息')}</div></div></header>${isChannel?`<div class="tab-viewport"><div class="tab-track">${(id==='discover'?[recommend,moments,plaza,collection]:[()=>shop(0),()=>shop(1),()=>shop(2),()=>shop(3)]).map((render,i)=>`<section class="tab-panel" role="tabpanel" data-panel="${i}"><div class="scroll-content">${render()}</div><div class="panel-loader" hidden><span class="loading-ring"></span><span>正在加载…</span></div></section>`).join('')}</div></div>`:`<div class="plain-scroll"><div class="scroll-content">${({car,service,mine})[id]()}</div></div>`}`;
+  page.innerHTML=`<header class="app-header">${status()}<div class="title-bar">${isChannel?`<div class="channel-tabs" role="tablist">${channels[id].map((title,i)=>`<button class="channel-tab" data-channel="${i}" role="tab">${title}</button>`).join('')}</div>`:`<h1>${id==='car'?'<button class="garage-trigger" aria-expanded="false">问界M8纯电Max+ ▾</button>':names[id]}</h1>${id==='car'?'<span class="compact-alert"><i></i>1项</span>':''}`}<div class="header-tools">${id==='mine'?tool('qr','个人二维码'):''}${tool(id==='discover'?'plus':id==='select'?'menu':'scan',id==='select'?'全部分类':id==='discover'?'发布':'扫一扫',id==='select'?'data-category':'')}${tool(id==='select'?'search':'bell',id==='select'?'搜索':'消息')}</div></div></header>${isChannel?`<div class="tab-viewport"><div class="tab-track">${(id==='discover'?[recommend,moments,plaza,collection]:[()=>shop(0),()=>shop(1),()=>shop(2),()=>shop(3)]).map((render,i)=>`<section class="tab-panel" role="tabpanel" data-panel="${i}"><div class="scroll-content">${render()}</div><div class="panel-loader" hidden><span class="loading-ring"></span><span>正在加载…</span></div></section>`).join('')}</div></div>`:`<div class="plain-scroll"><div class="scroll-content">${({car,service,mine})[id]()}</div></div>`}`;
   host.append(page); pages.set(id,page);
+  if(id==='car'||id==='service')setupVehiclePage(page,id);
+  if(id==='mine')page.querySelector('.shortcuts button').onclick=()=>{
+    switchMain('car');
+    if(state.carReady)pages.get('car').querySelector('.garage-trigger').click();
+  };
   const collectionToolbar=page.querySelector('.collection-actions');
   if(collectionToolbar) {page.append(collectionToolbar);collectionToolbar.hidden=state.channel.discover!==3;}
   if(id==='car') page.querySelector('.car-placeholder>svg').outerHTML=img('car-placeholder','车辆资源未下载');
@@ -114,16 +179,14 @@ function updateChrome(page,id) {
   const scroller=page.querySelector(channels[id]?`[data-panel="${state.channel[id]}"]`:'.plain-scroll');
   const y=scroller.scrollTop;
   if(id==='select') {
-    const overlay=state.channel[id]===0;
-    page.classList.toggle('shop-overlay',overlay);
-    page.style.setProperty('--header-fill',overlay?Math.min(1,y/130):1);
-    page.classList.toggle('light-header',overlay&&y<70);
+    page.style.setProperty('--header-fill',1);
   }
   if(id==='car') page.classList.toggle('car-scrolled',y>26);
 }
 function switchMain(id) {
   if(!names[id]) return;
   if(id===state.main&&pages.has(id)&&!pages.get(id).hidden) return;
+  pages.get(state.main)?.closeOwnerPanel?.();
   closeLayer(); state.main=id;
   const page=pages.get(id)||createPage(id);
   for(const [key,value] of pages) {value.hidden=key!==id;value.inert=key!==id;}

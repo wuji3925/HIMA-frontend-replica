@@ -2,9 +2,9 @@
 // loaded by index.html. Native sensors/systemMaterial are not invoked by a web page.
 (() => {
   const body = document.body;
-  // Current operational channels observed on device, 3.0.3.300 (2026-11-02).
+  // Keep the legacy campaign tab. Shop labels follow 3.0.4.260 E1765.
   channels.discover[3] = '享界V8';
-  channels.select = ['推荐','双11','今日上新','R7专属'];
+  channels.select = ['推荐','双12','今日上新','V8专属'];
   const optionValues = {
     theme: ['light', 'dark', 'auto'],
     light: ['strong', 'balanced', 'weak', 'off'],
@@ -514,7 +514,7 @@
     });
     screen.querySelectorAll('.category-page').forEach(category=>{
       if(category.dataset.currentCategories)return;category.dataset.currentCategories='true';
-      const titles=['双11','今日上新','R7专属','新车必备','软件服务','充电补能','车内舒适','数码智能','户外出行','影音娱乐','生活周边','儿童呵护'];
+      const titles=['双12','今日上新','V8专属','新车必备','软件服务','充电补能','车内舒适','数码智能','户外出行','影音娱乐','生活周边','儿童呵护'];
       category.querySelectorAll('.category-body nav button').forEach((button,index)=>button.textContent=titles[index]||'V9专属');
     });
     screen.querySelectorAll('.brand-options').forEach(options=>{

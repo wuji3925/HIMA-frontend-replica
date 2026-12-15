@@ -46,3 +46,25 @@
 .icon-button,.quick-action,.brand,.filter-tools button,.control,.climate button,.follow,.like,.save{transition:transform 80ms cubic-bezier(.3,.1,.15,.85)}
 .icon-button:active,.quick-action:active,.brand:active,.filter-tools button:active,.control:active,.climate button:active,.follow:active,.like:active,.save:active{transform:scale(.9)}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* HIMA 3.0.4.260 shared owner and service surfaces */
+#screen .garage-trigger {display:block;max-width:100%;font:inherit;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-height:var(--hit,40px);color:inherit}
+#screen .owner-panel {position:absolute;inset:var(--head,98px) 0 0;z-index:32;background:rgba(12,18,29,.25);overflow:auto;padding:0 0 110px}
+#screen .owner-list {padding:10px 16px 20px;border-radius:0 0 24px 24px;background:var(--os-bg,#f1f2f4);color:var(--font-primary,#171920);width:min(100%,480px);margin:auto}
+#screen .vehicle-option {display:flex;align-items:center;gap:12px;padding:10px;width:100%;min-height:116px;border:2px solid transparent;border-radius:17px;background:var(--os-card,white);font-size:15px;text-align:left;color:inherit}
+#screen .vehicle-option+.vehicle-option {margin-top:10px}
+#screen .vehicle-option[aria-pressed=true]{border-color:var(--os-brand,#1262ff)}
+#screen .vehicle-option img {width:32%;height:auto;border-radius:10px}
+#screen .vehicle-option em {display:inline-block;font:11px sans-serif;color:var(--os-brand,#1262ff);border:1px solid currentColor;padding:1px 3px;border-radius:4px}
+#screen .vehicle-option small {display:block;font-size:12px;margin-top:8px;opacity:.65}
+#screen .maintenance {height:auto;padding:14px 14px 0}
+#screen .maintenance>div:not(.progress-track){display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;margin-bottom:9px}
+#screen .maintenance strong {font-size:14px}
+#screen .maintenance .progress-track {margin-top:12px}
+#screen .book-service {display:block;margin-left:auto;min-height:var(--hit,40px);min-width:56px;color:var(--os-brand,#1262ff);font-size:14px}
+#screen .booking p {margin:12px 0;font-size:14px}
+#screen .booking button {min-height:48px;width:25%;background:var(--os-card,white);border-radius:14px;color:inherit}
+#screen .booking button[aria-pressed=true]{background:#135dec;color:#fff}
+#screen .booking .booking-close {width:100%;color:var(--os-brand,#1262ff)}
+#screen:not([data-adaptive-viewport]) .select-page .shop-content :is(.shop-banner,.product-rail){display:none}
+#screen:not([data-adaptive-viewport]) .shop-content .shop-section {padding-top:12px}

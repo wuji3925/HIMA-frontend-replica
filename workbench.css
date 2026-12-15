@@ -611,3 +611,24 @@ body.os7-preview {
 #sizes {
   margin: 10px 0;
 }
+
+/* Separate the canvas from its controls. */
+#canvas {background:radial-gradient(ellipse at 50% 38%,#fafcff,#e9eff7);grid-template-rows:50px minmax(0,1fr) 80px}
+.stage-info {gap:10px}
+#zoom {font-size:11px;background:#dce6f4;color:#41516b;border-radius:6px;padding:2px 7px}
+.stage-foot{display:grid;align-content:center;justify-items:center;gap:6px;min-width:0}
+#jump {display:flex;gap:2px;background:white;padding:4px;border:1px solid #dae3f0;border-radius:14px;box-shadow:0 4px 15px #2136570a}
+#jump button{padding:6px clamp(8px,1.25vw,21px);border:none;border-radius:10px;font-weight:550;color:#56647a}
+#jump button[aria-pressed=true]{background:#155ce8;color:white;box-shadow:0 2px 5px #155ce822}
+#stageNote {font-size:11px;color:#526680}
+#studio aside {background:#f6f8fb;padding:12px}
+#studio aside section {background:white;border:1px solid #e4eaf2;border-radius:15px;padding:16px;margin-bottom:12px}
+#studio .ui h2 {font-size:14px;font-weight:650}
+#studio aside .profile-ref {border:0;background:#f2f6fc}
+#studio #observed {color:#11644f;background:#e6f6f1;padding:9px;border-radius:8px;font-size:12px}
+#studio #official {color:#395571}
+#measurement #implementation h3{margin-top:13px}
+#evidence{display:flex;gap:4px 10px;flex-wrap:wrap}
+#studio .spec #measurement {background:white;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 0}
+@media(max-width:1000px){#studio aside{padding:6px}#studio aside section{padding:10px}#jump button{padding-inline:7px}}
+@media(max-width:800px){#studio aside{padding:0}#studio .tools section:first-child{margin:0}#canvas{grid-template-rows:36px minmax(0,1fr) 66px}#jump button{padding:4px 10px}}

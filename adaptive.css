@@ -1795,3 +1795,20 @@
 #frame[data-wide='true'] #screen .shop-banner img {display:block;width:auto;max-width:100%;margin:auto}
 #frame[data-wide='true'] #screen .car-more img {aspect-ratio:auto;align-self:start}
 #frame[data-wide='true'] #screen .brand-filter {padding-inline:var(--pad)}
+#frame[data-wide='false'] #screen .select-page .shop-content :is(.shop-banner,.product-rail){display:none}
+#frame[data-wide='false'] #screen .shop-content .shop-section {padding-top:12px}
+#frame[data-wide='true'] #screen .select-page [data-panel='0']>.scroll-content{padding-top:0}
+#frame[data-wide='false'] #screen .brand-cards{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
+#frame[data-wide='false'] #screen .brand-cards img {width:100%;height:auto;aspect-ratio:1}
+#frame #screen .title-bar:has(.garage-trigger) h1 {flex:1;min-width:0}
+#frame #screen .owner-panel {top:var(--head)}
+#frame #screen .main-page:has(.owner-panel:not([hidden]))>.app-header{clip-path:none}
+#frame #screen .main-page:has(.owner-panel:not([hidden])) .header-tools{visibility:hidden}
+#frame #screen .main-page:has(.owner-panel:not([hidden])) .axis-more{visibility:hidden}
+[data-theme='light'] #frame[data-wide='false'] #screen .car-ready .car-content {
+  background:linear-gradient(180deg,#e1eaf5, #f5f6f8 220px,var(--os-bg) 475px)
+}
+[data-theme='light'] #frame[data-wide='false'] #screen .car-model>img {mix-blend-mode:multiply}
+#frame[data-wide='true'] #screen .car-page .owner-list {margin-left:var(--pad);width:min(480px,calc(50% - var(--pad) - var(--page-gap)/2))}
+#frame[data-wide='true'] #screen .vehicle-option {min-height:104px}
+#frame[data-wide='true'] #screen .owner-panel {padding-bottom:calc(92px + var(--bottom))}
