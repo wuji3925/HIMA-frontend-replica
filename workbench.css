@@ -73,10 +73,29 @@ body.os7-preview {
   font-size: 15px;
   font-weight: 600;
 }
-.studio-bar a {
+.studio-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   margin-left: auto;
-  color: #59667a;
   margin-right: 8px;
+  white-space: nowrap;
+}
+.studio-links a {
+  color: #59667a;
+  padding: 8px 0;
+}
+.studio-links #replicaLink,
+.studio-links a:hover {
+  color: var(--accent);
+}
+.studio-links #replicaLink {
+  font-weight: 600;
+}
+@media (max-width: 1050px) {
+  .studio-bar h1 {
+    display: none;
+  }
 }
 .studio-bar .primary,
 .studio-mark {
@@ -420,14 +439,25 @@ body.os7-preview {
     overflow: auto;
   }
   .studio-bar {
-    height: 52px;
-    padding: 0 12px;
-    gap: 8px;
+    height: auto;
+    padding: 8px 12px 2px;
+    gap: 4px 8px;
+    flex-wrap: wrap;
   }
-  .studio-bar h1,
-  .studio-mark,
-  .studio-bar a {
+  .studio-mark {
     display: none;
+  }
+  .studio-links {
+    order: 1;
+    flex-basis: 100%;
+    margin: 0;
+    justify-content: space-between;
+    gap: 4px;
+    border-top: 1px solid var(--line);
+  }
+  .studio-bar button {
+    font-size: 12px;
+    padding: 7px 6px;
   }
   #copyLink {
     margin-left: auto;
@@ -468,6 +498,17 @@ body.os7-preview {
   .tools .pager {
     background: white;
     order: 1;
+  }
+}
+@media (max-width: 360px) {
+  .studio-bar b {
+    display: none;
+  }
+  .studio-bar {
+    justify-content: space-between;
+  }
+  #copyLink {
+    margin-left: 0;
   }
 }
 .example-actions {

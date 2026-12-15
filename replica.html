@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f4f5f7">
+  <link rel="icon" href="data:,">
+  <title>鸿蒙智行 · 业务交互复刻</title>
+  <link rel="stylesheet" href="reference.css">
+  <link rel="stylesheet" href="replica.css">
+</head>
+<body>
+<main class="demo-shell">
+  <aside class="demo-guide" aria-label="复刻体验说明">
+    <p class="eyebrow">HIMA · INTERACTIVE REPLICA</p>
+    <h1>每一次点击<br>都有下一步</h1>
+    <p class="guide-copy">保留原版五栏界面，串起内容阅读、精选购物、爱车与服务。所有操作保存在本机演示空间。</p>
+    <div class="current-state" aria-live="polite"><span>当前页面</span><strong id="pageTitle">发现 · 推荐</strong><small id="pageStep">频道 1 / 4</small></div>
+    <div class="guide-actions"><button id="previousButton">上一频道</button><button id="nextButton">下一频道</button></div>
+    <div class="rx-journeys" aria-label="体验路径">
+      <button data-journey="shopping">精选购物 <span>搜索 → 规格 → 订单</span> ↗</button>
+      <button data-journey="car">爱车体验 <span>车况 → 空调 → 设置</span> ↗</button>
+      <button data-journey="drive">预约试驾 <span>车型 → 门店 → 预约</span> ↗</button>
+      <button data-journey="charge">充电服务 <span>站点 → 电枪 → 充电</span> ↗</button>
+      <button data-journey="orders">我的订单 <span>状态筛选与订单详情</span> ↗</button>
+    </div>
+    <details class="rx-scope"><summary>复刻来源与演示范围</summary><p>APK 3.0.2.320 的资源与文案，结合既有截图；部分商品详情素材来自 3.0.3.300。未获得加固后的完整业务代码，温度范围与分类布局依据包内指令和布局文件校正，交易和车辆状态使用本地演示数据。</p><p>本页面不会连接真实车辆、提交真实订单、发布内容或支付。</p><a href="REPLICA_GUIDE.md">查看逐项覆盖记录</a> · <a href="reverse-analysis.html">试用从安装包恢复的规则</a> · <a href="replica.html?page=car&amp;scenario=garage&amp;route=garage-list">体验车辆与购车订单切换</a></details>
+    <p class="key-hint"><a href="index.html">原版首屏基线</a> · <a href="os7.html">三端研发验收台</a></p>
+  </aside>
+  <section class="phone-stage" aria-label="鸿蒙智行交互预览"><div id="phone" class="phone" tabindex="0"><div id="screen" class="screen" aria-live="polite"></div><div id="toast" class="toast" role="status"></div></div></section>
+</main>
+<script src="reference.js"></script>
+<script src="recovered-rules.js"></script>
+<script src="replica.js"></script>
+</body>
+</html>

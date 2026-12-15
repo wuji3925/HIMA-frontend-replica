@@ -1,5 +1,15 @@
 # HIMA 前端复刻
 
+[原版复刻](https://wuji3925.github.io/HIMA-frontend-replica/) · [业务交互复刻](https://wuji3925.github.io/HIMA-frontend-replica/replica.html) · [三端研发验收台](https://wuji3925.github.io/HIMA-frontend-replica/os7.html) · [购车 KV 实验室](https://wuji3925.github.io/HIMA-frontend-replica/kv-lab.html)
+
+GitHub Pages 自动发布推送到 `main` 的提交。各入口共用仓库根目录，新增依赖和素材随页面一并提交。
+
+2026-11-25 爱车首页已按账号、实名车辆和购车订单切换。可打开独立示例，比较不同订单的排序、选中和重进恢复。[体验车辆与购车订单切换](replica.html?page=car&scenario=garage&route=garage-list)
+
+2026-11-24 根据 APK 内的字节码和布局校正了空调档位、车控横滑指示与商城分类卡片。[试用页面规则](reverse-analysis.html) · [逆向分析记录](REVERSE_ANALYSIS_20261124.md)。
+
+2026-11-19：新增独立的 [业务交互复刻入口](replica.html)。运行 `npm run replica`，打开 `http://127.0.0.1:4174/replica.html`。在原版五栏界面上串联内容收藏/本地评论、分类搜索/商品规格/体验订单、支付与取消、试驾与维保预约、站点选枪/充电记录、积分、设置和车辆条件分支。页面与数据均在本机运行，未接真实车辆或平台交易。来源版本、逐项范围及验证见 [复刻范围说明](REPLICA_GUIDE.md)。原版入口与 OS7 入口继续保留。
+
 2026-11-08核验：**当前ArkUI/HDS原生接入为0**。本项目是参考鸿蒙设计方向的网页，材质、导航与弹层由HTML/CSS/JavaScript实现。已撤下“OS7特性覆盖8类”和无依据的握姿迁移演示。[特性与组件清单](capabilities.html)按实际代码、官方依据、未实现项逐项列明；[Markdown记录](HARMONYOS_CAPABILITY_AUDIT.md)同源生成。
 
 同日完成已实现页面的组件样式自查：五页56px悬浮底栏、40px点击热区、32px半模态/对话框、分组列表与主次按钮统一；补查其他频道及搜索/详情/规格等面板。[逐页整改与前后对照截图](COMPONENT_STYLE_REVIEW.md)。内部px近似vp，原生接入状态不变。

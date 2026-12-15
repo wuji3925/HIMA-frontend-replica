@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "npx serve -l 4173 ."
+    "start": "npx serve -l 4173 .",
+    "replica": "python3 scripts/serve-replica.py"
   }
 }

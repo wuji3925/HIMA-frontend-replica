@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>鸿蒙智行 · 已恢复规则分析台</title>
+    <link rel="stylesheet" href="reverse-analysis.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="replica.html">HIMA <span>逆向分析记录</span></a>
+      <nav>
+        <a href="replica.html">交互复刻 ↗</a
+        ><a href="REVERSE_ANALYSIS_20261124.md">证据与边界 ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <p class="eyebrow">APK 3.0.2.320 / EMBEDDED XSDK 2.0.4.200</p>
+        <h1>爱车、空调与屏幕适配</h1>
+        <p>
+          已通过版本匹配的官方工具读取 ArkUI-X
+          字节码。下面可切换条件，观察从编译产物恢复的部分规则。所有操作只在本页计算。
+        </p>
+        <div class="metrics">
+          <div><strong>2,096</strong><span>ABC 记录</span></div>
+          <div><strong>36,679</strong><span>函数符号</span></div>
+          <div><strong>13.0.1.0</strong><span>工具与字节码版本匹配</span></div>
+          <div>
+            <strong>静态证据</strong><span>业务运行结果仍待真机验证</span>
+          </div>
+        </div>
+      </section>
+      <nav class="tabs" role="tablist" aria-label="分析主题">
+        <button
+          role="tab"
+          id="tab-vehicle"
+          aria-controls="panel-vehicle"
+          aria-selected="true"
+          data-tab="vehicle"
+        >
+          爱车页与车控</button
+        ><button
+          role="tab"
+          id="tab-temperature"
+          aria-controls="panel-temperature"
+          aria-selected="false"
+          data-tab="temperature"
+        >
+          温度控件</button
+        ><button
+          role="tab"
+          id="tab-adaptation"
+          aria-controls="panel-adaptation"
+          aria-selected="false"
+          data-tab="adaptation"
+        >
+          屏幕与折叠适配</button
+        ><button
+          role="tab"
+          id="tab-edges"
+          aria-controls="panel-edges"
+          aria-selected="false"
+          data-tab="edges"
+        >
+          业务边界
+        </button>
+      </nav>
+      <section
+        class="panel"
+        role="tabpanel"
+        aria-labelledby="tab-vehicle"
+        id="panel-vehicle"
+        data-panel="vehicle"
+      >
+        <div class="section-title">
+          <p>页面状态</p>
+          <h2>爱车页会按账号、实名车辆和购车订单切换。</h2>
+          <small
+            >不是始终展示同一辆演示车。缓存偏好也必须满足当前数据条件。</small
+          >
+        </div>
+        <div class="split">
+          <form class="controls" id="vehicle-form">
+            <h3>切换输入条件</h3>
+            <label
+              ><span>账号已登录</span
+              ><input name="logged" type="checkbox" checked /></label
+            ><label
+              ><span>有实名认证车辆</span
+              ><input name="realName" type="checkbox" checked /></label
+            ><label
+              ><span>有购车订单</span
+              ><input name="orders" type="checkbox" checked /></label
+            ><label
+              ><span>缓存页面偏好</span
+              ><select name="cached">
+                <option value="">无偏好</option>
+                <option>Vehicle</option>
+                <option>Order</option>
+                <option>Select</option>
+              </select></label
+            >
+          </form>
+          <div class="result">
+            <span class="badge">根据恢复的分支计算</span>
+            <div id="vehicle-result" class="big-result">Vehicle</div>
+            <p id="vehicle-explanation"></p>
+            <ol class="flow">
+              <li>未登录 → Select</li>
+              <li>有效的车辆或订单缓存 → 对应页面</li>
+              <li>否则优先实名车辆，再检查购车订单</li>
+              <li>均不满足 → Select</li>
+            </ol>
+          </div>
+        </div>
+        <details class="source">
+          <summary>来源：VehicleTabVM.checkPageType</summary>
+          <p>
+            官方汇编函数，原始源码行294–324。完整符号与转储行号见本轮分析报告。Select、Vehicle、Order
+            是恢复的状态名；此处没有恢复全部页面视觉。
+          </p>
+        </details>
+        <div class="section-title">
+          <p>按钮可用性</p>
+          <h2>蓝牙与远程能力是两条判断路径。</h2>
+          <small
+            >这里演示的是按钮是否可点，不能据此断言车辆命令能执行成功。</small
+          >
+        </div>
+        <div class="split">
+          <form class="controls" id="control-form">
+            <label
+              ><span>离线模式 isOfflineMode</span
+              ><input name="offline" type="checkbox" /></label
+            ><label
+              ><span>支持远程车控</span
+              ><input name="remote" type="checkbox" checked /></label
+            ><label
+              ><span>蓝牙已连接</span><input name="ble" type="checkbox"
+            /></label>
+            <p class="hint">
+              示例按钮各自保留“是否支持蓝牙”的属性。实际显示列表还取决于车辆能力与用户自定义。
+            </p>
+          </form>
+          <div class="result">
+            <div class="car-controls" id="control-buttons"></div>
+            <output id="control-feedback" aria-live="polite"></output>
+            <p class="hint">
+              不可用时，原控件同时设为禁用并使用 0.4
+              不透明度；“更多”独立返回可用。
+            </p>
+          </div>
+        </div>
+        <details class="source">
+          <summary>
+            来源：RemoteControlButton.checkBtnIsEnable →
+            VehicleRemoteControlView
+          </summary>
+          <p>
+            调用处已确认参数顺序：远程能力、蓝牙连接、媒体权限、离线模式。所检查的可用性函数没有使用媒体权限参数；其他调用链可能仍检查权限。
+          </p>
+        </details>
+      </section>
+      <section
+        class="panel"
+        role="tabpanel"
+        aria-labelledby="tab-temperature"
+        id="panel-temperature"
+        data-panel="temperature"
+        hidden
+      >
+        <div class="section-title">
+          <p>从固定范围到车辆配置</p>
+          <h2>温度上下限来自当前车辆，空值才回退。</h2>
+          <small
+            >主空调控件回退值为160与310，内部使用十倍温度，步长5对应0.5°C。不能把默认值当作全车型规格。</small
+          >
+        </div>
+        <div class="split">
+          <form class="controls" id="temp-form">
+            <label
+              ><span>最小温度（十倍值）</span
+              ><input
+                type="number"
+                name="min"
+                min="100"
+                max="300"
+                step="5"
+                value="160" /></label
+            ><label
+              ><span>最大温度（十倍值）</span
+              ><input
+                type="number"
+                name="max"
+                min="150"
+                max="400"
+                step="5"
+                value="310" /></label
+            ><label
+              ><span>使用空值回退</span><input name="fallback" type="checkbox"
+            /></label>
+            <p class="hint">
+              调整这些数值只用于观察组件逻辑，不代表真实车型配置。
+            </p>
+          </form>
+          <div class="result thermostat">
+            <span class="badge">主空调控件的静态重建</span>
+            <div class="temp-value" id="temp-label">20.5°C</div>
+            <div class="temp-actions">
+              <button id="temp-minus" aria-label="降低温度">−</button
+              ><input
+                id="temp-range"
+                type="range"
+                min="160"
+                max="310"
+                step="5"
+                value="205"
+                aria-label="温度"
+              /><button id="temp-plus" aria-label="升高温度">＋</button>
+            </div>
+            <div class="temp-endpoints">
+              <span id="temp-min-label"></span><span id="temp-max-label"></span>
+            </div>
+            <p id="temp-message" class="hint"></p>
+          </div>
+        </div>
+        <details class="source">
+          <summary>
+            来源：VehicleAirControlUIState.setupTempRange / getRemoteTemp
+          </summary>
+          <p>
+            主空调控件与预约详情页不是同一初始化路径。预约详情中直接使用车辆配置覆盖初始值，不能把主控件的空值回退直接套用到预约页。
+          </p>
+        </details>
+      </section>
+      <section
+        class="panel"
+        role="tabpanel"
+        aria-labelledby="tab-adaptation"
+        id="panel-adaptation"
+        data-panel="adaptation"
+        hidden
+      >
+        <div class="section-title">
+          <p>适配分层</p>
+          <h2>窗口宽度、折叠状态和 Android 双栏配置各有作用域。</h2>
+          <small>一个SDK的断点表，不等于所有业务页面自动变成多列。</small>
+        </div>
+        <div class="split">
+          <form class="controls" id="screen-form">
+            <label class="range-label"
+              ><span>窗口物理宽度 <output id="px-label">1080 px</output></span
+              ><input
+                name="px"
+                type="range"
+                min="640"
+                max="3200"
+                step="10"
+                value="1080" /></label
+            ><label
+              ><span>密度 densityPixels</span
+              ><select name="density">
+                <option>1</option>
+                <option>1.5</option>
+                <option>2</option>
+                <option>2.5</option>
+                <option selected>3</option>
+              </select></label
+            >
+            <p class="hint">
+              PAF窗口监听按 round(width / densityPixels)
+              换算为逻辑宽度。屏幕工具的原始宽度则仍可能是物理像素，需看具体调用处。
+            </p>
+          </form>
+          <div class="result">
+            <span class="badge">PAF SDK 的窗口规则</span>
+            <div class="big-result">
+              <span id="vp-result">360</span><small> vp</small>
+            </div>
+            <div class="bands" id="paf-bands"></div>
+            <p id="band-label"></p>
+            <p class="hint">
+              GridRow 另有 0 / 600 / 840 / 1440 vp
+              断点，不能混为同一套全局规则。
+            </p>
+          </div>
+        </div>
+        <div class="split" style="margin-top: 20px">
+          <form class="controls" id="rail-form">
+            <h3>车控横向列表</h3>
+            <label
+              ><span>显示按钮数量</span
+              ><input
+                name="count"
+                type="number"
+                min="1"
+                max="16"
+                step="1"
+                value="5" /></label
+            ><label
+              ><span>isFoldScreen 分支</span><input name="fold" type="checkbox"
+            /></label>
+            <p class="hint">
+              这个布尔分支扩大的是按钮之间的间距，并非统一开启两列布局。
+            </p>
+          </form>
+          <div class="result">
+            <div class="rail-window">
+              <div id="rail-demo" class="rail-demo"></div>
+            </div>
+            <div id="rail-markers" aria-hidden="true"></div>
+            <output id="rail-count"></output>
+            <p class="formula" id="rail-formula"></p>
+            <p class="hint">
+              56、16、普通间隔8、折叠分支间隔52，均来自该车控列表的计算函数；这里用CSS像素作示意显示。
+            </p>
+          </div>
+        </div>
+        <div class="notice">
+          <b>Android MagicWindow</b>
+          <p>
+            该 APK 的 easygo.json 声明
+            excludeDevice="PAD|FOLD"，分屏活动配置数组为空。它与 ArkUI-X
+            内部的折叠状态观察是不同机制，不能互相替代。
+          </p>
+        </div>
+      </section>
+      <section
+        class="panel"
+        role="tabpanel"
+        aria-labelledby="tab-edges"
+        id="panel-edges"
+        data-panel="edges"
+        hidden
+      >
+        <div class="section-title">
+          <p>容易被文案和函数名误导的地方</p>
+          <h2>业务边界要沿着调用处确认。</h2>
+        </div>
+        <div class="split">
+          <form class="controls" id="charge-form">
+            <h3>充电控制的前置拦截</h3>
+            <label
+              ><span>手机网络可用</span
+              ><input name="network" type="checkbox" checked /></label
+            ><label
+              ><span>已有未完成的车控命令</span
+              ><input name="command" type="checkbox"
+            /></label>
+          </form>
+          <div class="result">
+            <span class="badge">VehicleChargeVM.checkInterception</span>
+            <h3 id="charge-result"></h3>
+            <p class="hint">
+              这两个检查通过后还会继续执行后续逻辑；不等于充电已成功启动。手机网络也不能与车辆在线状态混用。
+            </p>
+          </div>
+        </div>
+        <div class="split" style="margin-top: 20px">
+          <form class="controls" id="qr-form">
+            <h3>错误充电二维码缓存</h3>
+            <label class="range-label"
+              ><span>距缓存时间 <output id="days-label">7.0 天</output></span
+              ><input
+                name="days"
+                type="range"
+                min="0"
+                max="9"
+                step="0.1"
+                value="7"
+            /></label>
+          </form>
+          <div class="result">
+            <div class="edge-stat">
+              <span>返回整数天数</span><strong id="age-result">7</strong>
+            </div>
+            <div class="edge-stat">
+              <span>查询时因超过期限拒绝</span><strong id="qr-reject"></strong>
+            </div>
+            <div class="edge-stat">
+              <span>清理时继续保留</span><strong id="qr-keep"></strong>
+            </div>
+            <p class="hint">
+              查询分支比较 &gt;7，清理分支比较
+              &lt;7；恰好整数第7天的边界不同。尚未通过运行确定用户可见影响，不能直接宣称产品缺陷。
+            </p>
+          </div>
+        </div>
+        <div class="notice">
+          <b>哨兵开启等待</b>
+          <p>
+            ViewModel
+            的初始等待值为70秒，配置更新方法会将传入的秒数字符串乘1000。它是可更新的等待参数，不能视作所有车型和服务端固定超时。
+          </p>
+        </div>
+      </section>
+      <footer class="foot">
+        本页是部分静态分支的解释模型。原APK、原ABC未修改，未执行真实车辆操作或交易。完整的Java业务层、服务端逻辑及所有页面仍未恢复。
+      </footer>
+    </main>
+    <script src="recovered-rules.js"></script>
+    <script src="reverse-analysis.js"></script>
+  </body>
+</html>

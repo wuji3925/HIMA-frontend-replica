@@ -386,6 +386,12 @@ window.HimaBench = (() => {
       )
         base.searchParams.set(k, v);
     $('referenceLink').href = base.href;
+    // Only primary tabs and their channels share a route contract with the independent demo.
+    const replica = new URL('./replica.html', u);
+    const domain = r?.domain || state.main;
+    replica.searchParams.set('page', domain);
+    if (channels[domain]) replica.searchParams.set('channel', state.channel[domain] || 0);
+    $('replicaLink').href = replica.href;
   }
   const sampleDraft = ['示例车主', '13000000000', '检查充电接口'];
   function activate(r, initial) {
