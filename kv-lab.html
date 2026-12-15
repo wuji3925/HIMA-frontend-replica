@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>购车 KV 实验室 · HIMA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4f7;color:#172438;font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}a{color:inherit}header{background:#14263b;color:white;padding:22px max(18px,calc((100% - 1220px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}header a{font-size:14px}main{max-width:1260px;margin:auto;padding:22px 20px 42px}.intro{max-width:870px}h1{font-size:clamp(34px,6vw,60px);letter-spacing:-.06em;margin:4px 0;line-height:1.12}h2{font-size:22px;line-height:1.25;margin:0 0 10px}p{margin:0 0 12px}.eyebrow{color:#12665f;font-size:13px;font-weight:800;letter-spacing:.12em}.controls,.rules{background:white;border:1px solid #d5dfe9;border-radius:16px;padding:16px;margin:18px 0}.controls{display:flex;gap:10px 20px;flex-wrap:wrap;align-items:center}.controls label{display:flex;gap:8px;align-items:center}select{border:1px solid #8498ae;border-radius:7px;background:white;padding:6px 8px;font:inherit}input{accent-color:#17695f}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:white;border:1px solid #d5dfe9;border-radius:17px;padding:14px;min-width:0}.card h2{font-size:18px}.sub,.note{font-size:14px;color:#455971}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.label{display:block;color:#334960;font-size:12px;font-weight:750;margin:4px 0}.stage{height:242px;background:#e9eef4;display:flex;align-items:center;justify-content:center;border-radius:9px;overflow:hidden}.screen{position:relative;overflow:hidden;isolation:isolate;background:#304659;border-radius:9px;color:white;box-shadow:0 0 0 1px #1b2f42}.asset{position:absolute;max-width:none;display:block;pointer-events:none}.plane{position:absolute;inset:0;overflow:hidden}.shade{position:absolute;inset:0;background:linear-gradient(#0c172c70,transparent 46%,transparent 59%,#071220b0)}.ui{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:13px 5px 10px;text-shadow:0 1px 4px #101d22;pointer-events:none}.ui b{font-size:clamp(10px,1.4vw,15px);display:block}.ui small{display:block;font-size:9px;line-height:1.3}.ui span{border:1px solid #fff;border-radius:20px;padding:2px 7px;font-size:9px;background:#14263bc9}.safe{position:absolute;inset:5% 5% 7%;border:1px dashed #fff;pointer-events:none}.protect{position:absolute;border:1.5px solid #67ffd5;pointer-events:none}.badbox{border-color:#ff8b75}.hinge{position:absolute;top:0;bottom:0;left:49%;width:2%;background:repeating-linear-gradient(45deg,#101a25,#101a25 3px,#fff 3px,#fff 4px);pointer-events:none}.rail{position:absolute;inset:0 0 0 57%;background:#14263b;display:flex;justify-content:center;flex-direction:column;text-align:center;padding:3px;font-size:10px}.rail span{font-size:8px;line-height:1.45}.result{font-size:12px;font-weight:730;margin-top:5px;min-height:38px;line-height:1.4}.good{color:#13634e}.bad{color:#9c311d}.rules ol{margin:0;padding-left:22px}.rules li{margin:8px 0}.src{margin-top:16px;font-size:13px}@media(max-width:980px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:650px){.grid{grid-template-columns:1fr}main{padding:16px 12px}header{padding:12px}.stage{height:220px}}
+</style></head><body>
+<header><strong>HIMA / 适配研究</strong><a href="./os7.html?page=service&amp;sample=showroom">← 返回三端验收台</a></header>
+<main><div class="intro"><div class="eyebrow">购车首屏 · 享界 V8 · 浏览器模拟</div><h1>购车 KV 实验室</h1>
+<p>同一张图，放进不同形状的容器，会裁掉什么？对比整图等比填满与「主图、文字、按钮分层」，判断运营什么时候需要第二张宽版图。</p>
+<p class="note">左侧为现有复刻的中段合成素材，不代表线上原 App 把卖点或按钮烘在图里。右侧只取同图的无文字场景区域作演示，并非正式无字原片。以下是主图容器比例，不是机型规格或真机认证。</p></div>
+<section class="controls" aria-label="演示选项">
+<label>右侧投放策略 <select id="mode"><option value="adaptive">建议方案：保车，展开分栏</option><option value="cover">只用一图：强制通栏</option><option value="contain">只用一图：完整显示</option></select></label>
+<label><input id="guides" type="checkbox" checked> 显示车身保护框与安全区</label>
+<label><input id="hinge" type="checkbox"> 模拟展开态中央遮挡</label>
+</section>
+<section class="grid" id="cases" aria-label="主图容器对照"></section>
+<section class="rules"><h2>运营怎么配图</h2><ol>
+<li><b>每车型一个投放配置。竖版无字 KV 必填，宽版仅在要求展开通栏且单图不通过时补配。</b> 文案、权益和按钮单独配置，避免换图改字。</li>
+<li>给整车画保护框，保住车头、车尾及轮毂；车放在画面横向中部，左右留出可裁背景。不要从一台手机推一个全局固定百分比。</li>
+<li>发布前核对：<b>不裁车、不跨遮挡、文字可读、按钮在安全区</b>。如果裁切不合格，优先适配比分构图；没有宽版时改用分栏，或完整显示并以背景补边。</li>
+<li>产品定义是否通栏，设计画保护框并审构图，运营核对预览，研发实现按窗口选择和降级。网页通过不代表 Android、鸿蒙、iOS 真机已验；WAP 和微信小程序用可取得的容器尺寸降级。</li>
+</ol><p class="src"><a href="./index.html?page=service&amp;sample=showroom">打开 V8 复刻原页</a> · <a href="./ADAPTIVE.md">项目适配记录</a></p></section>
+</main>
+<script>
+'use strict';
+const asset='./assets/original/car-1900.webp', iw=1176, ih=1530;
+const box={x:148,y:632,w:884,h:320}, crop={x:0,y:455,w:1176,h:755};
+const cases=[{id:'narrow',name:'窄直板 / 折叠外屏',ratio:9/16,caption:'9:16 容器 · 验证两侧车身'},{id:'wide',name:'阔直板 / 阔折外屏',ratio:3/4,caption:'3:4 容器 · 验证视觉留白'},{id:'open',name:'折叠展开 / 横向主区域',ratio:4/3,caption:'4:3 容器 · 验证通栏与分栏取舍'}];
+function project(src,w,h,fit){const scale=(fit==='contain'?Math.min:Math.max)(w/src.w,h/src.h);return {s:scale,x:(w-src.w*scale)/2-src.x*scale,y:(h-src.h*scale)/2-src.y*scale};}
+function side(c, proposed, mode, guides, hazard){
+ const w=Math.min(innerWidth<=650?120:138,215*c.ratio),h=w/c.ratio,split=proposed&&mode==='adaptive'&&c.id==='open',avail=split?w*.57:w,src=proposed?crop:{x:0,y:0,w:iw,h:ih};
+ const fit=proposed&&mode!=='cover'?'contain':'cover', p=project(src,avail,h,fit);
+ const b={x:p.x+box.x*p.s,y:p.y+box.y*p.s,w:box.w*p.s,h:box.h*p.s};
+ const clipped=b.x<-.1||b.y<-.1||b.x+b.w>avail+.1||b.y+b.h>h+.1;
+ const collision=hazard&&!split&&b.x<w*.51&&b.x+b.w>w*.49;
+ const infos=clipped?'车身保护框被裁切':collision?'车身跨中央遮挡':split?'车图与文案分栏，不跨遮挡':'车身保护框完整';
+ const framed=proposed&&fit==='contain';
+ const clip=framed?'clip-path:inset('+crop.y/ih*100+'% 0 '+(ih-crop.y-crop.h)/ih*100+'% 0);':'';
+ return '<div><span class="label">'+(proposed?'分层示意':'整图填满')+'</span><div class="stage"><div class="screen" style="width:'+w+'px;height:'+h+'px"><div class="plane" style="width:'+avail+'px"><img alt="" class="asset" src="'+asset+'" style="width:'+iw*p.s+'px;left:'+p.x+'px;top:'+p.y+'px;'+clip+'">'+(proposed?'<div class="shade"></div>':'')+(proposed&&!split?'<div class="ui"><div><b>享界 V8</b><small>家庭智慧旗舰 MPV</small></div><span>预约试驾</span></div>':'')+(guides?'<div class="safe"></div><div class="protect '+(clipped||collision?'badbox':'')+'" style="left:'+b.x+'px;top:'+b.y+'px;width:'+b.w+'px;height:'+b.h+'px"></div>':'')+'</div>'+(split?'<div class="rail"><b>享界 V8</b><span>车型亮点<br>预约试驾</span></div>':'')+(hazard&&!split?'<div class="hinge"></div>':'')+'</div></div><div class="result '+(clipped||collision?'bad':'good')+'">'+infos+'</div></div>';
+}
+function render(){const m=document.getElementById('mode').value,g=document.getElementById('guides').checked,f=document.getElementById('hinge').checked;
+document.getElementById('cases').innerHTML=cases.map(c=>'<article class="card" data-case="'+c.id+'"><h2>'+c.name+'</h2><p class="sub">'+c.caption+'</p><div class="pair">'+side(c,false,m,g,f&&c.id==='open')+side(c,true,m,g,f&&c.id==='open')+'</div></article>').join('');}
+for(const id of ['mode','guides','hinge']) document.getElementById(id).addEventListener('change',render);
+window.addEventListener('resize',render);
+render();
+</script></body></html>
