@@ -541,6 +541,9 @@
     const localInfo = sameRow.length ? sameRow.map((b) => round(b.width / scale)) : [];
     const data = {
       ruleId: id,
+      official: platformEvidence(id),
+      measurementSource: 'Web 渲染实测，已还原预览缩放',
+      strategySource: 'HIMA 项目策略与验收建议',
       how,
       why,
       accept,
@@ -591,6 +594,18 @@
         : null,
     };
     return { data, rect, base, sameRow, grid, role };
+  }
+  function platformEvidence(id) {
+    if (L.os === 'harmony') {
+      if (id === 'shell.nav') return '悬浮页签设计高 56 vp。HdsTabs 四项及以上默认宽度上限 328 vp。';
+      if (id === 'shell.top') return '华为 Sketch 组件库的单行 TitleBar 高 56 vp。';
+      if (id === 'shell.inset') return '模板状态栏高 36 vp，实机以窗口避让区为准。';
+      if (id === 'discover.search') return '华为手机搜索模板行高 56 vp，输入面高 40 vp。';
+    }
+    if (L.os === 'ios' && id === 'shell.nav') return L.axis === 'none'
+      ? 'iOS 27 UI Kit 无搜索页签的五项横栏示例为 346 × 62 pt。'
+      : 'Duo 竖向五项页签模板 48 × 260 pt。空间紧张时优先保留导航。';
+    return '下方平台资料提供设计方向。未核实该业务组件有官方固定尺寸或分栏比例。';
   }
   function choose(el, lock = false) {
     selection = el;
@@ -643,7 +658,7 @@
       pair('圆角 / 字号', d.radius + ' / ' + d.fontSize) +
       pair('字重 / 行高', d.fontWeight + ' / ' + d.lineHeight) +
       (d.filter !== 'none' ? pair('背景滤镜', d.filter) : '');
-    for (const k of ['how', 'why', 'accept']) $(k).textContent = d[k];
+    for (const k of ['official', 'how', 'why', 'accept']) $(k).textContent = d[k];
     $('native').textContent = d.nativeSuggestion;
     const evidence = $('evidence');
     const key = cfg.os + cfg.model + L.axis + d.ruleId;
@@ -652,7 +667,7 @@
       evidence.replaceChildren(
         ...d.sources.map(({ kind, label, url }) => {
           const a = document.createElement('a');
-          a.textContent = label + ' ↗';
+          a.textContent = kind + ' · ' + label + ' ↗';
           a.target = '_blank';
           a.rel = 'noopener';
           a.href = url;

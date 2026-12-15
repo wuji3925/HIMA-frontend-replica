@@ -1777,3 +1777,21 @@
 #frame[data-small-axis='true'] #screen .main-page:has(.axis-more[aria-expanded='true']) .app-header {
   z-index: 45;
 }
+/* HIMA merchandising layout. Size the artwork itself, not a letterboxed image box. */
+#frame[data-wide='true'] #screen .shop-content {
+  padding-inline:var(--pad);
+  padding-top:calc(var(--head) + 12px);
+  grid-template-columns:min(46%, calc(var(--hero) * 1.33333)) minmax(0,1fr);
+  column-gap:var(--page-gap);
+}
+#frame[data-wide='true'] #screen .shop-content :is(.shop-banner,.product-rail,.shop-section) {padding-inline:0}
+#frame[data-wide='true'] #screen .shop-content .product-rail {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:var(--page-gap);
+  margin:0;
+}
+#frame[data-wide='true'] #screen .product-rail > button {width:100%;max-width:none}
+#frame[data-wide='true'] #screen .shop-banner img {display:block;width:auto;max-width:100%;margin:auto}
+#frame[data-wide='true'] #screen .car-more img {aspect-ratio:auto;align-self:start}
+#frame[data-wide='true'] #screen .brand-filter {padding-inline:var(--pad)}
