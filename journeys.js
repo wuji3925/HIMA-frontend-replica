@@ -1,0 +1,1428 @@
+// E numbers refer to HIMA r07 frames. Navigation is local and never sends form values.
+(() => {
+  const catalog = {},
+    add = (id, title, ref, render) => (catalog[id] = { title, ref, render });
+  const btn = (text, go, cls = '') => `<button class="${cls}" data-go="${go}">${text}</button>`;
+  const row = (label, val = '', go = '') =>
+    go
+      ? btn(`<span>${label}</span><small>${val}</small>${svg('chevron')}`, go, 'j-row')
+      : `<div class="j-row"><span>${label}</span><small>${val}</small></div>`;
+  const rows = (items) => items.map((i) => row(...i)).join('');
+  const card = (html, title = '') => (title ? `<h3>${title}</h3>` : '') + `<div class="j-card">${html}</div>`;
+  const pair = (a, b) => `<div class="j-pair"><div>${a}</div><div>${b}</div></div>`;
+  const tiles = (items, cols = 2) => `<div class="j-grid" style="--n:${cols}">${items.join('')}</div>`;
+  const foot = (text, go, prev = false) =>
+    `<footer class="j-foot">${prev ? btn('上一步', 'back') : ''}${btn(text, go, 'j-primary')}</footer>`;
+  const tabs = (ids, current) =>
+    `<div class="j-tabs">${ids.map(([name, id]) => btn(name, id === current ? 'stay' : 'tab:' + id, id === current ? 'on' : '')).join('')}</div>`;
+  const choice = (text, type, value, selected, disabled = false) =>
+    `<button data-go="${type}:${value}" aria-pressed="${selected}" ${disabled ? 'disabled' : ''}>${text}</button>`;
+  const art = (name, label) => `<img class="j-banner" src="./assets/journeys/${name}.webp" alt="${label}">`;
+  const carPic = (v) =>
+    art(v.managed ? 'm6card' : v.default ? 'ultra' : 'maxcard', v.model).replace('j-banner', 'j-car');
+  const vehicle = (v) =>
+    card(
+      `<div class="j-vehicle">${carPic(v)}<div>${v.model}<p>${v.managed ? '我管理的车辆' : '授权我的车辆'}</p></div></div>`,
+    );
+  const empty = (text) => `<div class="j-empty">${svg('book')}${text}</div>`;
+  const meter = (percent, warn = false) =>
+    `<div class="j-meter ${warn ? 'warn' : ''}"><i style="width:${percent}%"></i></div>`;
+  const statusTabs = (id) =>
+    tabs(
+      [
+        ['状况', 'status'],
+        ['胎压', 'tires'],
+        ['提醒', 'alerts'],
+      ],
+      id,
+    );
+  add(
+    'status',
+    '车辆状态',
+    (d) => (d.v.managed ? 1368 : d.v.default ? 1393 : 1400),
+    ({ v }) =>
+      statusTabs('status') +
+      card(
+        rows(
+          [
+            ['总里程', v.managed ? '--' : (v.default ? 124.5 : 1060.9) + ' km'],
+            ['小计里程', v.managed ? '--' : (v.default ? 124.5 : 1060.9) + ' km'],
+            ['平均电耗', v.default ? '32.52 kWh/100km' : '21.13 kWh/100km'],
+            ['PM2.5', '9 μg/m³'],
+            ['车辆行驶状态', '--（车辆不在线）'],
+            ['车辆锁位', '闭锁'],
+            ['远光灯状态', '已关闭'],
+            ['近光灯状态', '已开启'],
+            ['后视镜加热状态', '左(未加热) / 右(未加热)'],
+            ['后视镜折叠状态', '左(展开) / 右(展开)'],
+            ['油箱盖状态', '已关闭'],
+            ['电池预热状态', '未加热'],
+          ].map(([k, t]) => [k, v.managed ? '--' : t]),
+        ),
+      ) +
+      '<p>车辆不在线 · 历史示例</p>',
+  );
+  const tires = ['左前', '右前', '左后', '右后'];
+  add(
+    'tires',
+    '车辆状态',
+    (d) => (d.v.managed ? 1370 : 1401),
+    ({ v }) =>
+      statusTabs('tires') +
+      `<div class="j-tires"><i></i>${tires.map((n) => `<div aria-label="${n}">${v.managed ? '<b class="warn">胎压低</b><br>0 bar<br>--' : '正常<br>2.5 bar<br>正常<br>19℃'}</div>`).join('')}</div><p>车辆不在线 · 历史示例</p>`,
+  );
+  add(
+    'alerts',
+    '车辆状态',
+    (d) => (d.v.managed ? 1371 : 1400),
+    ({ v }) =>
+      statusTabs('alerts') +
+      (v.managed
+        ? card('<span class="warn">◆</span>　左前 / 右前 / 左后 / 右后胎压异常', '状态提醒')
+        : empty('该车没有对应的提醒样本')),
+  );
+  for (const [id, title] of [
+    ['report', '行车报告'],
+    ['stats', '充电统计'],
+  ]) {
+    for (const monthly of [false, true]) {
+      const current = id + (monthly ? 'Month' : '');
+      add(
+        current,
+        title,
+        (d) =>
+          monthly
+            ? id === 'report'
+              ? d.period === 10
+                ? 1524
+                : 1375
+              : d.period === 4
+                ? 1530
+                : 1381
+            : id === 'report'
+              ? 1374
+              : 1379,
+        (d) => {
+          const label = monthly
+            ? '2026年' + (12 - d.period) + '月'
+            : d.period
+              ? '上周（12月7日 – 13日）'
+              : '本周（12月14日 – 20日）';
+          return (
+            tabs(
+              [
+                ['周报', id],
+                ['月报', id + 'Month'],
+              ],
+              current,
+            ) +
+            '<div class="j-period">' +
+            btn('‹', 'earlier') +
+            btn(label + ' ▾', monthly ? 'months' : 'weeks') +
+            btn('›', 'later') +
+            '</div>' +
+            empty(id === 'report' ? '暂无行车数据' : '暂无充电数据') +
+            '<p>统计数据不含今日</p>'
+          );
+        },
+      );
+    }
+  }
+  add(
+    'months',
+    '选择时间',
+    1521,
+    (d) =>
+      '<h3>2026年</h3>' +
+      tiles(
+        Array.from({ length: 12 }, (_, i) => choice(i + 1 + '月', 'period', 11 - i, d.period === 11 - i)),
+        6,
+      ),
+  );
+  add(
+    'weeks',
+    '选择时间',
+    1513,
+    (d) =>
+      '<h3>2026年12月</h3>' +
+      tiles(
+        [
+          ...Array.from('日一二三四五六').map((t) => '<span>' + t + '</span>'),
+          '<span></span>',
+          '<span></span>',
+          ...Array.from({ length: 31 }, (_, i) =>
+            choice(i + 1, 'period', i < 13 ? 1 : 0, i === 13 - d.period * 7, i < 6 || i > 13),
+          ),
+        ],
+        7,
+      ),
+  );
+  add('version', '车辆软件版本', 1383, (d) => card(row(d.v.model, 'V0.0.0') + carPic(d.v)) + '<p>车辆不在线</p>');
+  const climateTabs = (id) =>
+    tabs(
+      [
+        ['空调', 'air'],
+        ['座椅', 'seat'],
+      ],
+      id,
+    );
+  add(
+    'air',
+    '空调',
+    (d) => (d.v.managed ? 1539 : 1464),
+    ({ v }) =>
+      climateTabs('air') +
+      pair(
+        `<div class="j-cabin"><strong>${v.managed ? '0' : '23.3'}°</strong>当前车内温度${art(v.managed ? 'cabin6' : 'cabin', '座舱')}</div>`,
+        card(
+          row('智能空调', svg('power'), 'offline') +
+            tiles(
+              [-1, -0.5, 0, 0.5, 1].map((t) => btn((v.temp + t).toFixed(1), 'offline', t ? '' : 'on')),
+              5,
+            ) +
+            '<p>空调温度</p>' +
+            tiles(
+              ['空气循环', '除雾', '速冷', '速热'].map((n, i) =>
+                btn(['↻', '♨', '❄', '☀'][i] + '<br>' + n, 'offline'),
+              ),
+              4,
+            ),
+        ) + card(row('车内高温保护', '关闭', 'offline')),
+      ),
+  );
+  add(
+    'seat',
+    '空调',
+    (d) => (d.v.managed ? 1540 : 1466),
+    ({ v }) =>
+      climateTabs('seat') +
+      `<div class="j-seats">${art(v.managed ? 'seats6' : 'seats', '座椅布局')}${Array.from(
+        { length: v.managed ? 4 : 6 },
+        (_, i) =>
+          `<div style="left:${i % 2 ? 63 : 37}%;top:${[33, 33, 64, 64, 91, 91][i]}%">${['加热', '通风']
+            .slice(0, i < 4 ? 2 : 1)
+            .map((n) => `<button aria-label="${i + 1}号座椅${n}" data-go="offline"></button>`)
+            .join('')}</div>`,
+      ).join(
+        '',
+      )}</div><div class="j-seat-off">${btn('关闭座椅设置', 'offline')}</div><p>座椅加热与通风 · 车辆不在线</p>`,
+  );
+  add(
+    'battery',
+    '充电管理',
+    (d) => (d.v.managed ? 1533 : 1469),
+    ({ v }) =>
+      pair(
+        `<div class="j-power"><strong>${v.charge ?? 0}<small>%</small></strong>未充电${art(v.managed ? 'power6' : 'power', '电池位置')}${btn('开始充电', 'offline')}</div>`,
+        card(row('充电上限', '100%') + meter(100) + '<p>50%　　　 日常　　　 长途　　 100%</p>') +
+          card(
+            row('预约充电', '关闭', 'offline') +
+              '<p>仅慢充和部分快充桩支持预约充电</p>' +
+              row('时段', v.managed ? '23:00 – 08:00' : '00:00 – 06:00') +
+              row('智能电池健康管理', '', 'offline'),
+          ),
+      ),
+  );
+  const map = '<div class="j-map">' + svg('pin') + '<small>位置示意</small></div>';
+  add('location', '位置', 1474, (d) => pair(map, card(row(d.v.model, '停泊中') + row('车辆不在线', '历史位置'))));
+  add(
+    'sentry',
+    '哨兵模式',
+    2272,
+    (d) => carPic(d.v) + card(row('立即开启', '关闭', 'offline') + row('预约开关', '关闭', 'offline')),
+  );
+  const keyTabs = (id) =>
+    tabs(
+      [
+        ['手机钥匙', 'key'],
+        ['穿戴钥匙', 'wear'],
+      ],
+      id,
+    ) + art(id, '未开通');
+  add(
+    'key',
+    '数字车钥匙',
+    2263,
+    () =>
+      keyTabs('key') +
+      card(row('权限管理', '检查手机系统权限设置', 'permission')) +
+      card(row('无感功能', '靠近解锁，远离闭锁') + row('NFC功能', '贴近感应区域解锁')) +
+      foot('申请手机钥匙', 'stop'),
+  );
+  add(
+    'wear',
+    '数字车钥匙',
+    1486,
+    () =>
+      keyTabs('wear') +
+      card(row('开通条件', '未开通') + row('穿戴设备配对', '华为运动健康'), '穿戴钥匙使用方法') +
+      foot('申请穿戴钥匙', 'stop'),
+  );
+  add('permission', '权限管理', 2265, () =>
+    card(rows(['蓝牙开关', '附近设备', '无感解闭锁'].map((n) => [n, '未开启']))),
+  );
+  add(
+    'vehicles',
+    '我的车辆(3)',
+    1426,
+    () =>
+      [...garage]
+        .sort((a, b) => Number(!!b.default) - Number(!!a.default))
+        .map((v) =>
+          card(
+            row(v.model, v.default ? '默认' : '') +
+              carPic(v) +
+              row('绑定状态', '已绑定') +
+              row('实名认证状态', '已认证') +
+              row(v.managed ? '授权管理' : '被授权详情', '', 'vehicle:' + garage.indexOf(v)),
+          ),
+        )
+        .join('') + foot('添加车辆', 'stop'),
+  );
+  add(
+    'auth',
+    '被授权详情',
+    (d) => (d.target?.default ? 1427 : 1431),
+    (d) =>
+      vehicle(d.target || d.v) +
+      card(row('授权有效期', '永久')) +
+      card(
+        rows([
+          ['远程控制', '空调、车锁、车窗'],
+          ['数字钥匙', '手机及穿戴设备'],
+          ['车辆位置', '查看车辆所在位置'],
+        ]),
+        '授权功能范围',
+      ),
+  );
+  add(
+    'manage',
+    '授权管理',
+    1433,
+    (d) =>
+      vehicle(d.target || garage.find((i) => i.managed)) + card(rows([['授权用户 01'], ['授权用户 02']]), '已授权'),
+  );
+  add(
+    'controls',
+    '自定义控制',
+    1477,
+    (d) =>
+      card(
+        tiles(
+          d.rail.map((s, i) =>
+            btn(
+              svg({ 车锁: 'lock', 后备箱: 'trunk', 车窗: 'window', 闪灯鸣笛: 'sound', 前备箱: 'trunk' }[s]) +
+                '<br>' +
+                s +
+                ' −',
+              'remove:' + i,
+            ),
+          ),
+          3,
+        ),
+        '当前快捷控制',
+      ) +
+      card(
+        tiles(
+          d.all.filter((s) => !d.rail.includes(s)).map((s) => btn(s + '　＋', 'append:' + s)),
+          3,
+        ),
+        '更多控制',
+      ) +
+      foot('保存', 'save', true).replace('上一步', '取消'),
+  );
+  const shop = 'AITO授权用户中心 · 深圳布龙路';
+  add(
+    'parts',
+    '部件保养明细',
+    (d) => (d.v.managed ? 1493 : 1405),
+    ({ v }) =>
+      row('下次保养里程', v.managed ? '5000 km' : '20000 km（剩余' + (20000 - v.odo) + ' km）') +
+      row('下次保养日期', v.managed ? '2026年10月03日 · 已过期' : '2027年03月09日 · 剩余 ' + v.days + ' 天') +
+      `<div class="j-parts">${(v.managed
+        ? [
+            ['增程系统综合保养', 5000, 183],
+            ['增程系统基础保养', 10000, 365],
+            ['空气滤芯', 20000, 730],
+            ['火花塞', 40000, 1096],
+            ['整车磨合保养', 5000, 183],
+          ]
+        : [
+            ['空调滤芯', 20000, 365],
+            ['制动液', 60000, 1096],
+            ['冷却液', 100000, 1461],
+            ['后减速器润滑油', 100000, 1826],
+          ]
+      )
+        .map(([n, km, days], i) => {
+          let warn = v.managed && days === 183;
+          return card(
+            row(n, v.odo + ' km / ' + km + ' km') +
+              `<p>${v.managed ? 256 : 281}天 / ${days}天</p><div class="j-health ${warn ? 'warn' : ''}">${warn ? '过期' : '健康'}${meter(Math.min(100, (100 * (v.managed ? 256 : 281)) / days), warn)}</div>`,
+            v.managed ? (i === 0 ? '增程系统' : i === 4 ? '常规' : '') : '',
+          );
+        })
+        .join('')}</div>`,
+  );
+  const kinds = ['保养', '机电', '钣喷', '美容'];
+  add(
+    'booking',
+    '预约服务',
+    (d) => (d.v.managed ? (d.kind === 1 ? 1498 : 1497) : [1409, 1410, 1411, 1412][d.kind]),
+    (d) =>
+      '<h3>当前车辆</h3>' +
+      vehicle(d.v) +
+      card(
+        tiles(
+          kinds.map((n, i) => choice(n, 'kind', i, i === d.kind)),
+          3,
+        ),
+        '选择预约类型',
+      ) +
+      '<h3>选择服务地点</h3>' +
+      row(d.store, '', 'stores') +
+      foot('下一步', 'date'),
+  );
+  add(
+    'date',
+    '选择日期',
+    (d) => (d.day === 15 ? (d.slot ? 1419 : 1418) : d.slot ? 1502 : 1500),
+    (d) => {
+      const slots = [];
+      for (let i = 17; i <= 40; i++) {
+        if (d.day === 15 && i < 29) continue;
+        const time = (j) => Math.floor(j / 2) + ':' + (j % 2 ? '30' : '00');
+        const available = d.day === 15 ? [33, 34].includes(i) : i >= 29 && i <= 32;
+        slots.push(
+          choice(time(i) + '-' + time(i + 1) + (available ? '' : '(已满)'), 'slot', i, d.slot === i, !available),
+        );
+      }
+      return (
+        pair(
+          '<h3>2026年12月</h3>' +
+            tiles(
+              ['周二', '周三', '周四', '周五', '周六'].map((s, i) =>
+                choice(s + '<br>' + (15 + i) + '日', 'day', 15 + i, d.day === 15 + i, i > 1),
+              ),
+              5,
+            ),
+          '<h3>选择预约时间</h3>' + tiles(slots),
+        ) + foot('下一步', 'continue', true)
+      );
+    },
+  );
+  const input = (name, placeholder, type = 'text') =>
+    `<input aria-label="${name}" name="${type}" type="${type}" placeholder="${placeholder}" autocomplete="off">`;
+  add(
+    'contact',
+    '预约服务',
+    1504,
+    (d) =>
+      card(
+        row('联系人', input('联系人', '请填写姓名')) +
+          row('手机', input('手机', '请输入手机号', 'tel')) +
+          '<h3>描述</h3><textarea maxlength="100" aria-label="描述" placeholder="请输入服务说明"></textarea><p data-count>0/100</p>',
+      ) + foot('下一步', 'check', true),
+  );
+  add(
+    'stores',
+    '服务门店',
+    (d) => (d.filters ? 1888 : 1882),
+    (d) =>
+      tiles([btn('所在区县', 'stop'), btn('深圳市', 'stop'), btn(d.filter + ' ▾', 'filter')], 3) +
+      card(row(shop, '用户中心', 'pick:0') + row('华为旗舰店 · 深圳华为坂田G区', '体验中心', 'pick:1')) +
+      (d.filters
+        ? card(
+            rows(['全部类型', '用户中心', '体验中心'].map((n, i) => [n, n === d.filter ? '✓' : '', 'filter:' + i])),
+            '选择类型',
+          )
+        : ''),
+  );
+  add(
+    'rescue',
+    '道路救援热线',
+    1819,
+    () =>
+      card(
+        rows([
+          ['尊界', '4008916888', 'stop'],
+          ['智界 / 享界 / 尚界', '4000082888', 'stop'],
+          ['问界', '4000089999', 'stop'],
+        ]),
+      ) + foot('取消', 'back'),
+  );
+  add(
+    'home',
+    '华为家充桩',
+    1806,
+    () => art('charger', '华为家充桩') + row('安装服务', '查看流程', 'install') + foot('扫码添加', 'stop'),
+  );
+  add(
+    'install',
+    '家充桩安装流程',
+    1807,
+    () => art('install', '下单购买、安装电表、帮桩上门安装') + foot('立即购买', 'stop'),
+  );
+  add('stationMap', '最优站点', 2393, () =>
+    pair(
+      map,
+      card(tiles(['资源类型', '站点特色', '推荐', '站点环境'].map((n) => btn(n, 'stop')))) +
+        card(row('万科城 · 地面换湖商', '1.42 km', 'station')),
+    ),
+  );
+  const stationTabs = (id) =>
+    tabs(
+      [
+        ['概况', 'station'],
+        ['直流 -/-', 'stationDC'],
+        ['交流 10/12', 'plugs'],
+      ],
+      id,
+    );
+  add(
+    'station',
+    '站点详情',
+    1869,
+    () =>
+      stationTabs('station') +
+      card('<h3>万科城 · 地面换湖商</h3><p>直流快充　限免停车　车位充足</p>') +
+      card(tiles([btn('-/-<br>直流', 'tab:stationDC'), btn('空闲10/12<br>交流', 'tab:plugs')])) +
+      card(
+        rows([
+          ['收费标准', '¥1.50 / 度起', 'tariff'],
+          ['停车费用', '以场站实际收费为准'],
+          ['营业时间'],
+          ['服务电话', '400-699-1238', 'stop'],
+        ]),
+      ) +
+      foot('扫码充电', 'scan'),
+  );
+  add('stationDC', '站点详情', 1869, () => stationTabs('stationDC') + empty('直流 -/-'));
+  add('tariff', '收费标准', 1872, () =>
+    card(
+      rows([
+        ['00:00 – 24:00', '¥1.50 / 度'],
+        ['电费', '¥0.70 / 度'],
+        ['服务费', '¥0.80 / 度'],
+      ]),
+    ),
+  );
+  add(
+    'plugs',
+    '站点详情',
+    1875,
+    () =>
+      stationTabs('plugs') +
+      card(rows(Array.from({ length: 10 }, (_, i) => ['交流 ' + (i + 1), '空闲　7 kW', 'stop']))) +
+      foot('扫码充电', 'scan'),
+  );
+  const models = ['享界 V8', '智界 R7 2027款', '智界 R7 2026款'];
+  add(
+    'drive',
+    '预约试驾',
+    1841,
+    (d) =>
+      pair(
+        d.model === models[0] ? art('drive', '享界 V8') : card('<h3>' + d.model + '</h3>'),
+        card(
+          row('车型', d.model, 'models') +
+            row('门店', d.driveStore, 'nearby') +
+            row('电话', input('手机', '请输入手机号', 'tel')),
+        ),
+      ) + foot('一键预约', 'check'),
+  );
+  add(
+    'models',
+    '选择车型',
+    (d) => (d.model === models[0] ? 1843 : 1844),
+    (d) => card(rows(models.map((m, i) => [m, d.model === m ? '✓' : '', 'model:' + i]))),
+  );
+  add('orders', '我的订单', 1437, () =>
+    rows([
+      ['精选订单', '', 'mall'],
+      ['软件订单', '', 'stop'],
+      ['购车订单', '', 'purchase'],
+      ['服务订单', '', 'serviceOrders'],
+      ['维保订单', '', 'repairOrders'],
+      ['充电订单', '', 'chargeOrders'],
+      ['占位订单', '', 'stop'],
+    ]),
+  );
+  for (const [id, t, ref] of [
+    ['serviceOrders', '服务订单', 1443],
+    ['repairOrders', '维保订单', 1440],
+  ])
+    add(
+      id,
+      t,
+      ref,
+      () => empty(id === 'serviceOrders' ? '没有订单' : '没有记录') + btn('去预约', 'booking', 'j-link'),
+    );
+  add(
+    'mall',
+    '精选订单',
+    1449,
+    () =>
+      card(row('nova 15 Ultra', '¥4199')) +
+      card(row('交易关闭', '¥3480')) +
+      card(row('交易关闭', '¥3499')) +
+      row('售后/退款', '', 'after'),
+  );
+  add(
+    'after',
+    '售后/退款',
+    (d) => (d.afterTab === 0 ? 2129 : 2127),
+    (d) =>
+      tiles(
+        ['售后申请', '售后进度', '退款进度'].map((n, i) => choice(n, 'afterTab', i, i === d.afterTab)),
+        3,
+      ) + empty('您没有该类记录'),
+  );
+  add(
+    'chargeOrders',
+    '充电订单',
+    1455,
+    () =>
+      card(
+        row('2026/08/23　已支付', '22.02度 / ¥25.44', 'bill') +
+          row('2026/08/07　已支付', '43.75度 / ¥31.68', 'stop'),
+      ) + '<p>没有更多订单了</p>',
+  );
+  add(
+    'bill',
+    '订单详情',
+    1457,
+    () =>
+      '<h3>充电已结束</h3>' +
+      card(
+        rows([
+          ['充电', '¥25.44'],
+          ['电费', '¥21.45'],
+          ['充电服务费', '¥3.99'],
+          ['总费用', '¥25.44'],
+        ]),
+        '费用信息',
+      ) +
+      card(row('充电量', '22.02 度') + row('充电方式', '积分充电'), '订单信息') +
+      foot('申请发票', 'stop'),
+  );
+  add('purchase', '购车订单', 2064, () => card(row('购车订单', '已关闭', 'timeline')));
+  add('timeline', '订单历史', 2067, () => card(row('交易关闭', '2026/12/15') + row('提交订单', '2026/12/14')));
+  add('brands', '车辆管理', 1652, () =>
+    ['智界', '享界', '尊界', '尚界', '问界'].map((n) => card(row(n, '已启用'))).join(''),
+  );
+  add(
+    'settings',
+    '设置',
+    1627,
+    () =>
+      card(rows([['手机认证'], ['安全管理', '', 'security'], ['隐私管理', '', 'privacy'], ['通知设置']])) +
+      card(
+        rows([['收货地址'], ['语言设置'], ['车辆管理', '', 'brands'], ['检查更新'], ['服务管理', '', 'services']]),
+      ) +
+      card(row('政策') + row('注销')) +
+      foot('退出登录', 'stop'),
+  );
+  add('security', '安全管理', 1646, () =>
+    card(
+      row('重置安全码', '', 'stop') + row('校验遥控安全码', '已开启', 'stop') + row('开启指纹验证', '关闭', 'stop'),
+    ),
+  );
+  add(
+    'privacy',
+    '隐私管理',
+    1649,
+    (d) =>
+      card(
+        rows(['所有人', '我关注的人', '仅自己'].map((n, i) => [n, i === d.privacy ? '◉' : '○', 'privacy:' + i])),
+        '谁可以看我的个人主页',
+      ) + card(row('关注与粉丝列表') + row('黑名单') + row('内容推荐服务')),
+  );
+  add(
+    'services',
+    '服务管理',
+    1655,
+    () => card(row('撤销服务授权', '', 'stop') + row('注销服务', '', 'stop')) + foot('取消', 'back'),
+  );
+  add('feedback', '意见反馈', 1633, () =>
+    tiles(
+      [
+        '购车咨询',
+        '交付服务',
+        '车辆控制',
+        '维保服务',
+        '软件升级',
+        'App使用',
+        '充电服务',
+        '精品咨询',
+        '车机应用',
+        '推荐购车',
+        '其他',
+      ].map((n) => btn(n, 'stop')),
+    ),
+  );
+  add(
+    'help',
+    '帮助中心',
+    1636,
+    () =>
+      card(
+        tiles(['购车服务', '交付服务', '车主权益', '车内常用功能', 'APP使用指南'].map((n) => btn(n, 'stop'))),
+        '常见问题',
+      ) + row('客服邮箱'),
+  );
+  add(
+    'points',
+    '我的积分',
+    1675,
+    () => card('<h3>0 积分</h3>' + row('积分规则', '', 'rules')) + art('points', '玩转积分'),
+  );
+  add('rules', '积分规则', 1680, () => card(row('积分有效期提示', '请在应用内查看有效期') + row('违约行为')));
+  const eventTabs = (id) =>
+    tabs(
+      [
+        ['报名活动', 'events'],
+        ['邀请活动', 'invites'],
+        ['城市活动', 'city'],
+      ],
+      id,
+    );
+  add('invites', '我的活动', 1665, () => eventTabs('invites') + card(row('鸿蒙智行推荐官计划')));
+  add('city', '我的活动', 1666, () => eventTabs('city') + empty('没有城市活动'));
+  add(
+    'events',
+    '我的活动',
+    1660,
+    () =>
+      eventTabs('events') +
+      card(row('【获奖名单公示】这个双节假期，你准备怎么过？', '', 'joined')) +
+      card(row('晒鸿蒙智行提车日记')) +
+      card(row('分享鸿蒙智行用车体验（6月）')) +
+      card(row('HIMA双城嘉年华')),
+  );
+  add(
+    'joined',
+    '我的活动',
+    1662,
+    () =>
+      card('<h3>【获奖名单公示】这个双节假期，你准备怎么过？</h3>' + row('已报名', '2026/09/25')) +
+      card(row('活动场次', '2026/09/25 – 2026/10/11') + row('报名人数', '1'), '订单信息') +
+      foot('取消报名', 'stop'),
+  );
+  add(
+    'event',
+    '双12年终回馈',
+    1750,
+    () =>
+      art('event', '双12年终回馈') +
+      card(row('活动时间', '2026/12/03 – 2026/12/31') + row('活动商品', '', 'offers'), '双12年终回馈') +
+      foot('立即报名', 'stop'),
+  );
+  add(
+    'offers',
+    '双12年终回馈',
+    1751,
+    () =>
+      art('deals', '活动商品') +
+      tiles(['车载精品', '数码智能'].map((n) => btn(n, 'stop'))) +
+      foot('立即报名', 'stop'),
+  );
+  add(
+    'ads',
+    '华为 ADS',
+    (d) => (d.plan ? 1784 : 1785),
+    (d) =>
+      art('ads', 'HUAWEI ADS') +
+      card(
+        '<h3>' +
+          (d.plan ? '¥720' : '¥4999') +
+          '</h3>' +
+          tiles(['按年', '包月'].map((t, i) => choice(t, 'plan', i, d.plan === i))) +
+          row(d.target?.model || d.v.model, '切换', 'choose'),
+      ) +
+      foot('立即购买', 'stop'),
+  );
+  add('choose', '请选择车辆', 1788, (d) =>
+    garage.map((v, i) => card(row(v.model, v === (d.target || d.v) ? '✓' : '', 'choose:' + i))).join(''),
+  );
+  add(
+    'about',
+    '关于我们',
+    1630,
+    () =>
+      '<div class="j-power">鸿蒙智行<p>版本 3.0.4.260</p></div>' +
+      card(rows([['官网', 'hima.auto'], ['新浪微博', '鸿蒙智行'], ['分享App']])) +
+      card(rows([['应用协议'], ['第三方信息共享清单'], ['第三方SDK列表'], ['收集个人信息清单']])),
+  );
+  add(
+    'topic',
+    '话题',
+    1757,
+    () =>
+      art('topic', '智界三周年') +
+      card(
+        '<h3>#我和智界三周年的故事</h3>' + row('最新　 最热') + row('四季行路，记录我和智界R7这一年', '', 'post'),
+      ) +
+      foot('参与话题', 'stop'),
+  );
+  add(
+    'post',
+    '详情',
+    1759,
+    () =>
+      card(
+        '<h3>四季行路，记录我和智界R7这一年</h3><p>每天80公里的通勤路，从家车位到公司车位，全程交给乾崑智驾。</p>',
+      ) + foot('写评论', 'stop'),
+  );
+  const price = (d) => (430800 - d.color * 8000 - d.wheel * 3000).toLocaleString('en-US');
+  const configImage = (d) => art(d.color ? 'blue' : 'cyan', d.color ? '星际蓝' : '天幕青');
+  add(
+    'showroom',
+    '智选购车',
+    (d) => [1900, 1968, 1970][d.show],
+    (d) =>
+      tiles(
+        ['享界 V8', '问界 新M7', '问界 新M8'].map((t, i) => choice(t, 'show', i, d.show === i)),
+        3,
+      ) +
+      pair(
+        art(['v8', 'new7', 'new8'][d.show], '车型展示'),
+        card(
+          row('车型配置表', '查看价格', 'series') +
+            row('购车攻略', '', 'guide') +
+            row('预约试驾', '', 'drive') +
+            (d.show === 2 ? row('问界 新M8', '外观与轮毂', 'config') : ''),
+        ),
+      ) +
+      foot('立即定购', d.show === 2 ? 'config' : 'stop'),
+  );
+  add('series', '鸿蒙智行 | 车型配置表', 1908, () =>
+    card(
+      rows(
+        ['智界 RX', '智界 R7', '智界 V9', '智界 新S7', '享界 V8', '享界 S9'].map((s, i) => [
+          s,
+          '',
+          i ? 'stop' : 'compare',
+        ]),
+      ),
+    ),
+  );
+  add('compare', '鸿蒙智行 | 车型配置表', 1914, () =>
+    [
+      ['智界 RX', 'Max', 'Max 长续航版'],
+      ['电池容量', '81 kWh', '100 kWh'],
+      ['CLTC 纯电续航', '672 km', '822 km'],
+      ['电压平台', '800V', '800V'],
+    ]
+      .map((r) =>
+        card(
+          tiles(
+            r.map((s) => '<span>' + s + '</span>'),
+            3,
+          ),
+        ),
+      )
+      .join(''),
+  );
+  add('guide', '购车攻略', 2057, () =>
+    card(
+      '<details><summary>如何预约试驾？</summary>' +
+        row('预约试驾', '', 'drive') +
+        '</details><details><summary>如何查看我的订单？</summary>' +
+        row('我的订单', '', 'orders') +
+        '</details>',
+    ),
+  );
+  add(
+    'config',
+    '问界 新M8',
+    (d) => (d.configTab ? (d.wheel ? 1997 : 1993) : d.color ? 1991 : 1986),
+    (d) =>
+      pair(
+        configImage(d),
+        tiles(['外观', '轮毂'].map((n, i) => choice(n, 'configTab', i, i === d.configTab))) +
+          card(
+            d.configTab
+              ? tiles(['21 英寸', '20 英寸'].map((n, i) => choice(n, 'wheel', i, i === d.wheel)))
+              : tiles(['天幕青', '星际蓝'].map((n, i) => choice(n, 'color', i, i === d.color))),
+          ) +
+          row('价格明细', '¥' + price(d), 'price'),
+      ) + foot('下一步', 'stop'),
+  );
+  add(
+    'price',
+    '价格明细',
+    (d) => (d.wheel ? 1997 : d.color ? 1993 : 1988),
+    (d) =>
+      card(
+        rows([
+          ['问界 新M8', '¥419,800'],
+          ['外观', d.color ? '星际蓝' : '天幕青'],
+          ['轮毂', d.wheel ? '20 英寸' : '21 英寸'],
+          ['预计总价', '¥' + price(d)],
+        ]),
+      ) + '<p>仅复现截图内配置组合与价格变化</p>',
+  );
+  add(
+    'finance',
+    '金融试算器',
+    (d) => (d.down ? 1831 : 1814),
+    (d) =>
+      card(
+        row('方案类型', '优惠费率') +
+          row('金融机构', '中信银行') +
+          row('贷款期数', '12期') +
+          row('裸车价格（元）', '319800') +
+          tiles(['零首付', '首付 35%'].map((n, i) => choice(n, 'down', i, i === d.down))),
+      ) +
+      card(
+        row('计算结果', d.down ? '预计月供 ¥17,754' : '预计月供 ¥27,314', d.down ? 'estimate' : '') +
+          '<p>历史截图示例，仅用于界面预览</p>',
+      ),
+  );
+  add(
+    'estimate',
+    '计算结果',
+    1834,
+    () =>
+      card(
+        rows([
+          ['首付金额', '¥111,930'],
+          ['贷款金额', '¥207,870'],
+          ['利息费用', '¥5,176'],
+          ['年费率', '2.49%'],
+          ['预计月供', '¥17,754'],
+        ]),
+      ) + '<p>历史截图示例</p>',
+  );
+  add(
+    'insurance',
+    '保险服务',
+    1802,
+    (d) =>
+      vehicle(d.v) +
+      card(row('＋ 补充保单信息', '', 'stop'), '当前保险') +
+      card(row('大白话讲车险')) +
+      foot('续保', 'stop'),
+  );
+  add(
+    'nearby',
+    '附近门店',
+    1851,
+    (d) =>
+      row('所有门店', '', 'stores') +
+      card(
+        rows(
+          ['华为旗舰店 · 深圳华为坂田G区', '华为授权汽车门店', '鸿蒙智行授权用户中心'].map((n, i) => [
+            n,
+            '',
+            'pick:' + i,
+          ]),
+        ),
+      ),
+  );
+  add(
+    'adsInfo',
+    'ADS高阶功能包',
+    1536,
+    () => card('包含城区智驾领航、高速智驾领航、智能泊车辅助等功能。') + foot('开启', 'stop'),
+  );
+  const recordsTabs = (id) =>
+    tabs(
+      [
+        ['我的预约', 'appointments'],
+        ['试驾报告', 'reports'],
+      ],
+      id,
+    );
+  add(
+    'appointments',
+    '预约试驾',
+    1547,
+    () =>
+      recordsTabs('appointments') +
+      ['问界 M9 2026款', '问界 M9 2026款', '问界 M8 2025款', '问界 M5 2025款']
+        .map((n, i) =>
+          card(
+            row(n, '已取消') +
+              row('预约时间', ['2026/08/13 19:56', '2026/08/13 14:19', '2026/06/21 15:42', '2026/06/12 15:04'][i]),
+          ),
+        )
+        .join(''),
+  );
+  add(
+    'reports',
+    '预约试驾',
+    1549,
+    () => recordsTabs('reports') + card(row('享界 S9T', '2026/02/18 17:07', 's9t')) + '<p>没有更多内容了</p>',
+  );
+  add(
+    's9t',
+    '试驾报告',
+    1551,
+    () =>
+      '<h3>享界 S9T</h3>' +
+      art('s9t', '试驾车型') +
+      art('driveStats', '行驶信息') +
+      '<h3>了解更多配置</h3>' +
+      art('equipment', '车辆配置') +
+      foot('分享试驾报告', 'stop'),
+  );
+  add('manual', '车主指南', 1618, () =>
+    card(
+      '<details open><summary>后备箱</summary>' +
+        row('打开或关闭后备箱', '', 'trunk') +
+        '</details><details open><summary>车窗</summary>' +
+        row('打开或关闭车窗', '', 'window') +
+        row('车窗防夹功能') +
+        row('打开或关闭天幕遮阳帘') +
+        '</details>' +
+        row('座椅') +
+        row('方向盘') +
+        row('后视镜'),
+    ),
+  );
+  add('trunk', '打开或关闭后备箱', 1612, () =>
+    card(
+      '<h3>打开或关闭后备箱</h3>您可以通过遥控钥匙、下车车锁、中控屏、后备箱按键打开或关闭后备箱。' +
+        art('trunk', '后备箱按键位置'),
+    ),
+  );
+  add('window', '打开或关闭车窗', 1620, () =>
+    card(
+      '<h3>打开或关闭车窗</h3>可通过遥控钥匙或手机车钥匙、中控屏等方式控制车窗。<h3>车窗按键</h3>' +
+        art('window', '车窗按键位置'),
+    ),
+  );
+  add(
+    'ota',
+    '详情',
+    1744,
+    () =>
+      art('ota', 'OTA版本功能说明') +
+      card('<h3>【常用常新】鸿蒙智行 OTA 智界全系旗舰功能说明（2026年9月）</h3>' + row('地图及充电站功能更新')),
+  );
+  add('scan', '详情', 2477, () =>
+    card(
+      '<h3>使用华为方案，App扫码充电</h3>' +
+        row('扫码充电', '', 'stop') +
+        '<h3>开通即插即充，停车充电更便捷</h3>' +
+        row('开通即插即充', '', 'stop'),
+    ),
+  );
+  add(
+    'refund',
+    '售后/退款',
+    2131,
+    () =>
+      tabs(
+        [
+          ['售后进度', 'after'],
+          ['退款进度', 'refund'],
+        ],
+        'refund',
+      ) +
+      ['109.00', '7999.00', '6499.00']
+        .map((v) => card(row('退款金额', '¥' + v) + row('退款状态', '退款成功')))
+        .join(''),
+  );
+  const railItems = () => [...screen.querySelectorAll('.control-rail .control')];
+  function open(initial, context) {
+    const all = railItems().sort((a, b) => Number(a.style.order) - Number(b.style.order));
+    const d = context || {
+      v: [
+        'report',
+        'stats',
+        'reportMonth',
+        'statsMonth',
+        'version',
+        'sentry',
+        'alerts',
+        'insurance',
+        'adsInfo',
+      ].includes(initial)
+        ? garage.find((v) => v.managed)
+        : garage[0],
+      show: 0,
+      down: 0,
+      color: 0,
+      wheel: 0,
+      configTab: 0,
+      afterTab: 1,
+      day: 15,
+      slot: 0,
+      kind: 0,
+      period: 0,
+      store: shop,
+      driveStore: '华为旗舰店 · 深圳华为坂田G区',
+      model: models[0],
+      filter: '全部类型',
+      plan: 1,
+      privacy: 0,
+      all: all.map((b) => b.ariaLabel),
+      rail: all.filter((b) => !b.hidden).map((b) => b.ariaLabel),
+    };
+    let id = initial;
+    const sheet = [
+      'months',
+      'weeks',
+      'rescue',
+      'models',
+      'nearby',
+      'choose',
+      'controls',
+      'services',
+      'adsInfo',
+      'estimate',
+      'price',
+    ].includes(initial);
+    const node = HimaRoutes.preview(catalog[id].title, '');
+    node.classList.add('journey');
+    if (sheet) {
+      node.classList.add('j-sheet');
+      node.addEventListener('click', (e) => {
+        if (e.target === node) history.back();
+      });
+    }
+    function draw() {
+      const item = catalog[id],
+        sc = node.querySelector('.j-flow'),
+        y = sc?.scrollTop || 0;
+      const saved = [...node.querySelectorAll('input')].map((e) => e.value);
+      node.dataset.journey = id;
+      node.dataset.evidence =
+        'r07 · E' +
+        (typeof item.ref === 'function' ? item.ref(d) : item.ref) +
+        '　' +
+        item.title +
+        ' · 安卓截图，路径参照 r06' +
+        ([
+          'location',
+          'stationMap',
+          'stationDC',
+          'controls',
+          'rules',
+          'post',
+          'guide',
+          'compare',
+          'stores',
+          'config',
+          'events',
+          'purchase',
+          'adsInfo',
+          'models',
+          'mall',
+          'nearby',
+          'points',
+          'plugs',
+          's9t',
+          'ota',
+          'scan',
+          'trunk',
+          'window',
+        ].includes(id)
+          ? '（局部复现）'
+          : '');
+      node.querySelectorAll('.j-flow,.j-foot').forEach((e) => e.remove());
+      const [body, footer] = item.render(d).split('<footer');
+      const heading = sheet
+        ? '<div class="j-heading"><h3>' + item.title + '</h3>' + btn('关闭', 'back') + '</div>'
+        : '';
+      node.insertAdjacentHTML(
+        'beforeend',
+        '<div class="replica-route-scroll j-flow"><div class="j-body">' +
+          heading +
+          body +
+          '</div></div>' +
+          (footer ? '<footer' + footer : ''),
+      );
+      node.querySelector('.j-flow').scrollTop = y;
+      node.querySelectorAll('input').forEach((e, i) => (e.value = saved[i] || ''));
+      if (id === 'contact' && d.form) {
+        const fields = node.querySelectorAll('input,textarea');
+        fields.forEach((el, i) => (el.value = d.form[i]));
+        node.querySelector('[data-count]').textContent = d.form[2].length + '/100';
+      }
+      if (id === 'stores' && d.filter !== '全部类型')
+        node.querySelectorAll('[data-go^="pick:"]').forEach((b) => (b.hidden = !b.textContent.includes(d.filter)));
+    }
+    draw();
+    node.addEventListener('input', (e) => {
+      if (id === 'contact') d.form = [...node.querySelectorAll('input,textarea')].map((el) => el.value);
+      if (e.target.matches('textarea'))
+        node.querySelector('[data-count]').textContent = e.target.value.length + '/100';
+    });
+    node.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-go]');
+      if (!b) return;
+      const [action, val] = b.dataset.go.split(':'),
+        i = Number(val);
+      const notify = (t) => {
+        node.querySelector('.j-message')?.remove();
+        const msg = document.createElement('div');
+        msg.className = 'j-message';
+        msg.setAttribute('role', 'status');
+        msg.textContent = t;
+        node.append(msg);
+        setTimeout(() => msg.remove(), 2200);
+      };
+      if (action === 'config' && !d.color) d.wheel = 0;
+      if (action === 'color' && i === 0 && d.wheel) return notify('请先恢复 21 英寸轮毂，其他组合未采集');
+      if (action === 'wheel' && i === 1 && !d.color) return notify('仅采集了星际蓝的 20 英寸组合');
+      if (val === undefined && catalog[action]) {
+        if (['stats', 'report'].includes(action)) d.period = 0;
+        return open(action, d);
+      }
+      switch (action) {
+        case 'tab':
+          id = val;
+          d.period = 0;
+          if (id === 'after') d.afterTab = 1;
+          break;
+        case 'back':
+          return history.back();
+        case 'stay':
+          return;
+        case 'afterTab':
+          if (i === 2) id = 'refund';
+          else d.afterTab = i;
+          break;
+        case 'down':
+        case 'show':
+        case 'configTab':
+        case 'wheel':
+        case 'color':
+        case 'kind':
+        case 'privacy':
+        case 'plan':
+          d[action] = i;
+          break;
+        case 'day':
+          if (i !== d.day) d.slot = 0;
+          d.day = i;
+          break;
+        case 'slot':
+          d.slot = i;
+          break;
+        case 'continue':
+          return d.slot ? open('contact', d) : notify('请选择预约时间');
+        case 'filter':
+          d.filters = !d.filters;
+          if (val) d.filter = ['全部类型', '用户中心', '体验中心'][i];
+          break;
+        case 'pick':
+        case 'choose':
+        case 'model': {
+          const parent = [...screen.querySelectorAll('[data-journey]')].at(-2);
+          if (!parent) return notify('仅展示门店信息');
+          if (action === 'model') d.model = models[i];
+          else if (action === 'choose') d.target = garage[i];
+          else if (['drive', 'nearby'].includes(parent.dataset.journey))
+            d.driveStore = b.querySelector('span').textContent;
+          else if (i === 0) d.store = shop;
+          else return notify('该体验中心没有维保排期样本');
+          if (parent.dataset.journey === 'nearby' && screen.querySelector('[data-journey=drive]')) {
+            screen.querySelector('[data-journey=drive]')?.dispatchEvent(new Event('refreshJourney'));
+            return history.go(-2);
+          }
+          parent.dispatchEvent(new Event('refreshJourney'));
+          return history.back();
+        }
+        case 'vehicle':
+          d.target = garage[i];
+          return open(d.target.managed ? 'manage' : 'auth', d);
+        case 'period':
+          d.period = i;
+          [...screen.querySelectorAll('[data-journey]')].at(-2)?.dispatchEvent(new Event('refreshJourney'));
+          return history.back();
+        case 'earlier':
+          d.period = Math.min(id.endsWith('Month') ? 11 : 1, d.period + 1);
+          break;
+        case 'later':
+          d.period = Math.max(0, d.period - 1);
+          break;
+        case 'remove':
+          if (d.rail.length <= 1) return notify('至少保留一项');
+          d.rail.splice(i, 1);
+          break;
+        case 'append':
+          d.rail.push(val);
+          break;
+        case 'save':
+          for (const el of railItems()) {
+            const pos = d.rail.indexOf(el.ariaLabel);
+            el.hidden = pos < 0;
+            el.style.order = pos;
+          }
+          return history.back();
+        case 'check': {
+          const name = node.querySelector('input[type=text]'),
+            phone = node.querySelector('input[type=tel]');
+          if (name && !name.value.trim()) {
+            name.focus();
+            return notify('请填写姓名');
+          }
+          if (!/^1\d{10}$/.test(phone.value)) {
+            phone.focus();
+            return notify('请输入正确的手机号');
+          }
+          return notify('本地校验通过，未提交预约');
+        }
+        case 'offline':
+          return notify('车辆不在线，未执行控车');
+        default:
+          return notify('仅供预览，未执行操作');
+      }
+      draw();
+      node.querySelector('[data-go="' + b.dataset.go + '"]')?.focus({ preventScroll: true });
+    });
+    node.addEventListener('refreshJourney', draw);
+    return node;
+  }
+  const labels = {
+    车主指南: 'manual',
+    升级尝鲜: 'ota',
+    扫码充电: 'scan',
+    金融试算器: 'finance',
+    车险: 'insurance',
+    智选购车: 'showroom',
+    立即定购: 'showroom',
+    购车攻略: 'guide',
+    车辆状态: 'status',
+    行车报告: 'report',
+    充电统计: 'stats',
+    车辆软件版本: 'version',
+    哨兵模式: 'sentry',
+    数字车钥匙: 'key',
+    预约服务: 'booking',
+    最优站点: 'stationMap',
+    我的充电: 'chargeOrders',
+    我的订单: 'orders',
+    我的车辆: 'vehicles',
+    我的家充桩: 'home',
+    体验中心: 'stores',
+    预约试驾: 'drive',
+    道路救援: 'rescue',
+    设置: 'settings',
+    我的积分: 'points',
+    我的活动: 'events',
+    意见反馈: 'feedback',
+    帮助中心: 'help',
+    关于我们: 'about',
+    软件: 'ads',
+    热门活动: 'event',
+  };
+  const routes = {
+    '.door-pill,.compact-alert': 'status',
+    '.product[data-product-id=ads]': 'ads',
+    '.range,.info-stack section:last-child': 'battery',
+    '.info-stack section:first-child': 'location',
+    '.climate': 'air',
+    '.book-service': 'booking',
+    '.maintenance,.section-title:has(+ .maintenance) .more': 'parts',
+    '.store,.section-title:has(+ .store) .more': 'stores',
+    '.charge-pill': 'stationMap',
+    '.car-caption': 'adsInfo',
+    '.car-more img:first-child': 'showroom',
+    '.car-more img:nth-child(2)': 'stationMap',
+    '.collection-actions button:first-child': 'drive',
+    '.collection-actions button:last-child': 'showroom',
+    '.activity:first-child button': 'event',
+    '.topic-list button:first-child': 'topic',
+  };
+  const statics =
+    '.car-more img,.door-pill,.range,.info-stack section,.climate header span,.maintenance>div:first-child,.car-caption,.store strong';
+  function bind() {
+    host.querySelectorAll(statics).forEach((el) => {
+      if (el.getAttribute('role') !== 'link') {
+        el.tabIndex = 0;
+        el.setAttribute('role', 'link');
+      }
+    });
+  }
+  new MutationObserver(bind).observe(host, { childList: true, subtree: true });
+  bind();
+  host.addEventListener('keydown', (e) => {
+    if (e.target.matches(statics) && e.key === 'Enter') e.target.click();
+  });
+  let timer, startX, startY;
+  host.addEventListener('pointerdown', (e) => {
+    startX = e.clientX;
+    startY = e.clientY;
+    if (e.target.closest('.control-rail .control')) timer = setTimeout(() => open('controls'), 550);
+  });
+  for (const evt of ['pointerup', 'pointercancel', 'pointermove'])
+    host.addEventListener(evt, (e) => {
+      if (evt !== 'pointermove' || Math.hypot(e.clientX - startX, e.clientY - startY) > 8) clearTimeout(timer);
+    });
+  screen.addEventListener(
+    'click',
+    (e) => {
+      if (HimaRoutes.active()) return;
+      if (e.target.closest('.product[data-product-id=ads]')) {
+        e.stopImmediatePropagation();
+        open('ads');
+        return;
+      }
+      if (!host.contains(e.target) || layer) return;
+      const el = e.target,
+        button = el.closest(
+          '.settings-item,.service-grid button,.charging-actions button,.shortcuts button,.quick-action,.brand-cards button',
+        );
+      const name = button?.querySelector('strong,span')?.firstChild?.textContent || button?.textContent.trim();
+      const offline = el.closest('.climate button,.control-rail .control');
+      const id =
+        el.closest('.mine-page') && name === '预约试驾'
+          ? 'appointments'
+          : labels[name] || Object.entries(routes).find(([selector]) => el.closest(selector))?.[1];
+      if (!id && !offline) {
+        if (button && !button.closest('.brand-cards')) showToast('该入口尚未复现');
+        return;
+      }
+      e.stopImmediatePropagation();
+      if (offline) return showToast('车辆不在线，未执行控车');
+      open(id);
+    },
+    true,
+  );
+  const chooser = document.getElementById('journeyPicker');
+  if (chooser) {
+    const names = {
+      events: '报名活动',
+      invites: '邀请活动',
+      city: '城市活动',
+      version: 'M6 软件版本',
+      sentry: 'M6 哨兵模式',
+      report: 'M6 行车周报',
+      reportMonth: 'M6 行车月报',
+      stats: 'M6 充电周报',
+      statsMonth: 'M6 充电月报',
+      alerts: 'M6 状态提醒',
+      contact: '预约联系人',
+      seat: '座椅',
+      tires: '胎压',
+      plugs: '交流桩',
+      wear: '穿戴钥匙',
+      reports: '试驾报告列表',
+      appointments: '我的预约',
+      refund: '退款进度',
+      post: '话题正文',
+      ota: 'OTA 说明',
+      scan: '充电方式',
+      offers: '活动商品',
+      series: '车型列表',
+      compare: '参数对比',
+      drive: '预约试驾表单',
+    };
+    for (const [id, item] of Object.entries(catalog)) {
+      if (['stationDC', 'controls', 'months', 'weeks'].includes(id)) continue;
+      const option = new Option(names[id] || item.title, id);
+      chooser.add(option);
+    }
+    chooser.onchange = () => {
+      if (chooser.value && !layer && !HimaRoutes.active()) open(chooser.value);
+      chooser.value = '';
+    };
+  }
+  window.Journeys = { open, catalog };
+})();

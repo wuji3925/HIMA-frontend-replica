@@ -1,0 +1,591 @@
+#screen:not([data-adaptive-viewport]) {
+  --os-bg: #f2f3f5;
+  --os-card: white;
+  --font-primary: #191b20;
+  --font-secondary: #64686e;
+  --os-brand: #075af5;
+  --os-line: #ddd;
+  --chrome-tint: 90%;
+  --chrome-blur: 16px;
+  --head: 98px;
+  --bottom: 24px;
+  --hit: 40px;
+}
+#screen [data-managed][hidden],
+#screen .control[hidden],
+#screen .journey [hidden] {
+  display: none;
+}
+
+.model-code {
+  display: grid;
+  place-items: center;
+  min-height: 70px;
+  min-width: 88px;
+  font-size: 28px;
+  color: var(--font-secondary);
+}
+.overdue .due,
+.journey .warn {
+  color: #dc4529;
+}
+.overdue .progress-track i {
+  background: #dc4529;
+}
+#screen .journey {
+  background: var(--os-bg);
+  font-size: 16px;
+  line-height: 1.45;
+  --muted: var(--font-secondary);
+  --ink: var(--font-primary);
+  --chip: color-mix(in srgb, var(--ink) 5%, var(--os-card));
+}
+.journey .replica-route-bar strong {
+  font-size: 21px;
+  font-weight: 550;
+}
+.journey .replica-route-header {
+  background: color-mix(in srgb, var(--os-bg) 70%, transparent);
+}
+.j-flow {
+  container-type: inline-size;
+  overflow-x: hidden;
+}
+.j-body {
+  padding: 8px var(--margin, 16px) calc(40px + var(--bottom, 20px));
+  max-width: 560px;
+  margin: auto;
+}
+.journey:has(.j-foot) .j-body {
+  padding-bottom: calc(110px + var(--bottom, 20px));
+}
+.journey :is(button, input, textarea) {
+  font: inherit;
+  color: inherit;
+}
+.journey button {
+  min-height: var(--hit, 44px);
+  cursor: pointer;
+}
+.journey button:disabled {
+  opacity: 0.43;
+  cursor: default;
+}
+.journey button:active {
+  opacity: 0.68;
+}
+.journey :is(h3, p) {
+  margin: 12px 0;
+}
+.journey h3 {
+  font-weight: 500;
+  font-size: 17px;
+}
+.journey p {
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+.journey svg {
+  width: 21px;
+  height: 21px;
+  flex: none;
+}
+.j-card {
+  border-radius: 17px;
+  padding: 12px 14px;
+  background: var(--os-card);
+  margin-bottom: 12px;
+}
+.j-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  min-height: 55px;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.j-row + .j-row {
+  border-top: 1px solid color-mix(in srgb, currentColor 6%, transparent);
+}
+.j-row small {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 68%;
+  text-align: right;
+}
+.j-row svg {
+  color: var(--muted);
+  width: 16px;
+}
+.j-tabs,
+.j-period,
+.j-foot,
+.j-health,
+.j-vehicle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.j-tabs {
+  gap: 28px;
+  margin: 0 0 16px;
+}
+.j-tabs button {
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+}
+.journey .on {
+  color: var(--os-brand);
+  border-color: currentColor;
+}
+.j-foot {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--os-bg);
+  padding: 10px 16px max(14px, var(--bottom, 20px));
+  gap: 12px;
+}
+.j-foot button,
+.j-power button {
+  border-radius: 30px;
+  background: var(--chip);
+  color: var(--os-brand);
+  width: 48%;
+  max-width: 204px;
+  min-height: max(44px, var(--hit));
+}
+.j-foot .j-primary {
+  background: var(--os-brand);
+  color: white;
+}
+.j-grid,
+.j-pair,
+.j-parts {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr));
+  gap: 9px;
+}
+.j-grid button {
+  background: var(--chip);
+  border-radius: 12px;
+  font-size: 14px;
+  padding: 6px 2px;
+  overflow-wrap: anywhere;
+}
+.j-grid button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--os-brand) 12%, var(--os-card));
+  box-shadow: inset 0 0 0 1px var(--os-brand);
+  color: var(--os-brand);
+}
+[data-journey='booking'] .j-grid button {
+  border-radius: 30px;
+}
+[data-journey='date'] .j-grid button {
+  background: none;
+  border: 1px solid color-mix(in srgb, currentColor 13%, transparent);
+  min-height: 53px;
+}
+[data-journey='date'] .j-grid[style='--n:5'] button {
+  min-height: 84px;
+}
+.journey :is(input, textarea) {
+  border: none;
+  outline-color: var(--os-brand);
+  background: transparent;
+  max-width: 100%;
+}
+.journey textarea {
+  padding: 16px;
+  border-radius: 17px;
+  background: var(--os-bg);
+  width: 100%;
+  height: 184px;
+  resize: none;
+}
+.journey [data-count],
+.j-parts p {
+  text-align: right;
+  margin: 0;
+}
+.j-message {
+  position: absolute;
+  bottom: 23%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  padding: 10px 18px;
+  background: #171b21ee;
+  color: white;
+  border-radius: 18px;
+  z-index: 5;
+}
+.j-car {
+  width: 100%;
+  max-height: 210px;
+  object-fit: contain;
+}
+.j-vehicle {
+  justify-content: flex-start;
+  min-height: 115px;
+  font-weight: 500;
+}
+.j-vehicle .j-car {
+  width: 36%;
+}
+.j-vehicle b,
+.j-health {
+  color: var(--os-brand);
+  font-size: 13px;
+}
+.j-meter {
+  height: 4px;
+  flex: 1;
+  border-radius: 8px;
+  background: var(--chip);
+  color: var(--os-brand);
+}
+.j-meter i {
+  display: block;
+  height: 100%;
+  background: currentColor;
+}
+.j-parts .j-card {
+  margin: 0;
+}
+.j-health {
+  margin: 10px 0;
+}
+.j-banner {
+  display: block;
+  width: 100%;
+  max-height: 58vh;
+  object-fit: contain;
+  border-radius: 15px;
+}
+.j-map {
+  background:
+    repeating-linear-gradient(32deg, transparent 0 52px, #ffffffaa 53px 58px),
+    repeating-linear-gradient(113deg, #dbe4e1 0 73px, white 74px 82px);
+  min-height: 370px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: #2252b4;
+  border-radius: 20px;
+}
+.j-map svg {
+  width: 54px;
+  height: 54px;
+  margin: auto;
+}
+.j-key,
+.j-event {
+  border-radius: 22px;
+  min-height: 206px;
+  color: white;
+  padding: 25px;
+  background: linear-gradient(120deg, #242832, #444c56, #191b22);
+  font-size: 22px;
+  margin-bottom: 16px;
+}
+.j-event {
+  background: linear-gradient(165deg, #ed5540, #ffbd63);
+  font-weight: 700;
+  font-size: 32px;
+}
+.j-empty,
+.j-power,
+.j-cabin {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  min-height: 300px;
+}
+.j-empty {
+  color: var(--muted);
+}
+.j-empty svg {
+  width: 72px;
+  height: 72px;
+  opacity: 0.25;
+}
+.j-power strong,
+.j-cabin strong {
+  font-size: 52px;
+  font-weight: 400;
+  line-height: 1;
+}
+.j-power small {
+  font-size: 16px;
+}
+.j-tires {
+  display: grid;
+  grid-template-columns: 1fr 46% 1fr;
+  align-items: center;
+  text-align: center;
+  font-size: 14px;
+  min-height: 412px;
+}
+[data-journey='status'] .j-row,
+[data-journey='parts'] .j-row {
+  min-height: 38px;
+  padding: 5px 0;
+  border: none;
+}
+#screen .journey:is([data-journey='report'], [data-journey='reportMonth'], [data-journey^='stats']) {
+  --os-bg: #15191e;
+  --font-primary: white;
+  --font-secondary: #ccc;
+  color: white;
+}
+.j-period button {
+  width: 44px;
+  font-size: 27px;
+}
+@container (min-width:720px) {
+  .j-body:has(.j-pair, .j-parts) {
+    max-width: 1024px;
+  }
+  .j-pair,
+  .j-parts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .j-pair > * {
+    min-width: 0;
+  }
+}
+#screen .settings-item[hidden] {
+  display: none;
+}
+#journeyPicker {
+  width: 100%;
+  height: 36px;
+  font: inherit;
+  border: 1px solid #9097a755;
+  border-radius: 9px;
+  padding: 0 8px;
+  background: transparent;
+  color: inherit;
+}
+.j-cabin {
+  gap: 4px;
+  padding-top: 28px;
+  background: linear-gradient(transparent, #bfc0c6);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.j-cabin img {
+  margin-top: auto;
+  border-radius: 0;
+}
+.j-power img {
+  max-height: 190px;
+}
+.j-tires i {
+  grid-column: 2;
+  grid-row: 1/3;
+  width: 100%;
+  aspect-ratio: 494/1080;
+  background: url(assets/journeys/tire.webp) center/contain no-repeat;
+}
+.j-seats {
+  position: relative;
+  max-width: 370px;
+  margin: auto;
+}
+.j-seats .j-banner {
+  max-height: none;
+}
+.j-seats div {
+  display: flex;
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.j-seats button {
+  width: var(--hit);
+  background: transparent;
+}
+.j-body > .j-banner {
+  margin-bottom: 14px;
+}
+.j-link {
+  color: var(--os-brand) !important;
+  display: block;
+  margin: auto;
+}
+.j-body details {
+  padding: 15px;
+}
+#screen
+  .journey:is(
+    [data-journey='finance'],
+    [data-journey='estimate'],
+    [data-journey='config'],
+    [data-journey='price'],
+    [data-journey='compare']
+  ) {
+  --os-bg: #121213;
+  --os-card: #222;
+  --font-primary: #fff;
+  --font-secondary: #ccc;
+  color: white;
+}
+#screen .journey:is([data-journey='report'], [data-journey='reportMonth'], [data-journey^='stats']) .j-tabs {
+  width: max-content;
+  margin: 8px auto;
+  border-radius: 28px;
+  background: #555;
+  gap: 0;
+}
+#screen .journey:is([data-journey='report'], [data-journey='reportMonth'], [data-journey^='stats']) .j-tabs button {
+  width: 74px;
+  border: none;
+  border-radius: 28px;
+  color: white;
+}
+#screen
+  .journey:is([data-journey='report'], [data-journey='reportMonth'], [data-journey^='stats'])
+  .j-tabs
+  button.on {
+  background: white;
+  color: #222;
+}
+.journey[data-journey='parts'] h3 {
+  grid-column: 1/-1;
+}
+.journey[data-journey='booking'] .j-grid button {
+  min-height: var(--hit);
+}
+.journey[data-journey='drive'] img {
+  max-height: 420px;
+}
+.journey .j-vehicle p {
+  text-align: left;
+}
+#screen
+  :is(.door-pill, .climate header span, .car-caption, .maintenance > div:first-child, .store strong)[role='link'] {
+  min-height: var(--hit);
+  min-width: var(--hit);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+#screen .car-caption[role='link'] {
+  display: block;
+}
+#screen .journey.j-sheet {
+  background: #0005;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+#screen .journey.j-sheet[hidden] {
+  display: none;
+}
+#screen .journey[hidden]:has(+ .j-sheet:not([hidden])) {
+  display: block !important;
+  pointer-events: none;
+}
+#screen .j-sheet > .replica-route-header {
+  display: none;
+}
+#screen .j-sheet .j-flow {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-width: 560px;
+  max-height: 83%;
+  border-radius: 26px 26px 0 0;
+  background: var(--os-card);
+}
+#screen .j-sheet .j-foot {
+  position: relative;
+  max-width: 560px;
+  width: 100%;
+  background: var(--os-card);
+}
+#screen .j-sheet .j-body {
+  padding-bottom: 22px;
+}
+.j-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.j-heading button {
+  color: var(--os-brand);
+  min-width: var(--hit);
+}
+.journey[data-journey='s9t'] {
+  background: linear-gradient(#113755, #77a7ac) !important;
+  color: white !important;
+}
+.journey[data-journey='vehicles'] .j-row {
+  min-height: 34px;
+}
+.journey[data-journey='vehicles'] .j-car {
+  height: 148px;
+}
+.journey .j-body > .j-car {
+  height: 220px;
+  mix-blend-mode: multiply;
+}
+[data-theme='dark'] .journey .j-body > .j-car {
+  mix-blend-mode: normal;
+}
+.journey[data-journey='seat'] .j-body {
+  padding-inline: 0;
+}
+.j-seat-off {
+  text-align: center;
+}
+.j-seat-off button {
+  border-radius: 26px;
+  background: var(--os-brand);
+  opacity: 0.65;
+  color: white;
+  width: 190px;
+}
+.journey[data-journey='controls'] .j-grid button {
+  min-height: 76px;
+  background: var(--os-bg);
+}
+.journey[data-journey='controls'] .j-grid svg {
+  margin-bottom: 4px;
+}
+.journey .j-heading h3 {
+  font-weight: 600;
+}
+.j-sheet .j-foot button:not(.j-primary) {
+  color: var(--os-brand);
+}
+.journey .j-foot button[data-go='stop'] {
+  opacity: 0.72;
+}
+.j-period button:nth-child(2) {
+  width: auto;
+  font-size: 14px;
+}
+.journey:is([data-journey='months'], [data-journey='weeks']) .j-grid {
+  gap: 3px;
+  text-align: center;
+}
+.journey:is([data-journey='months'], [data-journey='weeks']) .j-grid button {
+  border-radius: 28px;
+}
+.journey .j-flow {
+  scroll-padding-bottom: 104px;
+}

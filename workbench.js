@@ -341,6 +341,7 @@
     const wide = L.mode >= 4;
     const route = screen.querySelector('.replica-route:not([hidden])');
     const scene = route?.dataset.scene;
+    $('journeyPicker').disabled = !!route || !!layer;
     if (detail !== Boolean(route || screen.querySelector('.category-page'))) {
       refresh();
       return;
@@ -404,6 +405,12 @@
             L.unit +
             '。'
           : '页面基准列用于对齐。导航、车控与表单采用独立局部布局，开启标注查看。';
+    if (route?.dataset.journey) {
+      $('rule').textContent = route.dataset.evidence + '。网页演示，未采到的动作不执行。';
+      $('gridFormula').textContent = route.querySelector('.j-pair,.j-parts')
+        ? '项目策略 · 容器宽 ≥ 720 时两栏，栏间 20，容器最大宽 1024。'
+        : '项目策略 · 单列阅读宽度上限 560，局部选项按内容独立分格。';
+    }
     $('stageNote').textContent =
       (cfg.inspect
         ? pinned
@@ -512,11 +519,11 @@
     const text = el.querySelector(':scope > span:not(:empty),:scope > p,.feed-body > p,:scope > strong') || el;
     const type = getComputedStyle(text);
     const groups =
-      '.scene-container,.scene-form,.scene-list,.feed-grid,.products,.info-grid,.info-stack,.service-grid,.brand-cards,.shortcuts,.car-content,.bottom-nav,.quick-rail,.control-rail,.charging-actions,.mine-content,.service-content,.channel-tabs,.brand-options,.shop-content,.discover-promo,.stats,.header-tools,.filter-tools,.vehicle-sort-grid,.category-body,.collection-actions,.replica-product-body,.replica-article-actions,.topic-list,.activities,.plaza-content,.product-rail,.temperature,.device-campaign,.settings-list,.os7-search-results,.replica-hot-tags,.car-more,.car-top';
+      '.j-pair,.j-parts,.j-grid,.j-tabs,.j-foot,.j-card,.j-body,.scene-container,.scene-form,.scene-list,.feed-grid,.products,.info-grid,.info-stack,.service-grid,.brand-cards,.shortcuts,.car-content,.bottom-nav,.quick-rail,.control-rail,.charging-actions,.mine-content,.service-content,.channel-tabs,.brand-options,.shop-content,.discover-promo,.stats,.header-tools,.filter-tools,.vehicle-sort-grid,.category-body,.collection-actions,.replica-product-body,.replica-article-actions,.topic-list,.activities,.plaza-content,.product-rail,.temperature,.device-campaign,.settings-list,.os7-search-results,.replica-hot-tags,.car-more,.car-top';
     const grid = el.closest(groups);
     const pane = el.closest('.pane');
     const container = el.closest(
-      '.scene-container,.car-content,.mine-content,.service-content,.shop-content,.discover-promo,.device-campaign,.replica-product-body,.plaza-content',
+      '.j-pair,.j-parts,.j-body,.scene-container,.car-content,.mine-content,.service-content,.shop-content,.discover-promo,.device-campaign,.replica-product-body,.plaza-content',
     );
     const tracks = container && getComputedStyle(container).gridTemplateColumns;
     const trackEls = grid
@@ -547,28 +554,32 @@
       ruleId: id,
       official: platformEvidence(id),
       observed:
+        el.closest('[data-journey]')?.dataset.evidence ||
         {
           'car.switch': 'r06 · E1386 / E1396　当前车辆在首位，默认标记独立。',
           'car.status': 'r06 · E1463　车辆离线，页面保留历史状态。',
           'discover.brand': 'r06 · E1733　广场六张图卡分两行，每行三项。',
           'shop.home': 'r06 · E1765　手机首屏直接展示活动商品。展开态头图为项目扩展。',
           'service.maintenance': 'r06 · E1404　已行驶里程、保养余量、进度条与预约入口。',
-          'service.booking': 'r06 · E1407–E1413　按项目预约。网页仅预览项目选择。',
+          'service.booking': 'r06 · E1407–E1413　按项目预约。E1418 / E1502 时段，E1504 联系人。',
           'mine.quick': 'r01 · E5　车辆和订单快捷入口并列。',
-        }[id] || null,
+        }[id] ||
+        null,
       measurementSource: 'Web 渲染实测，已还原预览缩放',
       strategySource: 'HIMA 项目策略与验收建议',
       how,
       why,
       accept,
       sources,
-      implementation: el.closest('[data-scene]')
-        ? 'scenarios.js'
-        : el.closest('.replica-route,.replica-spec')
-          ? 'os7-routes.js'
-          : el.closest('.os7-overlay,.discover-search-tray,.brand-filter')
-            ? 'os7.js'
-            : 'adaptive.css',
+      implementation: el.closest('[data-journey]')
+        ? 'journeys.js · journeys.css'
+        : el.closest('[data-scene]')
+          ? 'scenarios.js'
+          : el.closest('.replica-route,.replica-spec')
+            ? 'os7-routes.js'
+            : el.closest('.os7-overlay,.discover-search-tray,.brand-filter')
+              ? 'os7.js'
+              : 'adaptive.css',
       gridPolicy: 'HIMA · CSS px 对应预览逻辑单位，热区按 DOM 边界检查',
 
       mode: 'A' + L.mode,
@@ -757,6 +768,7 @@
       platform: cfg.os,
       model: devices[cfg.os][cfg.model][0],
       page: $('pageTitle').textContent,
+      journey: screen.querySelector('.replica-route:not([hidden])')?.dataset.journey,
       scene: screen.querySelector('.replica-route:not([hidden])')?.dataset.scene,
       view: screen.querySelector('.replica-route:not([hidden])')?.ariaLabel,
       options: cfg,

@@ -12,8 +12,9 @@
     <link rel="stylesheet" href="./os7-refinement.css?v=20261214" />
     <link rel="stylesheet" href="./os7-routes.css?v=20261124-nav" />
     <link rel="stylesheet" href="./os7-components.css?v=20261125-search-glass" />
-    <link rel="stylesheet" href="./workbench.css?v=20261215-owner" />
-    <link rel="stylesheet" href="./adaptive.css?v=20261215-owner" />
+    <link rel="stylesheet" href="./workbench.css?v=20261215-paths" />
+    <link rel="stylesheet" href="./adaptive.css?v=20261215-paths" />
+    <link rel="stylesheet" href="./journeys.css?v=paths" />
   </head>
   <body class="os7-preview" data-theme="light" data-light="balanced" data-motion="full">
     <header class="studio-bar ui">
@@ -79,6 +80,10 @@
             >
             <p>半折按单侧可操作区重排，预留 16 单位折痕。分屏只展示当前应用。</p>
           </details>
+        </section>
+        <section><h2>真机路径 <small>Android · r07</small></h2>
+          <select id="journeyPicker" aria-label="查看二三级页面"><option value="">按页面跳转</option></select>
+          <p>直接打开页面可核对样式。完整操作请从首页进入，数据仅在本页演示。</p>
         </section>
         <section id="examples">
           <h2>业务场景 <small>模拟数据</small></h2>
@@ -207,14 +212,15 @@
       </aside>
     </main>
     <div id="notice" role="status" hidden></div>
-    <script src="./reference.js?v=20261215-owner"></script>
+    <script src="./reference.js?v=20261215-paths"></script>
     <script src="./os7-motion.js?v=20261102"></script>
-    <script src="./os7-media.js?v=20261215-owner"></script>
-    <script src="./os7.js?v=20261215-owner"></script>
-    <script src="./os7-routes.js?v=20261215-owner"></script>
-    <script src="./layout-rules.js?v=20261215-owner"></script>
+    <script src="./os7-media.js?v=20261215-paths"></script>
+    <script src="./os7.js?v=20261215-paths"></script>
+    <script src="./os7-routes.js?v=20261215-paths"></script>
+    <script src="./layout-rules.js?v=20261215-paths"></script>
     <script src="./scenarios.js"></script>
-    <script src="./component-rules.js?v=20261215-owner"></script>
-    <script src="./workbench.js?v=20261215-owner"></script>
+    <script src="./component-rules.js?v=20261215-paths"></script>
+    <script src="./workbench.js?v=20261215-paths"></script>
+    <script src="./journeys.js?v=paths"></script>
   </body>
 </html>

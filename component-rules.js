@@ -140,6 +140,158 @@
       el.closest('.single-layout')
         ? '手动单列优先，容器上限 560'
         : '按 160 最小卡宽、' + gap + ' 沟槽计算，当前 ' + feed + ' 列，上限 5';
+    // r07 identifies the Android view. All responsive breakpoints below are HIMA choices.
+    add(
+      'journey.sheet',
+      '.j-sheet .j-body,.j-heading',
+      '底部选择面板',
+      'sheet',
+      '贴底、限宽 560，内容过长在面板内滚动',
+      '保持选择与原任务的上下文',
+      '关闭回到原位置，不清空未提交的输入',
+    );
+    add(
+      'car.airEntry',
+      '.climate header span',
+      '空调详情入口',
+      'control',
+      '标题与电源分别响应，热区 ≥ ' + hit,
+      '避免误触开关',
+      '标题进入空调，开关仅提示车辆离线',
+      'touch',
+    );
+    add(
+      'service.entry',
+      '.maintenance>div:first-child,.store strong',
+      '维保与门店详情',
+      'control',
+      '标题或里程入口热区 ≥ ' + hit,
+      '与下方去预约动作分离',
+      '核对里程进入明细，预约进入项目选择',
+      'touch',
+    );
+    add(
+      'journey.period',
+      '[data-go^="period:"],.j-period button',
+      '报告周期',
+      'date',
+      '周报按周选择，月报六列，日历七列',
+      '同一周的日期对应相同周期',
+      '回到报告同步更新周期，不生成虚假里程',
+    );
+    add(
+      'journey.schedule',
+      '[data-go^="slot:"],[data-go^="day:"]',
+      '日期与时段',
+      'choice',
+      '日期五格、时段两列，横向间距 9。可用宽 ≥ 720 时日期与时段分栏。',
+      '让选择日期与剩余时段可同时对照',
+      '切日期清除旧时段，已满禁用，回退保留选择。仅复现采集日期',
+    );
+    add(
+      'journey.form',
+      '.journey input,.journey textarea',
+      '预约信息',
+      'form',
+      '联系人和手机分行，说明框 100 字。限宽表单随窗口收窄。',
+      '保持输入顺序，避免展开时跨栏跳焦',
+      '校验空姓名与手机号，不向服务器发送，不在标注导出中记录输入',
+    );
+    add(
+      'journey.seat',
+      '.j-seats button,.j-seats',
+      '座椅功能',
+      'control',
+      '以座椅底图定位独立热区，M8 后排只保留加热。',
+      '不同车型座位数和功能不同',
+      '检查 M8 十个、M6 八个座椅热区，离线不执行',
+      'touch',
+    );
+    add(
+      'journey.vehicle',
+      '.j-tires,.j-tires div,.j-vehicle,.j-power,.j-cabin',
+      '车辆示意与读数',
+      'stack',
+      '车图等比放置，胎压按左右前后轮定位，异常增加文字。',
+      '避免拉伸图像或颠倒轮位',
+      '离线数据与车型联动，低压警示不能只靠颜色',
+    );
+    add(
+      'journey.meter',
+      '.j-meter,.j-health',
+      '状态进度',
+      'bar',
+      '保养按已用天数除以周期，上限 100%。充电上限独立表达。',
+      '过期项目需要独立识别',
+      '核对 M6 两项过期，条形不越界',
+    );
+    add(
+      'journey.map',
+      '.j-map',
+      '位置示意',
+      'map',
+      '窄屏地图在上，容器 ≥ 720 时与站点信息并列。',
+      '地图范围与选中站点一起查看',
+      '示意地图无实时定位、导航或车辆位置发送',
+    );
+    add(
+      'journey.tabs',
+      '.j-tabs,.j-tabs button,.j-period button',
+      '状态分页',
+      'channel',
+      '局部等高标签，状态与温控使用下划线，报告使用分段选项。',
+      '同级切换不增加返回层级',
+      '切换标签后返回上级页面',
+    );
+    add(
+      'journey.action',
+      '.j-foot,.j-foot button',
+      '流程操作栏',
+      'control',
+      '底部独立避让，每项最大宽 204，双按钮间距 12。',
+      '保持主操作稳定，避免随内容滚走',
+      '滚动到底可见末项，未实测提交仅本地提示',
+      'touch',
+    );
+    add(
+      'journey.picture',
+      '.journey .j-banner,.journey .j-car',
+      '真机素材',
+      'image',
+      '按源图比例完整显示，避免固定宽高造成裁切。',
+      '保留车型、内饰和配置差异',
+      '切车型后底图与车型名称匹配',
+    );
+    add(
+      'journey.grid',
+      '.j-grid,.j-grid button,.j-parts,.j-pair',
+      '局部网格',
+      'grid',
+      (el) =>
+        el.closest('.j-grid')
+          ? '局部 ' + el.closest('.j-grid').style.getPropertyValue('--n') + ' 等列，间距 9。'
+          : '容器 ≥ 720 用两栏，沟槽 20，最大宽 1024。其余单列。',
+      '项目组独立于系统基准栅格',
+      '改变尺寸后保留选择，检查文字与热区',
+    );
+    add(
+      'journey.row',
+      '.j-row,.journey summary,.journey button',
+      '详情行与操作',
+      'row',
+      '标题在前，值靠尾部且宽度 ≤ 68%，带箭头项可点击。',
+      '兼容长型号、费用和状态说明',
+      '核对长文本换行、返回路径及未实测动作的预览提示',
+    );
+    add(
+      'journey.card',
+      '.j-card,.j-empty,.j-body,.j-flow',
+      '详情内容',
+      'stack',
+      '阅读流最大宽 560。图文、时段与保养组在 720 起可并排。',
+      '保持表单单列，给并行比较保留空间',
+      '空状态、离线与有效内容分别检查，末项不被底栏覆盖',
+    );
     add(
       'car.switch',
       '.garage-trigger,.vehicle-option,.vehicle-option img',
@@ -154,7 +306,7 @@
       '.book-service,.booking button',
       '维保预约',
       'control',
-      '展示四类服务项目，仅本地选择',
+      '四类项目 → 日期与时段 → 联系人及描述，本地校验',
       '区分服务项目选择与预约提交',
       '退出不创建订单',
     );

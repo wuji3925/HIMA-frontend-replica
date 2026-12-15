@@ -64,7 +64,7 @@ function feed() { return `<div class="feed-grid"><div class="feed-column">${feed
 function recommend() { return `<div class="recommend-content"><div class="discover-promo">${search()}${carousel()}${quickActions()}</div>${brands()}${feed()}</div>`; }
 function post(name,copy,index) { return `<article class="post"><div class="post-author"><span class="avatar-placeholder">${svg('people')}</span><strong>${name}</strong><button class="follow" aria-pressed="false">关注</button></div><p class="post-copy">${copy}</p><span class="post-topic">#${index?'智界R7':'爱车随手拍'}</span><div class="post-gallery${index?' single':''}">${Array.from({length:index?1:3},()=>'<span class="media-placeholder"></span>').join('')}</div><div class="post-footer"><span>刚刚</span><div><span>${svg('eye')}浏览</span><button class="like" aria-pressed="false">${svg('thumb')}赞</button><button class="save" aria-pressed="false">${svg('star')}收藏</button><button>${svg('comment')}评论</button></div></div></article>`; }
 function moments() { return `${brands('最新')}<div class="posts">${post('Vivi','偶然在路上遇见温柔落日，停下脚步，拍下问界M7的侧影。漫天霞光倾泻而下，给车身镀上一层暖金色光晕，柔和的光影勾勒出舒展流畅的车身线条，沉稳大气的…',0)}${post('雾中期盼','【求助】27 款智界 R7 到底上不上 L3？准车主纠结到失眠<br>最近准备冲 27 款 R7，续航升级、HUD 补齐、座椅…',1)}${post('官方资讯','敢这？？<br>预订智界RX → 链接',1)}</div>`; }
-function plaza() { return `<div class="plaza-content">${search()}<div class="brand-cards">${['智界','享界','尊界','尚界','问界','购车攻略'].map((n,i)=>`<button>${img(`brand-${[1,2,3,4,0,5][i]}`,n)}<span>${n}</span></button>`).join('')}</div>${sectionTitle('热门活动')}<div class="activities">${['分享鸿蒙智行用车体验（9月）','华为家充桩，居家便捷充电','金秋焕新'].map((t,i)=>`<article class="activity">${img(`activity-${i}`,t)}<div><p>${t}</p><small>${['09月01日','08月24日','08月27日'][i]}</small><footer><span>◉◉ ${[3306,3574,1268][i]}人报名</span><button>立即报名</button></footer></div></article>`).join('')}</div>${sectionTitle('热门话题')}<div class="topic-list">${['金秋出行游记','小艺真香时刻','爱车随手拍','华为Mate XT2','华为家充桩','我的V8提车日记'].map((t,i)=>`<button># ${t}<small>${i+1}.0w次参与</small></button>`).join('')}</div>${sectionTitle('视频图集')}${img('feed-m8','车主图集','plaza-image')}</div>`; }
+function plaza() { return `<div class="plaza-content">${search()}<div class="brand-cards">${['智界','享界','尊界','尚界','问界','购车攻略'].map((n,i)=>`<button>${img(`brand-${[1,2,3,4,0,5][i]}`,n)}<span>${n}</span></button>`).join('')}</div>${sectionTitle('热门活动')}<div class="activities">${['双12年终回馈','华为家充桩，居家便捷充电','金秋焕新'].map((t,i)=>`<article class="activity">${i?img(`activity-${i}`,t):'<img src="./assets/journeys/event.webp" alt="双12年终回馈">'}<div><p>${t}</p><small>${['12月03日','08月24日','08月27日'][i]}</small><footer><span>◉◉ ${[3306,3574,1268][i]}人报名</span><button>立即报名</button></footer></div></article>`).join('')}</div>${sectionTitle('热门话题')}<div class="topic-list">${['我和智界三周年的故事','小艺真香时刻','爱车随手拍','华为Mate XT2','华为家充桩','我的V8提车日记'].map((t,i)=>`<button># ${t}<small>${i+1}.0w次参与</small></button>`).join('')}</div>${sectionTitle('视频图集')}${img('feed-m8','车主图集','plaza-image')}</div>`; }
 function collection() { return `<div class="collection-content"><div class="collection-intro"><p>尊界 S800 <em>Grand Design</em></p><h2>典 藏 大 观</h2><p>立即定购 享多重购车权益</p><button>立即定购 ›</button></div>${img('collection-car','尊界S800','collection-car')}<section class="collection-spec"><h2>参数配置</h2><div><strong>尊界 S800 Grand Design 典藏大观</strong><p>¥ 138.8万起</p><p>· 臻奢设计主题<br>· 全新一代超级途灵平台<br>· 全新一代全车身融合感知系统</p></div></section><section class="collection-story"><h2>见证不凡之旅</h2>${img('collection-car','尊界典藏')}<h2>以匠心，敬不凡</h2><p>每一处细节，皆为典藏。</p></section></div><div class="collection-actions"><button>预约试驾</button><button>立即定购</button></div>`; }
 function productRail() { return `<div class="product-rail" data-horizontal>${['product-m7','product-m8','product-m9','product-m7'].map((n,i)=>`<button aria-label="M${i+7}专属">${img(n,'车型专属')}</button>`).join('')}</div>`; }
 function products(promo=false) { const list=[['product-etc1','隐藏式内置ETC V9/Z7…','499'],['product-etc2','隐藏式内置ETC M9/M…','499'],['product-charger','华为家充桩 7kW','3800'],['product-ads','ADS 高阶功能包', '720']]; if(promo)list.unshift(...list.splice(2)); return `<div class="products">${list.map(([photo,title,price])=>`<article class="product">${img(photo,title)}<p>${title}</p><span>¥${price}</span></article>`).join('')}</div>`; }
@@ -81,33 +81,45 @@ screen.append(host,nav);
 // Private r06 references E1386/E1396 show current-first ordering independent of default.
 // All vehicle values here are fictional. Never send a command or persist a selection.
 const garage=[
-  {model:'问界M8纯电Max+',range:303,charge:57,temp:20.5,odo:1200,days:240,image:asset('car-model')},
-  {model:'问界M8纯电Ultra',range:420,charge:78,temp:25,odo:8600,days:90,image:'./assets/device-20261102/car-model.png',default:true}
+  {model:'问界M8纯电Max+',range:303,charge:57,temp:20.5,odo:1060,days:84,image:'./assets/journeys/max.webp'},
+  {model:'问界M8纯电Ultra',range:420,charge:78,temp:25,odo:124,days:90,image:'./assets/journeys/ultra.webp',default:true},
+  {model:'问界M6增程Ultra',managed:true,image:'./assets/journeys/m6.webp',range:null,charge:null,temp:25,odo:0,days:0}
 ];
 function paintVehicle(){
   const v=garage[0],car=pages.get('car'),service=pages.get('service');
   if(car){
+    const list=car.querySelector('.settings-list');
+    if(!list.querySelector('[data-managed]')){
+      const holder=document.createElement('div');
+      holder.innerHTML=settings([['行车报告','book'],['充电统计','bolt'],['车辆软件版本','gear']]);
+      for(const el of holder.querySelectorAll('button')){el.dataset.managed='';list.append(el)}
+    }
+    list.querySelectorAll('[data-managed]').forEach(el=>el.hidden=!v.managed);
     car.querySelector('.garage-trigger').textContent=v.model+' ▾';
-    car.querySelector('.range strong').textContent=v.range;
-    car.querySelector('.range p').textContent='电量 '+v.charge+'%';
-    car.querySelector('.range i b').style.width=v.charge+'%';
-    car.querySelector('.info-stack section:last-child small').textContent=v.charge+'% · 未充电';
+    car.querySelector('.range strong').textContent=v.range??'--';
+    car.querySelector('.range p').textContent='电量 '+(v.charge??'--')+'%';
+    car.querySelector('.range i b').style.width=(v.charge||0)+'%';
+    car.querySelector('.info-stack section:last-child small').textContent=(v.charge??'--')+'% · '+(v.managed?'未知':'未充电');
     car.querySelector('.temperature strong').textContent=v.temp.toFixed(1);
     const photo=car.querySelector('.car-model>img');
-    photo.dataset.legacyMedia='garage';photo.src=v.image;photo.alt=v.model+' 示意图';
-    car.querySelector('.car-caption').firstChild.textContent='车辆不在线 · 示例 '+(v.default?'09/12 16:20':'03/10 18:30')+' ';
-    car.querySelector('.door-pill').innerHTML='<i></i>'+(v.default?'车窗未关':'车门未关');
+    photo.dataset.legacyMedia='garage';photo.src=v.image;photo.alt=v.model;
+    car.querySelector('.climate>small').textContent=v.managed?'车内温度: --':'车内温度: 23.3°C';
+    car.querySelector('.info-stack section:first-child small').textContent=v.managed?'-- · 停泊中':'1064km · 停泊中';
+    for(const item of car.querySelectorAll('.settings-item:not([data-managed])')) item.hidden=v.managed&&item.textContent.includes('智慧场景');
+    car.querySelector('.car-caption').firstChild.textContent='车辆不在线 · 示例 '+(v.managed?'02/04 10:32':v.default?'09/23 16:20':'03/24 18:53')+' ';
+    car.querySelector('.door-pill').innerHTML='<i></i>'+(v.managed?'胎压异常':v.default?'车窗未关':'车门未关');
     car.querySelectorAll('.control')[2].classList.toggle('selected',!!v.default);
   }
   if(service){
+    service.querySelector('.maintenance').classList.toggle('overdue',!!v.managed);
     service.querySelector('.odo').textContent=v.odo.toLocaleString('en-US')+' km';
-    service.querySelector('.due').textContent='剩余 '+(20000-v.odo).toLocaleString('en-US')+' km / '+v.days+' 天';
-    service.querySelector('.progress-track i').style.width=v.odo/200+'%';
+    service.querySelector('.due').textContent=v.managed?'2 个零部件待检查保养':'剩余 '+(20000-v.odo).toLocaleString('en-US')+' km / '+v.days+' 天';
+    service.querySelector('.progress-track i').style.width=(v.managed?100:v.odo/200)+'%';
   }
 }
-function setupVehiclePage(page,id){
+function setupVehiclePage(page){
   paintVehicle();
-  const trigger=page.querySelector(id==='car'?'.garage-trigger':'.book-service');
+  const trigger=page.querySelector('.garage-trigger');
   const scrim=document.createElement('div');
   scrim.className='owner-panel';scrim.hidden=true;page.append(scrim);
   function close(){
@@ -117,20 +129,12 @@ function setupVehiclePage(page,id){
   page.closeOwnerPanel=close;
   trigger.onclick=()=>{
     if(!scrim.hidden){close();return;}
-    if(id==='car'){
-      scrim.innerHTML='<div class="owner-list">'+garage.map((v,i)=>`<button class="vehicle-option" aria-pressed="${!i}"><img data-legacy-media="garage" src="${v.image}" alt=""><span>${v.model} ${v.default?'<em>默认</em>':''}<small>授权我的车辆</small></span></button>`).join('')+'</div>';
+
+      scrim.innerHTML='<div class="owner-list">'+garage.map((v,i)=>`<button class="vehicle-option" aria-pressed="${!i}">${v.image?`<img data-legacy-media="garage" src="${v.image}" alt="">`:'<b class="model-code">M6</b>'}<span>${v.model} ${v.default?'<em>默认</em>':''}<small>${v.managed?'我管理的车辆':'授权我的车辆'}</small></span></button>`).join('')+'</div>';
       scrim.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
         garage.unshift(...garage.splice(i,1));paintVehicle();close();
         page.querySelector('.plain-scroll').scrollTop=0;trigger.focus({preventScroll:true});
       });
-    }else{
-      scrim.innerHTML=`<div class="owner-list booking"><strong>维保预约</strong><p>${garage[0].model}</p><p>选择服务项目</p><div>${['保养','机电','钣喷','美容'].map(n=>'<button aria-pressed="false">'+n+'</button>').join('')}</div><p class="booking-note">仅供演示，不会提交预约</p><button class="booking-close">关闭</button></div>`;
-      scrim.querySelectorAll('button[aria-pressed]').forEach(b=>b.onclick=()=>{
-        for(const item of b.parentElement.children)item.setAttribute('aria-pressed',String(item===b));
-        scrim.querySelector('.booking-note').textContent=b.textContent+' · 预约预览，未提交';
-      });
-      scrim.querySelector('.booking-close').onclick=close;
-    }
     scrim.hidden=false;trigger.setAttribute('aria-expanded','true');
     page.querySelector('.plain-scroll').inert=true;
     scrim.scrollTop=0;
@@ -143,11 +147,8 @@ function createPage(id) {
   const isChannel=!!channels[id];
   page.innerHTML=`<header class="app-header">${status()}<div class="title-bar">${isChannel?`<div class="channel-tabs" role="tablist">${channels[id].map((title,i)=>`<button class="channel-tab" data-channel="${i}" role="tab">${title}</button>`).join('')}</div>`:`<h1>${id==='car'?'<button class="garage-trigger" aria-expanded="false">问界M8纯电Max+ ▾</button>':names[id]}</h1>${id==='car'?'<span class="compact-alert"><i></i>1项</span>':''}`}<div class="header-tools">${id==='mine'?tool('qr','个人二维码'):''}${tool(id==='discover'?'plus':id==='select'?'menu':'scan',id==='select'?'全部分类':id==='discover'?'发布':'扫一扫',id==='select'?'data-category':'')}${tool(id==='select'?'search':'bell',id==='select'?'搜索':'消息')}</div></div></header>${isChannel?`<div class="tab-viewport"><div class="tab-track">${(id==='discover'?[recommend,moments,plaza,collection]:[()=>shop(0),()=>shop(1),()=>shop(2),()=>shop(3)]).map((render,i)=>`<section class="tab-panel" role="tabpanel" data-panel="${i}"><div class="scroll-content">${render()}</div><div class="panel-loader" hidden><span class="loading-ring"></span><span>正在加载…</span></div></section>`).join('')}</div></div>`:`<div class="plain-scroll"><div class="scroll-content">${({car,service,mine})[id]()}</div></div>`}`;
   host.append(page); pages.set(id,page);
-  if(id==='car'||id==='service')setupVehiclePage(page,id);
-  if(id==='mine')page.querySelector('.shortcuts button').onclick=()=>{
-    switchMain('car');
-    if(state.carReady)pages.get('car').querySelector('.garage-trigger').click();
-  };
+  if(id==='car')setupVehiclePage(page);
+  if(id==='service')paintVehicle();
   const collectionToolbar=page.querySelector('.collection-actions');
   if(collectionToolbar) {page.append(collectionToolbar);collectionToolbar.hidden=state.channel.discover!==3;}
   if(id==='car') page.querySelector('.car-placeholder>svg').outerHTML=img('car-placeholder','车辆资源未下载');
@@ -367,7 +368,7 @@ document.querySelector('#previousButton').addEventListener('click',()=>pages.get
 document.querySelector('#nextButton').addEventListener('click',()=>pages.get(state.main).setChannel?.(state.channel[state.main]+1));
 document.addEventListener('keydown',event=>{
   if(event.key==='Escape'){closeLayer();return;}
-  if(layer||/INPUT|TEXTAREA/.test(event.target.tagName))return;
+  if(window.HimaRoutes?.active()||layer||/INPUT|TEXTAREA/.test(event.target.tagName))return;
   if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();pages.get(state.main).setChannel?.(state.channel[state.main]+(event.key==='ArrowRight'?1:-1));}
   if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();activeScroller()?.scrollBy({top:event.key==='ArrowDown'?260:-260,behavior:reducedMotion?'instant':'smooth'});}
 });
