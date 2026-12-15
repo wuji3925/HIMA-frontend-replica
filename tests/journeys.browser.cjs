@@ -31,7 +31,9 @@ const pw = require(process.env.PLAYWRIGHT_CORE),
     await at('drive');
     await reset();
     await service('智选购车');
+    await go('show:1');
     await go('show:2');
+    await go('edition');
     await go('config');
     await go('color:1');
     await go('configTab:1');

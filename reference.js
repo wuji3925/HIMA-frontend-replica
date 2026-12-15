@@ -52,17 +52,23 @@ function search() { return `<button class="search-field" aria-label="搜索">${s
 function sectionTitle(title) { return `<div class="section-title"><span>${title}</span><button class="more" data-category>${'更多'} ${svg('chevron')}</button></div>`; }
 function brands(first='全部') { return `<div class="brand-filter"><div class="brand-options" data-horizontal>${[first,'V800','G9','RX','S800','H5','M6','M8','M9'].map((name,i)=>`<button class="brand${i===0?' active':''}" aria-pressed="${i===0}">${name}</button>`).join('')}</div><div class="filter-tools">${tool('sort','内容排序')}${tool('grid','切换列表布局','data-layout')}</div></div>`; }
 function carousel() { return `<div class="banner-carousel" data-horizontal><div class="banner-track">${['discover-banner','discover-banner-2'].map(n=>img(n,'鸿蒙智行活动')).join('')}</div></div>`; }
-function quickActions() { return `<div class="quick-rail" data-horizontal>${[['quick-order','立即定购'],['quick-ota','升级尝鲜'],['quick-hot','热门活动'],['quick-ai','智能助手'],['quick-order','体验中心']].map(([image,label])=>`<button class="quick-action">${img(image,label)}<span>${label}</span></button>`).join('')}</div>`; }
+function quickActions() {
+  const labels=['立即购车','官方公告','热门活动','智能助手','体验中心','升级尝鲜'];
+  return `<div class="quick-rail" data-horizontal>${labels.map((label,i)=>{
+    const icon=i<4?`<img src="./assets/original/quick${i}.webp" alt="${label}">`:img(i===4?'quick-order':'quick-ota',label);
+    return `<button class="quick-action">${icon}<span>${label}</span></button>`;
+  }).join('')}</div>`;
+}
 const feedData = [
-  ['feed-launch','鸿蒙智行新车登场，马上分享','官方活动…','264'],
+  ['feed-launch','App功能介绍第23期：动态箭头寻车','官方产品经理','21'],
   ['feed-charge','出门在外充电，遇到大太阳暴晒或者下雨天…','一路清宁','10'],
   ['feed-autumn','今年车险续保不纠结！寻界旅途线上…','花椒大熊','6'],
   ['feed-m8','开问界M8接娃一个月，被同事夸了好几次…','一颗小透明','5'],
   ['feed-black','M6纯电上高速，续航打七折，我实测出来的…','咸鱼不想卷','7'],
 ];
-function feedCard(item,index) { const [photo,title,user,count]=item; return `<article class="feed-card" data-brand="${index%3}">${img(photo,title)}<div class="feed-body"><p>${title}</p><div class="feed-meta"><span><i class="mini-avatar"></i>${user}<b>M6</b></span><button class="like" aria-label="点赞" aria-pressed="false">${svg('thumb')}<span>${count}</span></button></div></div></article>`; }
+function feedCard(item,index) { const [photo,title,user,count]=item; return `<article class="feed-card" data-brand="${index%3}" ${photo==='notice'?'data-article-id="notice"':''}>${photo==='notice'?'<img src="./assets/original/thumb.webp" alt="2026年积分到期提醒">':img(photo,title)}<div class="feed-body"><p>${title}</p><div class="feed-meta"><span><i class="mini-avatar"></i>${user}<b>${photo==='feed-launch'||photo==='notice'?'官方':'M6'}</b></span><button class="like" aria-label="点赞" aria-pressed="false">${svg('thumb')}<span>${count}</span></button></div></div></article>`; }
 function topicsCard() { return `<article class="topics-card"><strong>推荐话题 <small>更多 ›</small></strong>${['我与鸿蒙智行…','暑期出行日记','爱车的七夕仪式感','我的爱车最懂我','灵感智旅还能这么…'].map((t,i)=>`<p># ${t}<small>${i+1}.2w次参与</small></p>`).join('')}<button data-topics>↻ 我也发一条</button></article>`; }
-function feed() { return `<div class="feed-grid"><div class="feed-column">${feedCard(feedData[0],0)}${feedCard(feedData[2],2)}${feedCard(feedData[4],1)}${feedCard(feedData[0],0)}</div><div class="feed-column">${feedCard(feedData[1],1)}${feedCard(feedData[3],0)}${topicsCard()}${feedCard(feedData[2],2)}</div></div>`; }
+function feed() { return `<div class="feed-grid"><div class="feed-column">${feedCard(feedData[0],0)}${feedCard(feedData[2],2)}${feedCard(feedData[4],1)}${feedCard(['notice','2026年积分到期提醒','官方资讯','251'],0)}</div><div class="feed-column">${feedCard(feedData[1],1)}${feedCard(feedData[3],0)}${topicsCard()}${feedCard(feedData[2],2)}</div></div>`; }
 function recommend() { return `<div class="recommend-content"><div class="discover-promo">${search()}${carousel()}${quickActions()}</div>${brands()}${feed()}</div>`; }
 function post(name,copy,index) { return `<article class="post"><div class="post-author"><span class="avatar-placeholder">${svg('people')}</span><strong>${name}</strong><button class="follow" aria-pressed="false">关注</button></div><p class="post-copy">${copy}</p><span class="post-topic">#${index?'智界R7':'爱车随手拍'}</span><div class="post-gallery${index?' single':''}">${Array.from({length:index?1:3},()=>'<span class="media-placeholder"></span>').join('')}</div><div class="post-footer"><span>刚刚</span><div><span>${svg('eye')}浏览</span><button class="like" aria-pressed="false">${svg('thumb')}赞</button><button class="save" aria-pressed="false">${svg('star')}收藏</button><button>${svg('comment')}评论</button></div></div></article>`; }
 function moments() { return `${brands('最新')}<div class="posts">${post('Vivi','偶然在路上遇见温柔落日，停下脚步，拍下问界M7的侧影。漫天霞光倾泻而下，给车身镀上一层暖金色光晕，柔和的光影勾勒出舒展流畅的车身线条，沉稳大气的…',0)}${post('雾中期盼','【求助】27 款智界 R7 到底上不上 L3？准车主纠结到失眠<br>最近准备冲 27 款 R7，续航升级、HUD 补齐、座椅…',1)}${post('官方资讯','敢这？？<br>预订智界RX → 链接',1)}</div>`; }

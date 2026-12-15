@@ -57,10 +57,16 @@ const pw = require(process.env.PLAYWRIGHT_CORE),
             [id, n],
           );
           if (over > 1) console.log(file, id, over);
-          let key = id + n,
-            ref = ev.match(/E(\d+)/)[1];
+          const key = id + n;
           if (!i) {
-            fs.copyFileSync(require('path').join(process.env.REF_DIR, ref + '.png'), ref + '.png');
+            const path = require('node:path');
+            const local = {
+              arrow: '../../output/device-research/20261102_hima/screenshots/DET-01_01_article.png',
+              legacy: '../../hima-web-demo/assets/original/142.jpg',
+            }[id];
+            const source = local || path.join(process.env.REF_DIR, ev.match(/E(\d+)/)[1] + '.png');
+            const ref = 'source-' + path.basename(source);
+            fs.copyFileSync(source, ref);
             html +=
               '<h2>' +
               ev +
@@ -69,16 +75,16 @@ const pw = require(process.env.PLAYWRIGHT_CORE),
               ' ' +
               n +
               '</h2><section>' +
-              [ref, key + 0, key + 2, key + 3, key + 1]
+              [ref, ...[0, 2, 3, 1].map((index) => key + index + '.png')]
                 .map(
                   (v, k) =>
                     '<figure><figcaption>' +
                     ['真机', '原版', 'iOS', '安卓', '鸿蒙展开屏'][k] +
                     '</figcaption><a href="' +
                     v +
-                    '.png"><img loading=lazy src="' +
+                    '"><img loading=lazy src="' +
                     v +
-                    '.png"></a></figure>',
+                    '"></a></figure>',
                 )
                 .join('') +
               '</section>';

@@ -318,16 +318,6 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
           row('华为家充桩', '', 'home'),
       ),
   );
-  add(
-    'guideArticle',
-    '详情',
-    2476,
-    () =>
-      art('guideArticle', '智能充电服务') +
-      '<h3>鸿蒙智行智能充电服务（2026年11月28日更新）</h3>' +
-      row('官方充电小顾问', '已关注') +
-      foot('查询附近充电站', 'stationMap'),
-  );
   const bills = [
     ['2026/08/23 16:58:56', '22.02', '25.44', '456'],
     ['2026/08/07 20:43:36', '43.75', '31.68', '425'],
@@ -634,30 +624,6 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
           ['官方活动福利官', '11/30', 'stop'],
         ]),
       ),
-  );
-  add(
-    'announcements',
-    '官方公告',
-    1721,
-    () =>
-      art('announcement', '官方公告') +
-      card(
-        row('2026年积分到期提醒', '', 'noticeDetail') +
-          row('【防诈骗指南必看】我的车被“召回”了？') +
-          row('鸿蒙智行无忧服务包'),
-      ),
-  );
-  add(
-    'noticeDetail',
-    '详情',
-    1723,
-    () =>
-      art('pointsNotice', '2026年积分到期提醒') +
-      card(
-        row('官方资讯', '已关注') +
-          '<h3>2026年积分到期提醒</h3><p>部分鸿蒙智行积分将于 2026 年 12 月 31 日到期。可在我的积分中查看。</p>',
-      ) +
-      foot('去看看', 'points'),
   );
   function mount(node, d, id) {
     const search = node.querySelector('.cp-input');

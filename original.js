@@ -1,0 +1,636 @@
+// Layout and copy from DET-01 and r07. Only illustrations and media come from image crops.
+window.HimaOriginal = (() => {
+  const src = (name) => './assets/original/' + name + '.webp';
+  const image = (name, alt = '') => '<img src="' + src(name) + '" alt="' + alt + '" draggable="false">';
+  const button = (go, content, cls = '') =>
+    '<button class="' + cls + '" data-go="' + go + '">' + content + '</button>';
+  const share =
+    '<button aria-label="分享" data-go="stop"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="17" cy="4" r="2.5"/><circle cx="4" cy="20" r="2.5"/><circle cx="22" cy="20" r="2.5"/><path d="m6 18 9-12M7 20h12"/></svg></button>';
+  const escape = (t) => {
+    const el = document.createElement('span');
+    el.textContent = t;
+    return el.innerHTML;
+  };
+  const badge = (label) => '<i class="o-badge" data-label="' + label + '">' + label + '</i>';
+  const author = (name, icon, tag = '官方', on = true) =>
+    '<div class="o-author">' +
+    image(icon) +
+    name +
+    badge(tag) +
+    '<button data-follow aria-pressed="' +
+    on +
+    '">' +
+    (on ? '已关注' : '关注') +
+    '</button></div>';
+  const community =
+    '四季行路，记录我和智界R7这一年\n每天80公里的通勤路，从家车位到公司车位，全程交给乾崑智驾，早高峰的疲惫、下雨天的慌乱，都被稳稳接住。\n一次路口盲区窜出的闯红灯电瓶车，AEB一脚刹停的瞬间，我真切懂了什么叫“安心”。\n这一年，我们也跑遍了川西的四季：\n春看松坪沟的新绿，夏等理小路的日照金山，秋吸朴雅的负氧离子，冬踩甘海子的皑皑白雪。\n山路、隧道、雨雾雪夜，它都能从容驾驶；K歌、按摩、语音控制，旅途永远有松弛感。\n从ADS 3.3到5.0，它在成长，我们的故事也在继续。\n下一年，还要去更远的地方，看更美的风景✨';
+  const sampleComments = [
+    ['hid74612532', '', '收点积分购买充电桩', '23:10', '广东', 0],
+    ['ccnk', '', '收 etc', '22:22', '广东', 1],
+    ['熊熊宝宝巴士', 'Z7T', '买的高阶智驾包为什么没积分', '18:42', '云南', 2],
+    ['依韵', 'R7', '收天麦K哥', '15:42', '广东', 0],
+    ['小夏', 'M9', '还没付款积分没了', '15:22', '山东', 4],
+  ];
+  function comments(key) {
+    let rows = '';
+    if (key === 'noticeDetail')
+      rows = sampleComments
+        .map(
+          ([name, car, copy, at, region, pic], i) =>
+            '<div class="o-reply">' +
+            image('user' + pic) +
+            '<div><div class="o-by">' +
+            name +
+            (car ? badge(car) : '') +
+            '<button data-like aria-label="点赞评论" aria-pressed="false">' +
+            svg('thumb') +
+            '<span>' +
+            (i > 2 ? '1' : '赞') +
+            '</span></button></div><p>' +
+            copy +
+            '</p><small>昨天 ' +
+            at +
+            '　' +
+            region +
+            '</small></div></div>',
+        )
+        .join('');
+    else if (key === 'post') rows = '<div class="o-empty">' + image('empty') + '没有评论</div>';
+    else rows = '<div class="o-unavailable">当前样本未收录评论正文</div>';
+    return '<section class="o-comments"><h2>评论</h2>' + rows + '</section>';
+  }
+  const articles = {
+    arrow: {
+      ref: 0,
+      hero: 'arrow',
+      title: 'App功能介绍第23期：动态箭头寻车',
+      summary: 'App新增动态箭头寻车功能，手机靠近车辆1km自动触发，快来体验>>',
+      by: ['官方产品经理', 'author'],
+      counts: [21, 10, 28],
+      body: () =>
+        '<div class="o-copy"><p>在大型停车场或陌生路段，找车最怕方向认不清。鸿蒙智行App新增<strong>动态箭头寻车</strong>功能，用箭头实时指路，帮你更快找到爱车。</p><p><strong>功能说明：</strong>车辆处于P档，手机位置权限开启，距离车辆小于1km时即可自动触发，跟着箭头指引就能快捷找车。</p><img src="./assets/device-20261102/article-body.png" alt="车辆位置入口"></div>',
+    },
+    noticeDetail: {
+      ref: 1723,
+      hero: 1723,
+      title: '2026年积分到期提醒',
+      by: ['官方资讯', 'news'],
+      counts: [251, 115, 747],
+      body: () =>
+        button('points', image('notice', '2026年积分到期提醒，去查看我的积分'), 'o-poster') +
+        '<div class="o-shopping">' +
+        image('shopping', '积分购物与积分充电步骤') +
+        '<button aria-label="去购物" data-shop></button></div>',
+    },
+    post: {
+      ref: 1759,
+      by: ['杰妮', 'r7', 'R7', false],
+      body: () =>
+        '<p class="o-post">' +
+        community +
+        '</p><div class="o-media-gap" role="img" aria-label="原图中未显示的帖子媒体"></div>' +
+        button('topic', '#我和智界三周年的故事', 'o-topic') +
+        '<p class="o-time">刚刚　四川　0 次浏览</p>',
+    },
+    ota: {
+      ref: 1744,
+      hero: 1744,
+      title: '【常用常新】鸿蒙智行OTA 智界全系旗舰功能说明（2026年9月）',
+      summary: '涉及车型：智界全系（V9/R7/S7）',
+      by: ['OTA资讯特派员', 'ota', '官方', false],
+      counts: [151, 147, 2545],
+      body: () =>
+        '<div class="o-ota-gap"></div><span class="o-topic">#OTA常用常新体验报告</span><p class="o-time">09/25 09:00　广东　12.8w 次浏览</p>' +
+        image('ota1', '地图与充电站功能更新'),
+    },
+    guideArticle: {
+      ref: 2476,
+      hero: 2476,
+      title: '鸿蒙智行智能充电服务（2026年11月28日更新）',
+      summary: 'App所有站点均可使用积分充电，积分可全额抵扣充电费。',
+      by: ['官方充电小顾问', 'charge'],
+      counts: [6175, 6523, 5605],
+      body: () =>
+        button('stationMap', '查询附近充电站', 'o-query') +
+        '<div class="o-charge-gap"></div>' +
+        image('charging', '充电服务覆盖') +
+        '<h3>1. 使用华为家充桩，App预约充电</h3><p>在家也可使用华为家充桩，App预约谷电充电，稳定便充养护电池。</p>' +
+        button('stop', '立即使用华为家充桩', 'o-query') +
+        '<h3>2. 开通信用支付，充电免预充值</h3><p>App所有充电站均可使用积分充电，将积分使用设置为首位，即可全额抵扣充电费。</p>' +
+        button('stop', '开通信用支付', 'o-query'),
+    },
+    excerpt: {
+      ref: 0,
+      body: (d) =>
+        '<p class="o-post">' + escape(d.excerpt.title) + '</p><img alt="原卡片配图" src="' + d.excerpt.photo + '">',
+    },
+  };
+  function reader(key, d) {
+    const { hero, title, summary, by, body, counts = [] } = articles[key];
+    const actions = ['like', 'save', 'comments']
+      .map(
+        (type, i) =>
+          '<button data-' +
+          type +
+          ' aria-label="' +
+          ['点赞', '收藏', '查看评论'][i] +
+          '" ' +
+          (i === 2 ? '' : 'aria-pressed="false"') +
+          '>' +
+          svg(['thumb', 'star', 'comment'][i]) +
+          '<span>' +
+          (counts[i] || ['赞', '收藏', '评论'][i]) +
+          '</span></button>',
+      )
+      .join('');
+    return (
+      '<div class="o-reader">' +
+      (hero ? '<div class="o-cover">' + image(hero, title) + '</div>' : '') +
+      '<section class="o-paper">' +
+      (title ? '<h1>' + title + '</h1>' : '') +
+      (summary ? '<div class="o-deck">' + summary + '</div>' : '') +
+      (by ? author(...by) : '<div class="o-author">' + escape(d.excerpt.user) + '</div>') +
+      body(d) +
+      comments(key) +
+      '</section></div><footer class="o-footer"><div class="replica-article-actions"><button class="replica-write">写评论...</button>' +
+      actions +
+      '</div></footer>'
+    );
+  }
+  function mountReader(node, sc) {
+    sc.classList.add('replica-article-scroll');
+    const cover = sc.querySelector('.o-cover');
+    const update = () =>
+      node.classList.toggle(
+        'o-overlay',
+        !!cover && sc.scrollTop < cover.offsetHeight - node.querySelector('header').offsetHeight - 12,
+      );
+    sc.onscroll = update;
+    update();
+    node.querySelectorAll('[data-like],[data-save],[data-follow]').forEach(
+      (b) =>
+        (b.onclick = () => {
+          const next = b.getAttribute('aria-pressed') !== 'true';
+          b.setAttribute('aria-pressed', String(next));
+          const count = b.querySelector('span');
+          if (!count) b.textContent = next ? '已关注' : '关注';
+          else {
+            count.dataset.base ??= count.textContent;
+            count.textContent = next ? String((Number(count.dataset.base) || 0) + 1) : count.dataset.base;
+          }
+        }),
+    );
+    node.querySelector('[data-comments]').onclick = () => {
+      const section = sc.querySelector('.o-reply') || sc.querySelector('.o-comments');
+      const y = section.getBoundingClientRect().top - sc.getBoundingClientRect().top;
+      sc.scrollBy({
+        top:
+          (y * sc.clientWidth) / sc.getBoundingClientRect().width -
+          (cover ? node.querySelector('header').offsetHeight : 0),
+        behavior:
+          document.body.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion:reduce)').matches
+            ? 'instant'
+            : 'smooth',
+      });
+    };
+    node.querySelector('.replica-write').onclick = () => {
+      let form = node.querySelector('.replica-comment-form');
+      if (!form) {
+        form = document.createElement('form');
+        form.className = 'replica-comment-form';
+        form.innerHTML =
+          '<label>本页评论草稿<textarea aria-label="评论草稿" maxlength="300" placeholder="写下你的想法…"></textarea></label><button type="submit">保留草稿</button><button type="button">取消</button><p>仅本页演示，不会发布</p>';
+        node.append(form);
+        form.onsubmit = (e) => {
+          e.preventDefault();
+          form.hidden = true;
+          node.querySelector('.replica-write').textContent = form.querySelector('textarea').value.trim()
+            ? '草稿已保留'
+            : '写评论...';
+        };
+        form.querySelector('[type=button]').onclick = () => (form.hidden = true);
+      }
+      form.hidden = false;
+      form.querySelector('textarea').focus({ preventScroll: true });
+    };
+  }
+  function announcements() {
+    return (
+      '<div class="o-reader"><div class="o-cover">' +
+      image('1721', '官方公告') +
+      '</div><div class="o-paper"><h1>官方公告</h1><p>鸿蒙智行最新公告，随时关注</p><span>共560篇内容</span>' +
+      [
+        ['2026年积分到期提醒', '官方资讯', '15.5w浏览'],
+        ['【防诈骗指南第6期】我的车被“召回”了？', '安全小管家', '9.6w浏览'],
+        ['关于警惕冒用智界汽车名义实施“虚假召回”的提醒', '官方资讯', '392浏览'],
+      ]
+        .map(([title, name, n], i) =>
+          button(
+            i ? 'stop' : 'noticeDetail',
+            image('thumb' + (i ? i + 1 : '')) +
+              '<div>' +
+              title +
+              '<small>' +
+              (i === 1 ? '' : image('news')) +
+              name +
+              '<span>' +
+              n +
+              '</span></small></div>',
+            'o-news',
+          ),
+        )
+        .join('') +
+      '</div></div>'
+    );
+  }
+  const vehicles = [
+    [1900, '享界', 'V8', '享界 V8 家庭智慧旗舰MPV，31.98万起，享至高价值9.3万元权益'],
+    [1968, '问界', 'M7', '问界 新M7 幸福旗舰，即刻预订享购车权益'],
+    [1970, '问界', 'M8', '问界 新M8 家庭智慧旗舰SUV，即刻下定享多重购车权益'],
+    [142, '问界', 'M9', '问界 M9 领世而上，47.98万起，享至高12.5万元权益'],
+  ];
+  const selection = (list, selected) =>
+    list
+      .map(
+        ([label, index]) =>
+          '<button data-go="' +
+          (index == null ? 'stop' : 'show:' + index) +
+          '" aria-pressed="' +
+          (label === selected) +
+          '">' +
+          label +
+          '</button>',
+      )
+      .join('');
+  function showroom(d, legacy) {
+    const idx = legacy ? 3 : d.show;
+    const [ref, brand, model, alt] = vehicles[idx];
+    const brands = legacy
+      ? [['问界', 3], ['尊界'], ['享界', 0], ['智界'], ['尚界']]
+      : [['享界', 0], ['尚界'], ['智界'], ['尊界'], ['问界', 1]];
+    const models = !idx
+      ? [['V8', 0], ['G9'], ['S9'], ['S9T']]
+      : legacy
+        ? [['M9', 3], ['M6'], ['M7', 1], ['M8', 2], ['新M5']]
+        : [['M7', 1], ['M8', 2], ['M9', 3], ['M6'], ['M5']];
+    const order = idx === 2 ? 'edition' : 'stop';
+    const actions = button('drive', '预约试驾') + button(order, idx === 1 ? '立即预订' : '立即定购');
+    const hero =
+      '<section class="o-hero" style="--sky:url(' +
+      src('sky-' + ref) +
+      ');--base:url(' +
+      src('base-' + ref) +
+      ')"><div class="o-sky"><div class="o-brands">' +
+      selection(brands, brand) +
+      (legacy ? share : '') +
+      '</div><div class="o-models">' +
+      selection(models, model) +
+      '</div></div><div class="o-car">' +
+      image('car-' + ref, alt) +
+      '<button aria-label="' +
+      (idx === 1 ? '新车抢鲜看' : '产品详情') +
+      '" data-go="' +
+      (idx === 2 ? 'm8Detail' : 'stop') +
+      '"></button></div><div class="o-base"><div class="o-ctas">' +
+      actions +
+      '</div>' +
+      (idx === 1
+        ? ''
+        : '<button class="o-more" aria-label="查看购车权益"><svg viewBox="0 0 28 22" stroke="currentColor" stroke-width="1.5" fill="none"><path d="m4 5 10 6 10-6M4 11l10 6 10-6"/></svg></button>') +
+      '</div></section>';
+    const info =
+      idx === 0
+        ? image('v8-benefits', '享界 V8 购车权益') + image('v8-editions', '享界 V8 车型版本')
+        : idx === 3
+          ? image('m9-benefits', '问界 M9 购车权益')
+          : idx === 2
+            ? image('m8-benefits', '问界 新M8 车主权益')
+            : '';
+    const tools = [
+      ['车型配置表', '查看详情', 'series'],
+      ['金融试算器', '金融方案随心算', 'finance'],
+      ['购车攻略', '一文看懂全流程', 'guide'],
+      ['置换服务', '轻松置换无忧购', 'stop'],
+    ];
+    const detail =
+      '<section class="o-details">' +
+      info +
+      (idx === 0
+        ? '<h3>享界购车指南</h3><div class="o-guides">' +
+          button('guide', image('guide1') + '享界购车权益、置换权益、基础通用权益') +
+          button('guide', image('guide2') + '最新全国新能源汽车补贴政策汇总') +
+          '</div>'
+        : '') +
+      '<div class="o-tools">' +
+      tools
+        .map(([title, note, go], i) =>
+          button(
+            go,
+            '<i>' + ['▤', '％', '☷', '⇄'][i] + '</i><span>' + title + '<small>' + note + '</small></span>',
+          ),
+        )
+        .join('') +
+      '</div><h3>门店</h3>' +
+      button('stores', image('store', '华为门店')) +
+      '</section>';
+    return (
+      '<div class="o-show">' +
+      hero +
+      detail +
+      '</div><footer class="o-docked"><span>' +
+      brand +
+      ' ' +
+      model +
+      '</span>' +
+      actions +
+      '</footer>' +
+      (legacy
+        ? '<nav class="o-old-nav">' +
+          Object.entries(names)
+            .map(
+              ([id, label]) =>
+                '<button data-dest="' + id + '">' + navIcon(id) + (id === 'car' ? '购车' : label) + '</button>',
+            )
+            .join('') +
+          '</nav>'
+        : '')
+    );
+  }
+  function config(d) {
+    const tabs = ['车型', '电池', '外观', '内饰', '轮毂', '舒享选配', '科技选配'];
+    const colors = [
+      ['鎏金黑', '#393537'],
+      ['暖云白', '#eaeaea'],
+      ['星际蓝', '#3c4d68'],
+      ['瑞红', '#401820'],
+      ['天幕青', '#a2b8bc'],
+    ];
+    const wheels = ['20英寸十辐运动轮毂', '20英寸双十辐星耀轮毂', '21英寸多辐星辉轮毂', '21英寸辉耀轮毂'];
+    const tiles = d.configTab
+      ? wheels
+          .map((title, i) =>
+            button(
+              i === 0 ? 'wheel:1' : i === 3 ? 'wheel:0' : 'stop',
+              image('wheel' + (i + 1)) +
+                title +
+                '<small>' +
+                ['价格已包含', '¥6,000', '¥10,000', '¥10,000'][i] +
+                '</small>',
+              i === (d.wheel ? 0 : 3) ? 'chosen' : '',
+            ),
+          )
+          .join('')
+      : colors
+          .map(([label, c], i) =>
+            button(
+              i === 2 ? 'color:1' : i === 4 ? 'color:0' : 'stop',
+              '<i style="background:' +
+                c +
+                '"></i>' +
+                label +
+                '<small>' +
+                (i === 3 || i === 4 ? '¥8,000' : label ? '价格已包含' : '') +
+                '</small>',
+              i === (d.color ? 2 : 4) ? 'chosen' : '',
+            ),
+          )
+          .join('');
+    return (
+      '<div class="o-build"><div class="o-preview">' +
+      image(d.color ? 'blue' : 'cyan', d.color ? '星际蓝' : '天幕青') +
+      '</div><div class="o-options"><div class="o-tabs">' +
+      tabs
+        .map((t, i) =>
+          button(
+            i === 2 ? 'configTab:0' : i === 4 ? 'configTab:1' : 'stop',
+            t,
+            i === (d.configTab ? 4 : 2) ? 'chosen' : '',
+          ),
+        )
+        .join('') +
+      '</div><div class="o-tiles">' +
+      tiles +
+      '</div></div></div>' +
+      cost(d)
+    );
+  }
+  const money = (n) => '¥' + n.toLocaleString('en-US');
+  function cost(d, open = false) {
+    const total = 430800 - d.color * 8000 - d.wheel * 3000;
+    return (
+      '<footer class="o-cost">' +
+      button(
+        open ? 'back' : 'price',
+        '预计总价：<strong>' +
+          money(total) +
+          '</strong> <s>' +
+          money(total + (d.wheel ? 8000 : 15000)) +
+          '</s> ' +
+          (open ? '﹀' : '︿'),
+      ) +
+      button('stop', '下一步') +
+      '</footer>'
+    );
+  }
+  function price(d) {
+    const lines = [
+      ['车型', '问界 新M8 Max+ 纯电 六座 后驱', '¥419,800'],
+      ['电池', '100度电池包'],
+      ['外观', d.color ? '星际蓝' : '天幕青', d.color ? null : '¥8,000'],
+      ['内饰', '沙砾棕', '¥8,000'],
+      ['轮毂', d.wheel ? '20英寸十辐运动轮毂' : '21英寸辉耀轮毂', d.wheel ? null : '¥10,000'],
+      ['舒享选配', '有主驾零重力座椅'],
+      ['', '有二排右侧零重力座椅'],
+      ['待生效优惠', '', d.wheel ? '-¥8,000' : '-¥15,000'],
+    ];
+    return (
+      '<div class="o-breakdown">' +
+      lines
+        .map(
+          ([k, v, n]) =>
+            '<div><span>' + (k ? k + '：' : '') + '</span>' + v + '<span>' + (n || '价格已包含') + '</span></div>',
+        )
+        .join('') +
+      '<aside>生效条件<br>选配权益在支付定金后即可享受</aside><div>预计总价 *<span>' +
+      money(430800 - d.color * 8000 - d.wheel * 3000) +
+      '</span></div><small>* 最终支付价格以购车合同为准</small><aside>即刻下定可享多重购车权益，详情请咨询您的销售顾问。</aside></div>' +
+      cost(d, true)
+    );
+  }
+  function register(add) {
+    Object.entries(articles).forEach(([key, a]) => add(key, '详情', a.ref, (d) => reader(key, d)));
+    add('announcements', '官方公告', 1721, announcements);
+    add(
+      'showroom',
+      '智选购车',
+      (d) => vehicles[d.show][0],
+      (d) => showroom(d, false),
+    );
+    add('legacy', '购车', 142, (d) => showroom(d, true));
+    add(
+      'edition',
+      '问界 M8',
+      1973,
+      () =>
+        '<div class="o-editions">' +
+        ['问界 新M8', '问界 M8 经典版']
+          .map((n, i) =>
+            button(
+              i ? 'stop' : 'config',
+              '<strong>' + n + '</strong><span>立即定购</span>' + image('edition' + (i + 1), n),
+            ),
+          )
+          .join('') +
+        '</div>',
+    );
+    add(
+      'm8Detail',
+      '问界 新M8 产品详情',
+      58,
+      () =>
+        '<div class="o-product">' +
+        image('m8-product', '问界 新M8 家庭智慧旗舰SUV') +
+        image('m8-benefits', '购车权益') +
+        '</div><footer class="o-buy">' +
+        button('drive', '预约试驾') +
+        button('edition', '立即定购') +
+        '</footer>',
+    );
+    add(
+      'series',
+      '鸿蒙智行 | 车型配置表',
+      1908,
+      () =>
+        '<div class="o-series">' +
+        ['智界 RX', '智界 R7', '智界 V9', '智界 新S7', '享界 V8', '享界 G9']
+          .map((n, i) =>
+            button(
+              i ? 'stop' : 'compare',
+              '<span>' + n + '<small>查看详情 〉</small></span>' + image('type' + i, n),
+            ),
+          )
+          .join('') +
+        '</div>',
+    );
+    add(
+      'compare',
+      '鸿蒙智行 | 车型配置表',
+      1912,
+      () =>
+        '<div class="o-spec"><p>* ● 表示标配； ○ 表示选配； - 表示无此配置。</p><table><thead><tr><th>配置项<br>/ 配置名称</th><th>智界 RX Max</th><th>智界 RX Max<br>长续航版</th></tr></thead><tbody>' +
+        [
+          ['建议零售价', '¥259,800', '¥289,800'],
+          ['能源类型', '纯电动'],
+          ['外观颜色', '● 暖云白、曜石黑、钛空银<br>○ 星夜粉、极光绿、闪耀蓝'],
+          ['内饰颜色', '● 暖沙棕、闪金黑、赤茶橙<br>○ 赤影白'],
+          ['基本参数'],
+          ['长 × 宽 × 高(mm)', '5020 × 2007 × 1600'],
+          ['轴距(mm)', '3000'],
+          ['整备质量(kg)', '2285', '2250'],
+          ['座位数(个)', '5'],
+          ['电池容量(kWh)', '● 81 kWh', '● 100 kWh'],
+          ['电池类型', '● 磷酸铁锂电池'],
+          ['CLTC 纯电续航里程(km)', '672', '822'],
+          ['电压平台', '800V'],
+          ['电机类型', '永磁同步电机'],
+          ['电机最大功率(kW)', '277'],
+        ]
+          .map(([k, v, n]) =>
+            v
+              ? '<tr><td>' + k + '</td><td>' + v + '</td><td>' + (n || v) + '</td></tr>'
+              : '<tr><th colspan="3">' + k + '</th></tr>',
+          )
+          .join('') +
+        '</tbody></table></div>',
+    );
+    add('config', '问界新M8', (d) => (d.configTab ? (d.wheel ? 1997 : 1993) : d.color ? 1991 : 1986), config);
+    add('price', '价格明细', (d) => (d.wheel ? 1997 : d.color ? 1993 : 1988), price);
+  }
+  function mount(node, d, id) {
+    const sc = node.querySelector('.j-flow');
+    const head = node.querySelector('.replica-route-bar');
+    const isShow = id === 'showroom' || id === 'legacy';
+    if (
+      !articles[id] &&
+      !isShow &&
+      !['announcements', 'config', 'edition', 'series', 'compare', 'm8Detail', 'price'].includes(id)
+    )
+      return;
+    node.classList.add('o-page');
+    const sky = isShow
+      ? vehicles[id === 'legacy' ? 3 : d.show][0]
+      : id === 'announcements'
+        ? 1721
+        : articles[id]?.hero;
+    if (sky && sky !== 1744) node.style.setProperty('--status-art', 'url(' + src('status-' + sky) + ')');
+    if (articles[id] || id === 'announcements' || isShow || id === 'm8Detail') {
+      if (!head.querySelector('[aria-label=分享]')) head.insertAdjacentHTML('beforeend', share);
+    } else if (['edition', 'config'].includes(id) && !head.querySelector('[aria-label=关闭]'))
+      head.insertAdjacentHTML('beforeend', '<button aria-label="关闭" data-go="back">×</button>');
+    if (id === 'config' || id === 'price')
+      node.dataset.evidence = 'r07 · E1986 / 1988 / 1991 / 1993 / 1997 / 2002　M8 部分外观、轮毂和价格明细';
+    if (id === 'arrow') node.dataset.evidence = 'DET-01_01_article · 详情首屏及 UI 层级，未采集评论正文';
+    if (id === 'excerpt') node.dataset.evidence = '仅有发现页卡片，未采集文章详情';
+    if (id === 'noticeDetail') node.dataset.evidence = 'r07 · E1723 / E1724 / E1726　积分公告、图文节选与评论';
+    if (id === 'post') node.dataset.evidence = 'r07 · E1759 / E1760　话题帖子与空评论，原图媒体区域遮挡';
+    if (id === 'legacy' || (isShow && d.show === 3))
+      node.dataset.evidence =
+        '项目截图 142 / 143 · 问界 M9' + (id === 'legacy' ? ' 旧版购车' : '，移入新版为项目策略');
+    if (id === 'price') {
+      const close = sc.querySelector('.j-heading button');
+      close.setAttribute('aria-label', '关闭');
+      close.textContent = '×';
+    }
+    if (articles[id]) mountReader(node, sc);
+    if (id === 'announcements') {
+      sc.onscroll = () =>
+        node.classList.toggle(
+          'o-overlay',
+          sc.scrollTop < sc.querySelector('.o-cover').offsetHeight - node.querySelector('header').offsetHeight,
+        );
+      sc.onscroll();
+    }
+    if (isShow) {
+      const hero = sc.querySelector('.o-hero');
+      node.dataset.evidence =
+        id === 'legacy' || d.show === 3
+          ? node.dataset.evidence
+          : [
+              'r07 · E1900–1903　享界 V8、权益节选、版本、购车工具与门店',
+              'r07 · E1968　问界 M7 首屏，工具区沿用项目购车结构',
+              'r07 · E1970 / E1973　问界 M8 首屏与定购版本，权益参考历史 E59',
+            ][d.show];
+      node.classList.add('o-full');
+      node.classList.toggle('o-m9', id === 'legacy' || d.show === 3);
+      node.classList.add('o-overlay');
+      sc.onscroll = () =>
+        node.classList.toggle(
+          'o-down',
+          (sc.clientWidth < 640 || sc.clientHeight < 670) &&
+            sc.scrollTop > hero.offsetHeight - node.querySelector('header').offsetHeight - 120,
+        );
+      sc.onscroll();
+      const more = sc.querySelector('.o-more');
+      if (more)
+        more.onclick = () =>
+          sc.scrollTo({
+            top: hero.offsetHeight - node.querySelector('header').offsetHeight,
+            behavior:
+              document.body.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion:reduce)').matches
+                ? 'instant'
+                : 'smooth',
+          });
+    }
+    if (id === 'config' && d.configTab) sc.querySelector('.o-tabs').scrollLeft = 55;
+    node.querySelectorAll('[data-shop],[data-dest]').forEach(
+      (b) =>
+        (b.onclick = () => {
+          const page = b.dataset.dest || 'select';
+          if (page === 'car') return sc.scrollTo(0, 0);
+          window.addEventListener('popstate', () => switchMain(page), { once: true });
+          history.go(-history.state.himaDepth);
+        }),
+    );
+  }
+  return { register, mount };
+})();

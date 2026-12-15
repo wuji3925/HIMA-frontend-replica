@@ -660,65 +660,6 @@
       ) +
       foot('参与话题', 'stop'),
   );
-  add(
-    'post',
-    '详情',
-    1759,
-    () =>
-      card(
-        '<h3>四季行路，记录我和智界R7这一年</h3><p>每天80公里的通勤路，从家车位到公司车位，全程交给乾崑智驾。</p>',
-      ) + foot('写评论', 'stop'),
-  );
-  const price = (d) => (430800 - d.color * 8000 - d.wheel * 3000).toLocaleString('en-US');
-  const configImage = (d) => art(d.color ? 'blue' : 'cyan', d.color ? '星际蓝' : '天幕青');
-  add(
-    'showroom',
-    '智选购车',
-    (d) => [1900, 1968, 1970][d.show],
-    (d) =>
-      tiles(
-        ['享界 V8', '问界 新M7', '问界 新M8'].map((t, i) => choice(t, 'show', i, d.show === i)),
-        3,
-      ) +
-      pair(
-        art(['v8', 'new7', 'new8'][d.show], '车型展示'),
-        card(
-          row('车型配置表', '查看价格', 'series') +
-            row('购车攻略', '', 'guide') +
-            row('预约试驾', '', 'drive') +
-            (d.show === 2 ? row('问界 新M8', '外观与轮毂', 'config') : ''),
-        ),
-      ) +
-      foot('立即定购', d.show === 2 ? 'config' : 'stop'),
-  );
-  add('series', '鸿蒙智行 | 车型配置表', 1908, () =>
-    card(
-      rows(
-        ['智界 RX', '智界 R7', '智界 V9', '智界 新S7', '享界 V8', '享界 S9'].map((s, i) => [
-          s,
-          '',
-          i ? 'stop' : 'compare',
-        ]),
-      ),
-    ),
-  );
-  add('compare', '鸿蒙智行 | 车型配置表', 1914, () =>
-    [
-      ['智界 RX', 'Max', 'Max 长续航版'],
-      ['电池容量', '81 kWh', '100 kWh'],
-      ['CLTC 纯电续航', '672 km', '822 km'],
-      ['电压平台', '800V', '800V'],
-    ]
-      .map((r) =>
-        card(
-          tiles(
-            r.map((s) => '<span>' + s + '</span>'),
-            3,
-          ),
-        ),
-      )
-      .join(''),
-  );
   add('guide', '购车攻略', 2057, () =>
     card(
       '<details><summary>如何预约试驾？</summary>' +
@@ -727,36 +668,6 @@
         row('我的订单', '', 'orders') +
         '</details>',
     ),
-  );
-  add(
-    'config',
-    '问界 新M8',
-    (d) => (d.configTab ? (d.wheel ? 1997 : 1993) : d.color ? 1991 : 1986),
-    (d) =>
-      pair(
-        configImage(d),
-        tiles(['外观', '轮毂'].map((n, i) => choice(n, 'configTab', i, i === d.configTab))) +
-          card(
-            d.configTab
-              ? tiles(['21 英寸', '20 英寸'].map((n, i) => choice(n, 'wheel', i, i === d.wheel)))
-              : tiles(['天幕青', '星际蓝'].map((n, i) => choice(n, 'color', i, i === d.color))),
-          ) +
-          row('价格明细', '¥' + price(d), 'price'),
-      ) + foot('下一步', 'stop'),
-  );
-  add(
-    'price',
-    '价格明细',
-    (d) => (d.wheel ? 1997 : d.color ? 1993 : 1988),
-    (d) =>
-      card(
-        rows([
-          ['问界 新M8', '¥419,800'],
-          ['外观', d.color ? '星际蓝' : '天幕青'],
-          ['轮毂', d.wheel ? '20 英寸' : '21 英寸'],
-          ['预计总价', '¥' + price(d)],
-        ]),
-      ) + '<p>仅复现截图内配置组合与价格变化</p>',
   );
   add(
     'finance',
@@ -889,14 +800,6 @@
         art('window', '车窗按键位置'),
     ),
   );
-  add(
-    'ota',
-    '详情',
-    1744,
-    () =>
-      art('ota', 'OTA版本功能说明') +
-      card('<h3>【常用常新】鸿蒙智行 OTA 智界全系旗舰功能说明（2026年9月）</h3>' + row('地图及充电站功能更新')),
-  );
   add('scan', '详情', 2477, () =>
     card(
       '<h3>使用华为方案，App扫码充电</h3>' +
@@ -906,9 +809,12 @@
     ),
   );
   const paths = installOwnerPaths({ add, btn, row, rows, card, tiles, foot, tabs, choice, art, empty, pair });
+  HimaOriginal.register(add);
+  Object.defineProperty(catalog, 'excerpt', { enumerable: false });
   const railItems = () => [...screen.querySelectorAll('.control-rail .control')];
   function open(initial, context) {
     const all = railItems().sort((a, b) => Number(a.style.order) - Number(b.style.order));
+    if (initial === 'excerpt' && !context?.excerpt) return;
     const d = context || {
       v: [
         'report',
@@ -923,7 +829,7 @@
       ].includes(initial)
         ? garage.find((v) => v.managed)
         : garage[0],
-      show: 0,
+      show: initial === 'legacy' ? 3 : initial === 'edition' || initial === 'config' ? 2 : 0,
       down: 0,
       color: 0,
       wheel: 0,
@@ -1028,7 +934,9 @@
         ].includes(id)
           ? '（局部复现）'
           : '');
-      node.querySelectorAll('.j-flow,.j-foot').forEach((e) => e.remove());
+      node
+        .querySelectorAll('.j-flow,.j-foot,.o-docked,.o-old-nav,.o-footer,.o-cost,.o-buy')
+        .forEach((e) => e.remove());
       const [body, footer] = item.render(d).split('<footer');
       const heading = sheet
         ? '<div class="j-heading"><h3>' + item.title + '</h3>' + btn('关闭', 'back') + '</div>'
@@ -1044,6 +952,7 @@
       node.querySelector('.j-flow').scrollTop = switched ? 0 : y;
       if (switched) node.querySelector('.j-flow').classList.add('cp-switch');
       paths.mount(node, d, id);
+      HimaOriginal.mount(node, d, id);
       node.querySelectorAll('input').forEach((e, i) => (e.value = saved[i] || ''));
       if (id === 'contact' && d.form) {
         const fields = node.querySelectorAll('input,textarea');
@@ -1057,9 +966,9 @@
     node.addEventListener('pointerdown', (e) => {
       if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('.cp-map,.cp-grab,input,textarea,select'))
         return;
-      const sc = e.target.closest('.cp-results,.cp-chips,.j-flow');
+      const sc = e.target.closest('.cp-results,.cp-chips,.o-tabs,.j-flow');
       if (!sc) return;
-      const axis = sc.matches('.cp-chips') ? 'X' : 'Y',
+      const axis = sc.matches('.cp-chips,.o-tabs') ? 'X' : 'Y',
         offset = axis === 'X' ? 'scrollLeft' : 'scrollTop';
       const scale = sc.getBoundingClientRect().width / sc.offsetWidth;
       const start = e['client' + axis],
@@ -1086,7 +995,7 @@
     });
     node.addEventListener('input', (e) => {
       if (id === 'contact') d.form = [...node.querySelectorAll('input,textarea')].map((el) => el.value);
-      if (e.target.matches('textarea'))
+      if (id === 'contact' && e.target.matches('textarea'))
         node.querySelector('[data-count]').textContent = e.target.value.length + '/100';
     });
     node.addEventListener('click', (e) => {
@@ -1104,6 +1013,8 @@
         setTimeout(() => msg.remove(), 2200);
       };
       if (paths.handle({ node, action, val, d, draw, notify })) return;
+      if (action === 'drive' && ['showroom', 'legacy', 'm8Detail'].includes(id))
+        d.model = ['享界 V8', '问界 新M7', '问界 新M8', '问界 M9'][id === 'm8Detail' ? 2 : d.show];
       if (action === 'config' && !d.color) d.wheel = 0;
       if (action === 'color' && i === 0 && d.wheel) return notify('请先恢复 21 英寸轮毂，其他组合未采集');
       if (action === 'wheel' && i === 1 && !d.color) return notify('仅采集了星际蓝的 20 英寸组合');
@@ -1122,8 +1033,12 @@
         case 'stay':
           return;
 
-        case 'down':
         case 'show':
+          if (id === 'legacy' && i !== 3) return open('showroom', { ...d, show: i });
+          d.show = i;
+          node.querySelector('.j-flow').scrollTop = 0;
+          break;
+        case 'down':
         case 'configTab':
         case 'wheel':
         case 'color':
@@ -1216,11 +1131,13 @@
   }
   const labels = {
     车主指南: 'manual',
+    官方公告: 'announcements',
     升级尝鲜: 'ota',
     扫码充电: 'scan',
     金融试算器: 'finance',
     车险: 'insurance',
     智选购车: 'showroom',
+    立即购车: 'showroom',
     立即定购: 'showroom',
     购车攻略: 'guide',
     车辆状态: 'status',
@@ -1361,6 +1278,8 @@
       appointments: '我的预约',
       nearStation: '金园站详情',
       station: '万科城站详情',
+      arrow: '动态箭头寻车',
+      noticeDetail: '积分公告与评论',
       post: '话题正文',
       ota: 'OTA 说明',
       scan: '充电方式',
@@ -1370,7 +1289,7 @@
       drive: '预约试驾表单',
     };
     for (const [id, item] of Object.entries(catalog)) {
-      if (['stationDC', 'controls', 'months', 'weeks'].includes(id)) continue;
+      if (['excerpt', 'stationDC', 'controls', 'months', 'weeks'].includes(id)) continue;
       const option = new Option(names[id] || item.title, id);
       chooser.add(option);
     }
@@ -1380,4 +1299,17 @@
     };
   }
   window.Journeys = { open, catalog };
+  const sample = params.get('sample');
+  if (
+    ['arrow', 'noticeDetail', 'comments', 'post', 'showroom', 'legacy', 'config', 'announcements'].includes(sample)
+  ) {
+    requestAnimationFrame(() => {
+      const node = open(sample === 'comments' ? 'noticeDetail' : sample);
+      if (sample === 'comments') {
+        Promise.all([...node.querySelectorAll('img')].map((img) => img.decode().catch(() => {}))).then(() => {
+          if (node.isConnected && !node.hidden) node.querySelector('[data-comments]').click();
+        });
+      }
+    });
+  }
 })();

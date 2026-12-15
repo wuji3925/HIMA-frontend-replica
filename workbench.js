@@ -407,11 +407,17 @@
           : '页面基准列用于对齐。导航、车控与表单采用独立局部布局，开启标注查看。';
     if (route?.dataset.journey) {
       $('rule').textContent = route.dataset.evidence + '。网页演示，未采到的动作不执行。';
-      $('gridFormula').textContent = route.querySelector('.cp-stage')
-        ? '项目策略 · 容器宽度 ≥ 720 时左栏占 40%，最窄 332，最宽 440。其余宽度使用地图抽屉。'
-        : route.querySelector('.j-pair,.j-parts')
-          ? '项目策略 · 容器宽 ≥ 720 时两栏，栏间 20，容器最大宽 1024。'
-          : '项目策略 · 单列阅读宽度上限 560，局部选项按内容独立分格。';
+      $('gridFormula').textContent = route.querySelector('.o-show,.o-build,.o-series,.o-editions')
+        ? '项目策略 · 分区宽度达到 640 时车型与权益、车身与选项左右排列，版本和配置列表改为两列。当前分区宽 ' +
+          route.querySelector('.j-flow').clientWidth +
+          '。'
+        : route.querySelector('.o-reader')
+          ? '项目策略 · 阅读列上限 560，正文左右各留 4.25%。原版 1176 像素按 392 逻辑宽复刻。'
+          : route.querySelector('.cp-stage')
+            ? '项目策略 · 容器宽度 ≥ 720 时左栏占 40%，最窄 332，最宽 440。其余宽度使用地图抽屉。'
+            : route.querySelector('.j-pair,.j-parts')
+              ? '项目策略 · 容器宽 ≥ 720 时两栏，栏间 20，容器最大宽 1024。'
+              : '项目策略 · 单列阅读宽度上限 560，局部选项按内容独立分格。';
     }
     $('stageNote').textContent =
       (cfg.inspect
@@ -521,11 +527,11 @@
     const text = el.querySelector(':scope > span:not(:empty),:scope > p,.feed-body > p,:scope > strong') || el;
     const type = getComputedStyle(text);
     const groups =
-      '.cp-chips,.cp-results,.cp-tags,.cp-stage,.cp-tools,.cp-links,.j-pair,.j-parts,.j-grid,.j-tabs,.j-foot,.j-card,.j-body,.scene-container,.scene-form,.scene-list,.feed-grid,.products,.info-grid,.info-stack,.service-grid,.brand-cards,.shortcuts,.car-content,.bottom-nav,.quick-rail,.control-rail,.charging-actions,.mine-content,.service-content,.channel-tabs,.brand-options,.shop-content,.discover-promo,.stats,.header-tools,.filter-tools,.vehicle-sort-grid,.category-body,.collection-actions,.replica-product-body,.replica-article-actions,.topic-list,.activities,.plaza-content,.product-rail,.temperature,.device-campaign,.settings-list,.os7-search-results,.replica-hot-tags,.car-more,.car-top';
+      '.o-ctas,.o-brands,.o-models,.o-tiles,.o-tabs,.o-tools,.o-guides,.o-build,.o-reply,.o-author,.o-hero,.o-series,.o-editions,.o-cost,.o-show,.cp-chips,.cp-results,.cp-tags,.cp-stage,.cp-tools,.cp-links,.j-pair,.j-parts,.j-grid,.j-tabs,.j-foot,.j-card,.j-body,.scene-container,.scene-form,.scene-list,.feed-grid,.products,.info-grid,.info-stack,.service-grid,.brand-cards,.shortcuts,.car-content,.bottom-nav,.quick-rail,.control-rail,.charging-actions,.mine-content,.service-content,.channel-tabs,.brand-options,.shop-content,.discover-promo,.stats,.header-tools,.filter-tools,.vehicle-sort-grid,.category-body,.collection-actions,.replica-product-body,.replica-article-actions,.topic-list,.activities,.plaza-content,.product-rail,.temperature,.device-campaign,.settings-list,.os7-search-results,.replica-hot-tags,.car-more,.car-top';
     const grid = el.closest(groups);
     const pane = el.closest('.pane');
     const container = el.closest(
-      '.cp-stage,.j-pair,.j-parts,.j-body,.scene-container,.car-content,.mine-content,.service-content,.shop-content,.discover-promo,.device-campaign,.replica-product-body,.plaza-content',
+      '.o-build,.o-show,.o-reader,.o-series,.o-editions,.cp-stage,.j-pair,.j-parts,.j-body,.scene-container,.car-content,.mine-content,.service-content,.shop-content,.discover-promo,.device-campaign,.replica-product-body,.plaza-content',
     );
     const tracks = container && getComputedStyle(container).gridTemplateColumns;
     const trackEls = grid
@@ -581,15 +587,17 @@
       why,
       accept,
       sources,
-      implementation: el.closest('[data-journey]')
-        ? 'journeys.js · journey-paths.js · journeys.css'
-        : el.closest('[data-scene]')
-          ? 'scenarios.js'
-          : el.closest('.replica-route,.replica-spec')
-            ? 'os7-routes.js'
-            : el.closest('.os7-overlay,.discover-search-tray,.brand-filter')
-              ? 'os7.js'
-              : 'adaptive.css',
+      implementation: el.closest('.o-page')
+        ? 'original.js · original.css · journeys.js'
+        : el.closest('[data-journey]')
+          ? 'journeys.js · journey-paths.js · journeys.css'
+          : el.closest('[data-scene]')
+            ? 'scenarios.js'
+            : el.closest('.replica-route,.replica-spec')
+              ? 'os7-routes.js'
+              : el.closest('.os7-overlay,.discover-search-tray,.brand-filter')
+                ? 'os7.js'
+                : 'adaptive.css',
       gridPolicy: 'HIMA · CSS px 对应预览逻辑单位，热区按 DOM 边界检查',
 
       mode: 'A' + L.mode,

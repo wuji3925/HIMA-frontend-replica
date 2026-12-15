@@ -104,19 +104,10 @@
   }
   const bodyMotion=()=>document.body.dataset.motion!=='reduce';
   function article(card){
-    const title=card.querySelector('.feed-body>p')?.textContent||'智行日常';
-    const media=card.dataset.articleId===window.HimaMedia.article.id?window.HimaMedia.article:null;
-    const photo=media?.cover||card.querySelector('img')?.getAttribute('src');
-    const node=route('发现内容详情',`${header('<span>内容详情</span>')}<div class="replica-route-scroll replica-article-scroll"><img class="replica-article-cover" alt="内容配图"><section class="replica-article-body"><h1></h1><p class="replica-article-summary">记录智行生活，分享每一程的发现。</p><div class="replica-author"><span>智行体验官</span><button data-follow aria-pressed="false">关注</button></div><p>从出发前的准备，到旅途中的点滴，每一段经历都值得被记录。这里展示文章正文，用于体验内容阅读、滚动和返回。</p><p>图片与文字共同组成长内容，顶部导航随内容重叠保持清晰，底部互动区域固定在安全范围内。</p><img class="replica-article-inline" alt="正文配图"><h2 id="replica-comments">评论</h2><div class="replica-comments"><p>一起分享你的智行故事。</p></div></section></div><footer class="replica-article-actions"><button class="replica-write">写评论…</button><button data-like aria-label="点赞" aria-pressed="false">${svg('thumb')}<span>21</span></button><button data-save aria-label="收藏" aria-pressed="false">${svg('star')}<span>10</span></button><button data-comments aria-label="查看评论">${svg('comment')}<span>28</span></button></footer>`);
-    node.querySelector('h1').textContent=title;node.querySelector('.replica-article-cover').src=photo;
-    const illustration=node.querySelector('.replica-article-inline');if(media?.body)illustration.src=media.body;else illustration.remove();
-    ['like','save','follow'].forEach(kind=>node.querySelector(`[data-${kind}]`).onclick=event=>{const button=event.currentTarget;const active=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(active));const count=button.querySelector('span');if(count)count.textContent=Number(count.textContent)+(active?1:-1);if(kind==='follow')button.textContent=active?'已关注':'关注';});
-    node.querySelector('[data-comments]').onclick=()=>node.querySelector('#replica-comments').scrollIntoView({behavior:bodyMotion()?'smooth':'instant'});
-    node.querySelector('.replica-write').onclick=()=>{
-      const saved=node.querySelector('.replica-comment-form');if(saved){saved.hidden=false;saved.querySelector('textarea').focus();return;}
-      const form=document.createElement('form');form.className='replica-comment-form';form.innerHTML='<label>本页评论草稿<textarea aria-label="评论草稿" maxlength="300" placeholder="写下你的想法…"></textarea></label><button type="submit">保留草稿</button><button type="button">取消</button><p>仅本页演示，不会发布</p>';
-      node.append(form);form.onsubmit=event=>{event.preventDefault();form.hidden=true;node.querySelector('.replica-write').textContent='草稿已保留';};form.querySelector('[type=button]').onclick=()=>form.remove();form.querySelector('textarea').focus();
-    };
+    if(card.dataset.articleId===HimaMedia.article.id)return Journeys.open('arrow');
+    if(card.dataset.articleId==='notice')return Journeys.open('noticeDetail');
+    const excerpt={title:card.querySelector('.feed-body>p').textContent,user:card.querySelector('.feed-meta>span')?.childNodes[1]?.textContent || '',photo:card.querySelector('img').getAttribute('src')};
+    return Journeys.open('excerpt',{excerpt});
   }
   function openSpec(parent,item,trigger){
     if(spec)return;stack.at(-1).focus=trigger;parent.inert=true;

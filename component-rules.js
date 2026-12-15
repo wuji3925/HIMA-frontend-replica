@@ -142,6 +142,105 @@
         : '按 160 最小卡宽、' + gap + ' 沟槽计算，当前 ' + feed + ' 列，上限 5';
     // r07 identifies the Android view. All responsive breakpoints below are HIMA choices.
     add(
+      'journey.cover',
+      '.o-cover,.o-paper h1,.o-deck',
+      '官方长文首屏',
+      'image',
+      '原版 392 宽，封面 392 × 294，正文上叠约 17，标题 20。适配时阅读列上限 560。',
+      '保持首图、标题和摘要的主次',
+      '滚出封面后显示详情栏，返回顶部恢复透明栏',
+    );
+    add(
+      'journey.author',
+      '.o-author,.o-author button,.o-badge',
+      '头像、身份与关注',
+      'row',
+      '头像 42，关注外观 67 × 29。适配版按当前平台的项目热区扩展。',
+      '身份标识紧随作者，关注独立靠右',
+      '切换关注只更新本地状态，不改变正文位置',
+    );
+    add(
+      'journey.reader',
+      '.o-post,.o-copy,.o-poster,.o-shopping button,.o-shopping,.o-news,.o-paper,.o-media-gap',
+      '图文正文与话题',
+      'stack',
+      '原版左右各 50 源像素，按 1176 宽折算 4.25%。官方文章和车主发帖分别排版。',
+      '保留原图文顺序，避免把社区帖套入文章模板',
+      '长文插图等比，话题正文保留段落，缺失媒体不借用其他帖子',
+    );
+    add(
+      'journey.reply',
+      '.o-by button,.o-by,.o-reply,.o-comments,.o-empty',
+      '评论列表与空态',
+      'list',
+      '头像 42，间隔 9，右列包含昵称、车标、点赞、正文和时间属地。分隔线从右列开始。',
+      '评论与主文同一滚动面，空态独立',
+      '公告显示采集到的五条评论，R7 显示没有评论，未采集内容单列说明',
+    );
+    add(
+      'journey.interaction',
+      '.o-footer,.o-footer button,.o-page .replica-comment-form textarea,.replica-comment-form button,.replica-comment-form',
+      '写评论与互动计数',
+      'row',
+      '原版底部 58，输入胶囊占剩余宽度。适配版额外避让底部安全区。',
+      '互动计数宽度随位数变化',
+      '点赞、收藏、评论跳转与草稿可用，未接入发布服务',
+    );
+    add(
+      'journey.brand',
+      '.o-brands button,.o-brands,.o-models button,.o-models,.o-sky',
+      '品牌与车系',
+      'channel',
+      '两行左对齐，品牌选中放大，车型选中提高对比。按海报区域宽度计算。',
+      '先切品牌再选车系，保持原片中的导航层级',
+      '切到问界可看 M7、M8 和旧版 M9，缺少真机证据的选项只提示',
+    );
+    add(
+      'journey.poster',
+      '.o-car button,.o-car,.o-hero,.o-product',
+      '车型主视觉',
+      'image',
+      '原版按 1176 × 2480 的 1/3 摆放。适配版分区宽度达到 640 时，车型在左、权益在右。',
+      '车身、地平线和卖点保留相对位置',
+      '不拉宽车身，缩窄回单列，首屏能看到所选车型',
+    );
+    add(
+      'journey.purchase',
+      '.o-ctas button,.o-ctas,.o-docked button,.o-docked,.o-buy button,.o-buy,.o-more,.o-base',
+      '试驾与定购',
+      'row',
+      '原图两侧各 50 像素，两个等宽按钮。窄屏向下浏览后动作移至顶部。',
+      '保留购车按钮层级，避免全页常驻双份入口',
+      'M8 定购进入版本选择，试驾进入表单，不创建真实订单',
+    );
+    add(
+      'journey.benefits',
+      '.o-guides button,.o-guides,.o-tools button,.o-tools,.o-details,.o-editions button,.o-editions,.o-series button,.o-series,.o-spec',
+      '权益、版本与配置表',
+      'grid',
+      '工具两列，版本与车型列表在分区宽 640 起两列，参数对比固定三列。',
+      '只在容器能容纳两个完整卡片时分栏',
+      '页面纵向滚动，参数名称和两款数值同排',
+    );
+    add(
+      'journey.custom',
+      '.o-preview,.o-tabs button,.o-tabs,.o-tiles button,.o-tiles,.o-options',
+      '选配与车身预览',
+      'grid',
+      '分区宽 640 起左右 1.15 比 1。窄屏上车下选项，颜色和轮毂两列。',
+      '使车色、轮毂和价格具有同一选择上下文',
+      '星际蓝与 20 英寸组合可回看明细，未采集的组合不推算',
+    );
+    add(
+      'journey.total',
+      '.o-breakdown,.o-cost button,.o-cost',
+      '预计总价与价格明细',
+      'sheet',
+      '明细底部展开，上限 560，保留总价与下一步。',
+      '把选配变化与优惠分行，避免误读为实际报价',
+      '关闭后保留本地选择，下一步不提交订单',
+    );
+    add(
       'journey.drawer',
       '.cp-grab,.cp-drawer,.cp-list',
       '站点列表抽屉',
