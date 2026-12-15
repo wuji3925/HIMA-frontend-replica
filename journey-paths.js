@@ -70,7 +70,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
   add(
     'stationMap',
     '充电地图',
-    (d) => (d.expanded ? 219 : 602),
+    (d) => (d.expanded ? 220 : 602),
     (d) => `<div class="cp-stage">${map()}<div class="cp-drawer" data-expanded="${!!d.expanded}">${banner()}
 <div class="cp-list"><button class="cp-grab" aria-label="展开或收起站点列表" aria-expanded="${!!d.expanded}" data-go="drawer"><i></i></button>
 <div class="cp-search">${btn(svg('search') + '搜索目的地和充电站', 'destination')}${btn('排序', 'sorting', 'cp-mini-sort')}${btn(svg('filter') + '筛选', 'filters')}</div>
@@ -153,7 +153,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
             (index
               ? ''
               : tiles([btn('站点图片', 'sitePhoto'), btn('扫码图示', 'parkingSteps')]) +
-                card(row('用户评价（38）', '4.8 ★★★★★'))),
+                card(row('用户评价（38）', '4.8 ★★★★★','reviews'))),
         ) +
         foot('扫码充电', 'scan')
       );
@@ -176,7 +176,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
         : '<h3>空闲优先</h3>' +
           [1, 2, 3, 4]
             .map((i) =>
-              card(row('119400' + i, '空闲') + row('交流', '7kW | 220-220V') + row('价格', '¥1.50/度', 'tariff')),
+              btn('<span>119400'+i+'<small>交流　7 kW | 220–220 V<br>价格　¥1.50/度</small></span><b>空闲</b>','tariff','hs-plug'),
             )
             .join('')) +
       foot('扫码充电', 'scan'),
@@ -248,7 +248,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
       card(
         rows(
           ['积分信用', '芝麻信用分', '微信支付分'].map((t, i) => [
-            t + '<p>' + ['单次上限 1,500 积分', '开通要求 600 分', '开通要求 500 分'][i] + '</p>',
+            t + '<p>' + ['单次上限 1,500 积分', '开通要求 550 分', '开通要求 500 分'][i] + '</p>',
             '未开通',
             'stop',
           ]),
@@ -274,7 +274,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
       rows(
         ['充电服务提醒', '华为家充桩提醒', '负一屏充电提醒'].map((t, i) => [
           t,
-          d.alerts?.[i] === false ? '关闭' : '开启',
+          '<i class="hs-switch '+(d.alerts?.[i]===false?'':'enabled')+'">'+(d.alerts?.[i]===false?'关闭':'开启')+'</i>',
           'notice:' + i,
         ]),
       ),
@@ -489,12 +489,12 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
     'swap',
     '置换服务',
     2186,
-    () =>
+    (d) =>
       card(
         row('姓名', '<input placeholder="请输入姓名" aria-label="姓名">') +
           row('手机号', '<input type="tel" placeholder="请输入手机号" aria-label="手机号">') +
           row('验证码', '获取验证码', 'stop') +
-          rows(['旧车车型', '车辆所在地', '意向车型', '意向门店'].map((t) => [t, '请选择', 'stop'])),
+          row('旧车车型','请选择旧车车型','oldBrand')+row('车辆所在地','请选择所在地','stop')+row('意向车型',d.intentName||'请选择','intention')+row('意向门店','请选择','stop')+row('认证二手车','','used'),
       ) + foot('我要卖车', 'stop'),
   );
   add(
@@ -512,7 +512,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
         d.charter
           ? card(
               tiles(
-                ['¥2,888<br>4小时(75km)', '¥3,368<br>8小时(150km)'].map((n, i) =>
+                ['¥2,688<br>4小时(75km)', '¥3,368<br>8小时(150km)'].map((n, i) =>
                   choice(n, 'ride', i, (d.ride ?? 1) === i),
                 ),
               ) + row('服务权益', '专属管家'),
@@ -609,14 +609,14 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
     1700,
     () =>
       tiles(
-        ['系统消息', '服务消息', '车友消息', '互动消息'].map((t, i) =>
-          btn(svg(['bell', 'shield', 'car', 'comment'][i]) + '<br>' + t, 'stop'),
+        ['系统消息', '服务消息', '车辆消息', '互动消息'].map((t, i) =>
+          btn(svg(['bell', 'shield', 'car', 'comment'][i]) + '<br>' + t, i===2?'vehicleMessages':'stop'),
         ),
         4,
-      ) +
+      ) +row('搜索好友/群聊/会话','','messageSearch')+
       card(
         rows([
-          ['官方运营经理', '12/12', 'stop'],
+          ['官方运营经理', '12/12', 'conversation'],
           ['官方产品经理', '12/10', 'stop'],
           ['官方充电小顾问', '12/06', 'chargeGuide'],
           ['官方资讯', '12/03', 'announcements'],
@@ -705,7 +705,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
       d.expanded = active;
       drawer.dataset.expanded = String(active);
       grip.setAttribute('aria-expanded', String(active));
-      node.dataset.evidence = 'r07 · E' + (active ? '219' : '602') + '　充电地图 · r02/r03 历史截图';
+      node.dataset.evidence = 'r07 · E' + (active ? '220' : '602') + '　充电地图 · r02/r03 历史截图';
     };
     if (grip) {
       let height;

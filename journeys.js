@@ -24,7 +24,7 @@
     card(
       `<div class="j-vehicle">${carPic(v)}<div>${v.model}<p>${v.managed ? '我管理的车辆' : '授权我的车辆'}</p></div></div>`,
     );
-  const empty = (text) => `<div class="j-empty">${svg('book')}${text}</div>`;
+  const empty = (text) => `<div class="j-empty">${art('emptyBox', '')}${text}</div>`;
   const meter = (percent, warn = false) =>
     `<div class="j-meter ${warn ? 'warn' : ''}"><i style="width:${percent}%"></i></div>`;
   const statusTabs = (id) =>
@@ -46,21 +46,21 @@
         rows(
           [
             ['总里程', v.managed ? '--' : (v.default ? 124.5 : 1060.9) + ' km'],
-            ['小计里程', v.managed ? '--' : (v.default ? 124.5 : 1060.9) + ' km'],
+            ['小计里程', v.managed ? '--' : (v.default ? 124.5 : 1060.7) + ' km'],
             ['平均电耗', v.default ? '32.52 kWh/100km' : '21.13 kWh/100km'],
             ['PM2.5', '9 μg/m³'],
             ['车辆行驶状态', '--（车辆不在线）'],
-            ['车辆锁位', '闭锁'],
+            ['车辆挡位', 'P挡'],
             ['远光灯状态', '已关闭'],
             ['近光灯状态', '已开启'],
             ['后视镜加热状态', '左(未加热) / 右(未加热)'],
             ['后视镜折叠状态', '左(展开) / 右(展开)'],
-            ['油箱盖状态', '已关闭'],
+            ['油箱门锁状态', '已关闭'],
             ['电池预热状态', '未加热'],
           ].map(([k, t]) => [k, v.managed ? '--' : t]),
         ),
       ) +
-      '<p>车辆不在线 · 历史示例</p>',
+      (!v.managed && !v.default ? '<p>状态更新 2026/03/24 18:53</p>' : '<p>车辆不在线 · 历史示例</p>'),
   );
   const tires = ['左前', '右前', '左后', '右后'];
   add(
@@ -69,7 +69,7 @@
     (d) => (d.v.managed ? 1370 : 1401),
     ({ v }) =>
       statusTabs('tires') +
-      `<div class="j-tires"><i></i>${tires.map((n) => `<div aria-label="${n}">${v.managed ? '<b class="warn">胎压低</b><br>0 bar<br>--' : '正常<br>2.5 bar<br>正常<br>19℃'}</div>`).join('')}</div><p>车辆不在线 · 历史示例</p>`,
+      `<div class="j-tires"><i></i>${tires.map((n) => `<div aria-label="${n}">${v.managed ? '<b class="warn">胎压低</b><br>0 bar<br>--' : '正常<br>' + (n.endsWith('前') ? '2.4' : '2.5') + ' bar<br>正常<br>19℃'}</div>`).join('')}</div><p>${v.managed ? '车辆不在线' : '状态更新 2026/03/24 18:53'}</p>`,
   );
   add(
     'alerts',
@@ -121,7 +121,10 @@
             btn(label + ' ▾', monthly ? 'months' : 'weeks') +
             btn('›', 'later') +
             '</div>' +
-            empty(id === 'report' ? '暂无行车数据' : '暂无充电数据') +
+            '<div class="j-empty">' +
+            art('reportEmpty', '') +
+            (id === 'report' ? '暂无行车数据' : '暂无充电数据') +
+            '</div>' +
             '<p>统计数据不含今日</p>'
           );
         },
@@ -144,6 +147,11 @@
     '选择时间',
     1513,
     (d) =>
+      '<h3>2026年11月</h3>' +
+      tiles(
+        Array.from({ length: 30 }, (_, i) => '<span>' + (i + 1) + '</span>'),
+        7,
+      ) +
       '<h3>2026年12月</h3>' +
       tiles(
         [
@@ -169,8 +177,8 @@
   add(
     'air',
     '空调',
-    (d) => (d.v.managed ? 1539 : 1464),
-    ({ v }) =>
+    (d) => (d.v.managed ? (d.airMore ? 2258 : 1539) : 1464),
+    ({ v, airMore }) =>
       climateTabs('air') +
       pair(
         `<div class="j-cabin"><strong>${v.managed ? '0' : '23.3'}°</strong>当前车内温度${art(v.managed ? 'cabin6' : 'cabin', '座舱')}</div>`,
@@ -180,14 +188,16 @@
               [-1, -0.5, 0, 0.5, 1].map((t) => btn((v.temp + t).toFixed(1), 'offline', t ? '' : 'on')),
               5,
             ) +
-            '<p>空调温度</p>' +
+            '<div class="hs-scale"></div><p>空调温度</p>' +
             tiles(
-              ['空气循环', '除雾', '速冷', '速热'].map((n, i) =>
+              ['空气循环', '除霜', '速冷', '速热'].map((n, i) =>
                 btn(['↻', '♨', '❄', '☀'][i] + '<br>' + n, 'offline'),
               ),
               4,
-            ),
-        ) + card(row('车内高温保护', '关闭', 'offline')),
+            ) +
+            (airMore ? btn('空气净化', 'offline', 'hs-clean') : '') +
+            btn(airMore ? '收起 ⌃' : '更多 ﹀', 'moreAir', 'hs-expand'),
+        ) + card(row('车内高温保护', '<i class="hs-switch"></i>', 'offline')),
       ),
   );
   add(
@@ -213,10 +223,10 @@
     (d) => (d.v.managed ? 1533 : 1469),
     ({ v }) =>
       pair(
-        `<div class="j-power"><strong>${v.charge ?? 0}<small>%</small></strong>未充电${art(v.managed ? 'power6' : 'power', '电池位置')}${btn('开始充电', 'offline')}</div>`,
+        `<div class="j-power"><strong>${v.charge ?? 0}<small>%</small></strong>未充电<br>请插入充电枪${art(v.managed ? 'power6' : 'power', '电池位置')}${btn('开始充电', 'offline')}</div>`,
         card(row('充电上限', '100%') + meter(100) + '<p>50%　　　 日常　　　 长途　　 100%</p>') +
           card(
-            row('预约充电', '关闭', 'offline') +
+            row('预约充电', '<i class="hs-switch"></i>', 'offline') +
               '<p>仅慢充和部分快充桩支持预约充电</p>' +
               row('时段', v.managed ? '23:00 – 08:00' : '00:00 – 06:00') +
               row('智能电池健康管理', '', 'offline'),
@@ -227,7 +237,11 @@
     'sentry',
     '哨兵模式',
     2272,
-    (d) => carPic(d.v) + card(row('立即开启', '关闭', 'offline') + row('预约开关', '关闭', 'offline')),
+    () =>
+      art('sentry', '哨兵模式') +
+      '<p>离车后，车辆将通过传感器和摄像头监控周围活动，并录制视频。如有风险，将触发车辆报警，并及时向您发送 App 通知。</p>' +
+      btn('立即开启', 'offline', 'hs-start') +
+      card(row('预约开启<br><small>选择预约开启时间</small>', '<i class="hs-switch"></i>', 'offline')),
   );
   const keyTabs = (id) =>
     tabs(
@@ -236,7 +250,7 @@
         ['穿戴钥匙', 'wear'],
       ],
       id,
-    ) + art(id, '未开通');
+    ) + art(id === 'key' ? 'key2263' : id, '未开通');
   add(
     'key',
     '数字车钥匙',
@@ -244,7 +258,8 @@
     () =>
       keyTabs('key') +
       card(row('权限管理', '检查手机系统权限设置', 'permission')) +
-      card(row('无感功能', '靠近解锁，远离闭锁') + row('NFC功能', '贴近感应区域解锁')) +
+      card(row('无感功能', '靠近解锁，远离闭锁')) +
+      card(row('NFC功能', '贴近感应区域解锁')) +
       foot('申请手机钥匙', 'stop'),
   );
   add(
@@ -253,11 +268,14 @@
     1486,
     () =>
       keyTabs('wear') +
-      card(row('开通条件', '未开通') + row('穿戴设备配对', '华为运动健康'), '穿戴钥匙使用方法') +
+      card(
+        '<b>开通使用流程</b><div>点击「穿戴与车辆配对」，在华为运动健康的设备钱包中添加车钥匙。</div><h3>运动健康 · 钱包插件下载流程</h3><div>在运动健康中添加设备，选择钱包，按提示下载相关插件。</div>',
+        '穿戴钥匙使用方法',
+      ) +
       foot('申请穿戴钥匙', 'stop'),
   );
   add('permission', '权限管理', 2265, () =>
-    card(rows(['蓝牙开关', '附近设备', '无感解闭锁'].map((n) => [n, '未开启']))),
+    ['蓝牙开关', '附近设备', '无感解闭锁'].map((n) => card(row(n, '请设置为“打开”', 'stop'))).join(''),
   );
   add(
     'vehicles',
@@ -309,16 +327,25 @@
         tiles(
           d.rail.map((s, i) =>
             btn(
-              svg({ 车锁: 'lock', 后备箱: 'trunk', 车窗: 'window', 闪灯鸣笛: 'sound', 前备箱: 'trunk' }[s]) +
+              svg(
+                {
+                  ...extraControls,
+                  车锁: 'lock',
+                  后备箱: 'trunk',
+                  车窗: 'window',
+                  闪灯鸣笛: 'sound',
+                  前备箱: 'trunk',
+                }[s],
+              ) +
                 '<br>' +
                 s +
                 ' −',
               'remove:' + i,
-            ),
+            ).replace('<button ', '<button draggable="true" data-reorder="' + i + '" '),
           ),
           3,
         ),
-        '当前快捷控制',
+        '长按拖动可调整顺序，可增减快捷按钮',
       ) +
       card(
         tiles(
@@ -423,20 +450,6 @@
       ) + foot('下一步', 'check', true),
   );
   add(
-    'stores',
-    '服务门店',
-    (d) => (d.filters ? 1888 : 1882),
-    (d) =>
-      tiles([btn('所在区县', 'stop'), btn('深圳市', 'stop'), btn(d.filter + ' ▾', 'filter')], 3) +
-      card(row(shop, '用户中心', 'pick:0') + row('华为旗舰店 · 深圳华为坂田G区', '体验中心', 'pick:1')) +
-      (d.filters
-        ? card(
-            rows(['全部类型', '用户中心', '体验中心'].map((n, i) => [n, n === d.filter ? '✓' : '', 'filter:' + i])),
-            '选择类型',
-          )
-        : ''),
-  );
-  add(
     'rescue',
     '道路救援热线',
     1819,
@@ -476,12 +489,6 @@
         ),
       ) + foot('一键预约', 'check'),
   );
-  add(
-    'models',
-    '选择车型',
-    (d) => (d.model === models[0] ? 1843 : 1844),
-    (d) => card(rows(models.map((m, i) => [m, d.model === m ? '✓' : '', 'model:' + i]))),
-  );
   add('orders', '我的订单', 1437, () =>
     rows([
       ['精选订单', '', 'mall'],
@@ -511,11 +518,20 @@
     '设置',
     1627,
     () =>
-      card(rows([['手机认证'], ['安全管理', '', 'security'], ['隐私管理', '', 'privacy'], ['通知设置']])) +
+      card(
+        rows([
+          ['手机认证'],
+          ['安全管理', '', 'security'],
+          ['隐私管理', '', 'privacy'],
+          ['通知设置', '', 'notifications'],
+          ['语音设置', '', 'audioSettings'],
+          ['视频设置', '', 'videoSettings'],
+        ]),
+      ) +
       card(
         rows([['收货地址'], ['语言设置'], ['车辆管理', '', 'brands'], ['检查更新'], ['服务管理', '', 'services']]),
       ) +
-      card(row('政策') + row('注销')) +
+      card(row('资质与规则', '', 'licenses') + row('注销')) +
       foot('退出登录', 'stop'),
   );
   add('security', '安全管理', 1646, () =>
@@ -531,7 +547,12 @@
       card(
         rows(['所有人', '我关注的人', '仅自己'].map((n, i) => [n, i === d.privacy ? '◉' : '○', 'privacy:' + i])),
         '谁可以看我的个人主页',
-      ) + card(row('关注与粉丝列表') + row('黑名单') + row('内容推荐服务')),
+      ) +
+      card(
+        row('关注与粉丝列表', '', 'followers') +
+          row('黑名单', '', 'blocked') +
+          row('内容推荐服务', '', 'recommendations'),
+      ),
   );
   add(
     'services',
@@ -539,22 +560,27 @@
     1655,
     () => card(row('撤销服务授权', '', 'stop') + row('注销服务', '', 'stop')) + foot('取消', 'back'),
   );
-  add('feedback', '意见反馈', 1633, () =>
-    tiles(
-      [
-        '购车咨询',
-        '交付服务',
-        '车辆控制',
-        '维保服务',
-        '软件升级',
-        'App使用',
-        '充电服务',
-        '精品咨询',
-        '车机应用',
-        '推荐购车',
-        '其他',
-      ].map((n) => btn(n, 'stop')),
-    ),
+  add(
+    'feedback',
+    '意见反馈',
+    1633,
+    () =>
+      row('请选择问题类型', '反馈记录', 'feedbackLog') +
+      tiles(
+        [
+          '购车咨询',
+          '交付服务',
+          '车辆控制',
+          '辅助驾驶',
+          '软件升级',
+          'App使用',
+          '充电服务',
+          '精选咨询',
+          '车机应用',
+          '维修保养',
+          '其他',
+        ].map((n) => btn(n, n === '维修保养' ? 'feedbackForm' : 'stop')),
+      ),
   );
   add(
     'help',
@@ -562,7 +588,11 @@
     1636,
     () =>
       card(
-        tiles(['购车服务', '交付服务', '车主权益', '车内常用功能', 'APP使用指南'].map((n) => btn(n, 'stop'))),
+        tiles(
+          ['购车指南', '交付指南', '车主权益', '华为家充桩', 'App玩转指引'].map((n, i) =>
+            btn(n, ['guide', 'deliveryHelp', 'rightsHelp', 'chargerHelp', 'appHelp'][i]),
+          ),
+        ),
         '常见问题',
       ) + row('客服邮箱'),
   );
@@ -570,7 +600,11 @@
     'points',
     '我的积分',
     1675,
-    () => card('<h3>0 积分</h3>' + row('积分规则', '', 'rules')) + art('points', '玩转积分'),
+    () =>
+      card('<h3>0 积分</h3>' + row('积分规则', '', 'rules')) +
+      art('points', '玩转积分') +
+      row('积分精选好物', '更多', 'pointsGoods') +
+      art('redeem0', '华为家充桩'),
   );
   add('rules', '积分规则', 1680, () => card(row('积分有效期提示', '请在应用内查看有效期') + row('违约行为')));
   const eventTabs = (id) =>
@@ -647,7 +681,14 @@
     () =>
       '<div class="j-power">鸿蒙智行<p>版本 3.0.4.260</p></div>' +
       card(rows([['官网', 'hima.auto'], ['新浪微博', '鸿蒙智行'], ['分享App']])) +
-      card(rows([['应用协议'], ['第三方信息共享清单'], ['第三方SDK列表'], ['收集个人信息清单']])),
+      card(
+        rows([
+          ['应用协议', '', 'agreements'],
+          ['第三方信息共享清单', '', 'sharing'],
+          ['第三方SDK列表', '', 'sdkList'],
+          ['收集个人信息清单', '', 'dataList'],
+        ]),
+      ),
   );
   add(
     'topic',
@@ -668,23 +709,6 @@
         row('我的订单', '', 'orders') +
         '</details>',
     ),
-  );
-  add(
-    'finance',
-    '金融试算器',
-    (d) => (d.down ? 1831 : 1814),
-    (d) =>
-      card(
-        row('方案类型', '优惠费率') +
-          row('金融机构', '中信银行') +
-          row('贷款期数', '12期') +
-          row('裸车价格（元）', '319800') +
-          tiles(['零首付', '首付 35%'].map((n, i) => choice(n, 'down', i, i === d.down))),
-      ) +
-      card(
-        row('计算结果', d.down ? '预计月供 ¥17,754' : '预计月供 ¥27,314', d.down ? 'estimate' : '') +
-          '<p>历史截图示例，仅用于界面预览</p>',
-      ),
   );
   add(
     'estimate',
@@ -710,22 +734,6 @@
       card(row('＋ 补充保单信息', '', 'stop'), '当前保险') +
       card(row('大白话讲车险')) +
       foot('续保', 'stop'),
-  );
-  add(
-    'nearby',
-    '附近门店',
-    1851,
-    (d) =>
-      row('所有门店', '', 'stores') +
-      card(
-        rows(
-          ['华为旗舰店 · 深圳华为坂田G区', '华为授权汽车门店', '鸿蒙智行授权用户中心'].map((n, i) => [
-            n,
-            '',
-            'pick:' + i,
-          ]),
-        ),
-      ),
   );
   add(
     'adsInfo',
@@ -774,20 +782,6 @@
       art('equipment', '车辆配置') +
       foot('分享试驾报告', 'stop'),
   );
-  add('manual', '车主指南', 1618, () =>
-    card(
-      '<details open><summary>后备箱</summary>' +
-        row('打开或关闭后备箱', '', 'trunk') +
-        '</details><details open><summary>车窗</summary>' +
-        row('打开或关闭车窗', '', 'window') +
-        row('车窗防夹功能') +
-        row('打开或关闭天幕遮阳帘') +
-        '</details>' +
-        row('座椅') +
-        row('方向盘') +
-        row('后视镜'),
-    ),
-  );
   add('trunk', '打开或关闭后备箱', 1612, () =>
     card(
       '<h3>打开或关闭后备箱</h3>您可以通过遥控钥匙、下车车锁、中控屏、后备箱按键打开或关闭后备箱。' +
@@ -809,9 +803,42 @@
     ),
   );
   const paths = installOwnerPaths({ add, btn, row, rows, card, tiles, foot, tabs, choice, art, empty, pair });
+  const scenes = installOwnerScenes({ add, btn, card, tiles, row, rows, foot, choice, art, pair, shop, models });
   HimaOriginal.register(add);
   Object.defineProperty(catalog, 'excerpt', { enumerable: false });
-  const railItems = () => [...screen.querySelectorAll('.control-rail .control')];
+  const extraControls = {
+    充电口: 'bolt',
+    远程启动: 'power',
+    近车启动: 'key',
+    遮阳帘: 'window',
+    立即备车: 'car',
+    空调: 'gear',
+    闪灯: 'bolt',
+    泊车代驾辅助: 'park',
+  };
+  const railItems = () => {
+    const rail = screen.querySelector('.control-rail');
+    if (rail && !rail.dataset.extra) {
+      rail.dataset.extra = 'true';
+      for (const [label, ico] of Object.entries(extraControls))
+        rail.insertAdjacentHTML(
+          'beforeend',
+          '<button class="control" ' +
+            (['空调', '闪灯', '泊车代驾辅助'].includes(label) ? 'hidden' : '') +
+            ' aria-label="' +
+            label +
+            '"><b>' +
+            svg(ico) +
+            '</b><span>' +
+            label +
+            '</span></button>',
+        );
+    }
+    return [...screen.querySelectorAll('.control-rail .control')];
+  };
+  // The standalone replica can mount its vehicle tab lazily. Populate its rail when it appears.
+  new MutationObserver(railItems).observe(host, { childList: true, subtree: true });
+  railItems();
   function defaults(initial) {
     const all = railItems().sort((a, b) => Number(a.style.order) - Number(b.style.order));
     return {
@@ -854,6 +881,7 @@
     let id = initial;
     const sheet = [
       ...paths.sheets,
+      ...scenes.sheets,
       'months',
       'weeks',
       'rescue',
@@ -879,7 +907,7 @@
       const item = catalog[id],
         sc = node.querySelector('.j-flow'),
         y = sc?.scrollTop || 0;
-      const saved = [...node.querySelectorAll('input')].map((e) => e.value);
+      const saved = [...node.querySelectorAll('input')].map((e) => [e.value, e.checked]);
       const switched = node.dataset.journey && node.dataset.journey !== id;
       node.dataset.journey = id;
       node.dataset.evidence =
@@ -955,24 +983,98 @@
       );
       node.querySelector('.j-flow').scrollTop = switched ? 0 : y;
       if (switched) node.querySelector('.j-flow').classList.add('cp-switch');
+      if (id === 'weeks' && !sc) node.querySelector('.j-flow').scrollTop = 70;
       paths.mount(node, d, id);
+      scenes.mount(node, d, id);
       HimaOriginal.mount(node, d, id);
-      node.querySelectorAll('input').forEach((e, i) => (e.value = saved[i] || ''));
+      node.querySelectorAll('input').forEach((e, i) => {
+        if (saved[i] && !switched) [e.value, e.checked] = saved[i];
+      });
+      if (id === 'controls') {
+        const move = (from, to) => {
+          if (![from, to].every((x) => Number.isInteger(x) && x >= 0 && x < d.rail.length) || from === to) return;
+          d.rail.splice(to, 0, ...d.rail.splice(from, 1));
+          draw();
+        };
+        let dragging;
+        for (const item of node.querySelectorAll('[data-reorder]')) {
+          const pos = +item.dataset.reorder;
+          item.ondragstart = (e) => {
+            dragging = pos;
+            e.dataTransfer.setData('text/plain', String(pos));
+          };
+          item.ondragover = (e) => e.preventDefault();
+          item.ondrop = (e) => {
+            e.preventDefault();
+            move(dragging, pos);
+          };
+          item.onkeydown = (e) => {
+            if (e.altKey && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+              e.preventDefault();
+              const next = pos + (e.key === 'ArrowLeft' ? -1 : 1);
+              move(pos, next);
+              node.querySelector('[data-reorder="' + next + '"]')?.focus();
+            }
+          };
+          let timer, start;
+          item.ontouchstart = (e) => {
+            start = e.touches[0];
+            timer = setTimeout(() => {
+              dragging = pos;
+              item.classList.add('on');
+            }, 420);
+          };
+          item.ontouchmove = (e) => {
+            if (dragging === pos) e.preventDefault();
+            else if (Math.hypot(start.clientX - e.touches[0].clientX, start.clientY - e.touches[0].clientY) > 8)
+              clearTimeout(timer);
+          };
+          item.ontouchcancel = () => {
+            clearTimeout(timer);
+            dragging = undefined;
+            item.classList.remove('on');
+          };
+          item.ontouchend = (e) => {
+            if (dragging === pos) {
+              e.preventDefault();
+              const t = e.changedTouches[0];
+              move(
+                pos,
+                Number(document.elementFromPoint(t.clientX, t.clientY)?.closest('[data-reorder]')?.dataset.reorder),
+              );
+            }
+            item.ontouchcancel();
+          };
+        }
+      }
       if (id === 'contact' && d.form) {
         const fields = node.querySelectorAll('input,textarea');
         fields.forEach((el, i) => (el.value = d.form[i]));
         node.querySelector('[data-count]').textContent = d.form[2].length + '/100';
       }
-      if (id === 'stores' && d.filter !== '全部类型')
-        node.querySelectorAll('[data-go^="pick:"]').forEach((b) => (b.hidden = !b.textContent.includes(d.filter)));
     }
     draw();
+    if (id === 'paymentSetup')
+      node.addEventListener(
+        'click',
+        (e) => {
+          if (e.target.closest('[data-route-back]')) {
+            e.stopImmediatePropagation();
+            open('paymentExit', d);
+          }
+        },
+        true,
+      );
     node.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('.cp-map,.cp-grab,input,textarea,select'))
+      if (
+        e.pointerType !== 'mouse' ||
+        e.button !== 0 ||
+        e.target.closest('.cp-map,.cp-grab,input,textarea,select,[data-reorder]')
+      )
         return;
-      const sc = e.target.closest('.cp-results,.cp-chips,.o-tabs,.j-flow');
+      const sc = e.target.closest('.cp-results,.cp-chips,.o-tabs,.hs-series,.j-flow');
       if (!sc) return;
-      const axis = sc.matches('.cp-chips,.o-tabs') ? 'X' : 'Y',
+      const axis = sc.matches('.cp-chips,.o-tabs,.hs-series') ? 'X' : 'Y',
         offset = axis === 'X' ? 'scrollLeft' : 'scrollTop';
       const scale = sc.getBoundingClientRect().width / sc.offsetWidth;
       const start = e['client' + axis],
@@ -1016,6 +1118,7 @@
         node.append(msg);
         setTimeout(() => msg.remove(), 2200);
       };
+      if (scenes.handle({ node, id, d, action, val, draw, open, notify })) return;
       if (paths.handle({ node, action, val, d, draw, notify })) return;
       if (action === 'drive' && ['showroom', 'legacy', 'm8Detail'].includes(id))
         d.model = ['享界 V8', '问界 新M7', '问界 新M8', '问界 M9'][id === 'm8Detail' ? 2 : d.show];
@@ -1175,9 +1278,19 @@
     帮助中心: 'help',
     关于我们: 'about',
     软件: 'ads',
-    热门活动: 'event',
+    热门活动: 'popular',
+    智能助手: 'assistant',
+    浏览记录: 'browsing',
+    邀请好友: 'invite',
+    新手考试: 'exam',
+    车屏互联: 'connect',
+    车主权益: 'rights',
   };
   const routes = {
+    '.profile-top': 'profile',
+    '.mine-page .stats button:first-child': 'myPosts',
+    '.mine-page .stats button:nth-child(2)': 'favorites',
+    '.plaza-image,.section-title:has(+ .plaza-image) .more': 'gallery',
     '.car-page [aria-label="消息"],.service-page [aria-label="消息"]': 'messages',
     'body:not(.os7-preview) .header-tools [aria-label="扫一扫"]': 'scan',
     '.service-page .charging-card>img': 'guideArticle',
@@ -1200,7 +1313,7 @@
     '.topic-list button:first-child': 'topic',
   };
   const statics =
-    '.charging-card>img,.car-more img,.door-pill,.range,.info-stack section,.climate header span,.maintenance>div:first-child,.car-caption,.store strong';
+    '.profile-top,.plaza-image,.charging-card>img,.car-more img,.door-pill,.range,.info-stack section,.climate header span,.maintenance>div:first-child,.car-caption,.store strong';
   function bind() {
     host.querySelectorAll(statics).forEach((el) => {
       if (el.getAttribute('role') !== 'link') {
@@ -1213,6 +1326,28 @@
   bind();
   host.addEventListener('keydown', (e) => {
     if (e.target.matches(statics) && e.key === 'Enter') e.target.click();
+  });
+  let pullCar;
+  host.addEventListener('pointerdown', (e) => {
+    const sc = e.target.closest('.car-page .plain-scroll');
+    pullCar =
+      sc && sc.scrollTop <= 0 && !e.target.closest('button,.control-rail,.garage-trigger')
+        ? { y: e.clientY, x: e.clientX, id: e.pointerId }
+        : null;
+  });
+  host.addEventListener('pointercancel', () => {
+    pullCar = null;
+  });
+  host.addEventListener('pointerup', (e) => {
+    if (
+      pullCar?.id === e.pointerId &&
+      e.clientY - pullCar.y > 70 &&
+      Math.abs(e.clientX - pullCar.x) < 40 &&
+      !HimaRoutes.active() &&
+      !layer
+    )
+      open('refreshCar');
+    pullCar = null;
   });
   let timer, startX, startY;
   host.addEventListener('pointerdown', (e) => {
@@ -1249,7 +1384,11 @@
       const id =
         el.closest('.mine-page') && name === '预约试驾'
           ? 'appointments'
-          : labels[name] || Object.entries(routes).find(([selector]) => el.closest(selector))?.[1];
+          : el.closest('.service-page') && name === '软件'
+            ? 'serviceSoftware'
+            : el.closest('.service-page') && name === '尊出行'
+              ? 'travelConsent'
+              : labels[name] || Object.entries(routes).find(([selector]) => el.closest(selector))?.[1];
       if (!id && !offline) {
         if (button && !button.closest('.brand-cards')) showToast('该入口尚未复现');
         return;
@@ -1295,25 +1434,27 @@
     HimaBench.start();
     return;
   }
+  if (params.has('vehicle'))
+    OwnerRoutes.selectCar(garage.find((v) => OwnerRoutes.carId(v) === params.get('vehicle')));
   const sample = params.get('sample');
-  if (
-    [
-      'arrow',
-      'noticeDetail',
-      'comments',
-      'post',
-      'showroom',
-      'legacy',
-      'config',
-      'announcements',
-      'stationMap',
-      'booking',
-      'date',
-      'contact',
-    ].includes(sample)
-  ) {
+  if (sample === 'comments' || Object.prototype.propertyIsEnumerable.call(catalog, sample)) {
     requestAnimationFrame(() => {
+      state.carReady = true;
       const preset = defaults(sample);
+      const variant = params.get('stateId');
+      const sequence = OwnerRoutes.prepare(sample, variant, preset, params);
+      if (sample === 'booking' && !variant?.startsWith('m6'))
+        preset.kind = Math.max(0, ['default', 'electrical', 'body', 'beauty'].indexOf(variant));
+      if (['date', 'contact'].includes(sample)) {
+        preset.day = variant?.startsWith('16') || params.get('day') === '16' ? 16 : 15;
+        preset.slot =
+          Number(params.get('slot')) ||
+          (sample === 'contact' || variant?.endsWith('-slot') ? (preset.day === 15 ? 33 : 29) : 0);
+        if (sample === 'contact' && variant === 'draft') preset.form = ['示例车主', '13000000000', '检查充电接口'];
+      }
+      if (state.main === 'car' || ['parts', 'booking', 'date', 'contact'].includes(sample))
+        OwnerRoutes.selectCar(preset.v);
+      for (const page of sequence) open(page, preset);
       if (sample === 'showroom') preset.show = { v8: 0, m7: 1, m8: 2, m9: 3 }[params.get('stateId')] ?? 0;
       const node = open(sample === 'comments' ? 'noticeDetail' : sample, preset);
       if (sample === 'stationMap') {

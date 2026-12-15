@@ -11,20 +11,38 @@ window.HimaBench = (() => {
         os,
         {
           adaptation: '项目建议',
-          web: matrixFixtures[pageId] === stateId ? '2026-12-15 · Chromium / WebKit 窗口矩阵通过' : '未逐端验收',
+          web: window.HimaWebReview?.keys.includes(pageId + '-' + stateId)
+            ? HimaWebReview.date +
+              ' · Chromium / WebKit 路由与窗口检查通过' +
+              (matrixFixtures[pageId] === stateId ? ' · 样板专项通过' : '')
+            : '尚无本状态的双引擎检查记录',
           native: '未验',
         },
       ]),
     );
   const domains = {
-    discover: 'topic messages arrow noticeDetail post ota announcements events event joined invites city',
-    select: 'offers ads choose mall mallDetail',
-    car: 'status tires alerts report reportMonth stats statsMonth months weeks version air seat battery sentry key wear permission vehicles auth manage controls parts adsInfo manual trunk window location parkingRemote valet sceneConsent cooler prepare planCar',
-    mine: 'orders serviceOrders repairOrders settings security privacy services feedback help points rules about appointments reports purchase timeline oldHistory noHistory after etc swap',
+    discover:
+      'assistant gallery film popular guide topic messages messageSearch conversation vehicleMessages arrow noticeDetail post ota announcements event',
+    select: 'offers ads choose',
+    car: 'refreshCar status tires alerts report reportMonth stats statsMonth months weeks version air seat battery sentry key wear permission support controls adsInfo location parkingRemote valet sceneConsent cooler prepare planCar',
+    mine: 'events joined invites city brands profile favorites myPosts browsing invite connect rights exam examVideo pointsGoods pointsDetail recommendations followers blocked notifications audioSettings videoSettings licenses feedbackLog feedbackForm feedbackSave deliveryHelp rightsHelp chargerHelp appHelp agreements terms dataPolicy autoTerms sharing sdkList dataList vehicles auth manage chargeOrders bill billSummary software occupancy mall mallDetail s9t orders serviceOrders repairOrders settings security privacy services feedback help points rules about appointments reports purchase timeline oldHistory noHistory after',
     service:
-      'booking date contact stores rescue home install drive models brands guide finance estimate insurance nearby s9t scan stationMap destination sorting filters nearStation station stationDC plugs tariff rateOnly parking sitePhoto parkingSteps charging paymentSetup discount invoices invoiceHistory chargeAlerts payments paymentDates chargeGuide chargeOrders bill billSummary software occupancy travel travelArea guideArticle showroom legacy edition m8Detail series compare config price',
+      'oldBrand intention used promise serviceSoftware moreGoods travelConsent manual manualVersion manualModels manualSearch intro center manualOTA trunk window parts etc swap reviews loanTerm loanType bank repayment storeCity storeType storeBrand paymentExit booking date contact stores rescue home install drive models finance estimate insurance nearby scan stationMap destination sorting filters nearStation station stationDC plugs tariff rateOnly parking sitePhoto parkingSteps charging paymentSetup discount invoices invoiceHistory chargeAlerts payments paymentDates chargeGuide travel travelArea guideArticle showroom legacy edition m8Detail series compare config price',
   };
   const paths = {
+    profile: '我的 → 个人主页',
+    favorites: '我的 → 收藏',
+    myPosts: '我的 → 发布',
+    browsing: '我的 → 浏览记录',
+    invite: '我的 → 邀请好友',
+    exam: '我的 → 新手考试',
+    rights: '我的 → 车主权益',
+    connect: '我的 → 车屏互联',
+    assistant: '发现 → 智能助手',
+    gallery: '发现 → 广场 → 视频图集',
+    popular: '发现 → 热门活动',
+    refreshCar: '爱车 → 顶部下拉刷新',
+    feedbackForm: '我的 → 意见反馈 → 维修保养',
     showroom: '服务 → 智选购车',
     stationMap: '服务 → 最优站点',
     booking: '服务 → 预约服务',
@@ -42,6 +60,10 @@ window.HimaBench = (() => {
     station: '充电地图 → 万科城站',
     nearStation: '充电地图 → 金园站',
     charging: '服务 → 我的充电',
+    invites: '我的 → 我的活动 → 邀请活动',
+    city: '我的 → 我的活动 → 城市活动',
+    joined: '我的 → 我的活动 → 已报名活动',
+    oldHistory: '我的 → 我的订单 → 购车订单 → 订单历史',
     orders: '我的 → 我的订单',
     drive: '服务 → 预约试驾',
   };
@@ -54,11 +76,11 @@ window.HimaBench = (() => {
     ],
     stationMap: [
       ['map', '附近推荐', 'E602'],
-      ['list', '列表展开', 'E219'],
+      ['list', '列表展开', 'E220'],
       ['pin0', '金园站', 'E602'],
       ['pin1', '万科城站', 'E602'],
-      ['pin0-list', '金园站 · 列表', 'E219'],
-      ['pin1-list', '万科城站 · 列表', 'E219'],
+      ['pin0-list', '金园站 · 列表', 'E220'],
+      ['pin1-list', '万科城站 · 列表', 'E220'],
     ],
     booking: [
       ['default', '保养', 'E1409'],
@@ -91,7 +113,14 @@ window.HimaBench = (() => {
     renderKey,
     selectionAtLock,
     observing;
-  const titles = { showroom: '智选购车', stationMap: '充电地图', contact: '预约表单' };
+  const titles = {
+    feedbackForm: '反馈表单',
+    feedbackSave: '反馈保存提示',
+    vehicleMessages: '车辆消息',
+    showroom: '智选购车',
+    stationMap: '充电地图',
+    contact: '预约表单',
+  };
   const key = (r) => r.pageId + '/' + r.stateId;
   function add(pageId, stateId, title, domain, stateLabel, ref, method, entry, missing = []) {
     const gaps = [...missing];
@@ -117,12 +146,58 @@ window.HimaBench = (() => {
     });
   }
   function build() {
+    Object.assign(variants, OwnerRoutes.variants);
+    variants.booking.push(['m6', 'M6 · 保养', 'E1497'], ['m6-electric', 'M6 · 机电', 'E1498']);
+    const direct = {
+      car: 'status 车辆状态|tires 车辆状态 → 胎压|alerts 车辆状态 → 提醒|air 空调|seat 空调 → 座椅|battery 电量|controls 长按快捷控制|sentry 哨兵模式|key 数字车钥匙|wear 数字车钥匙 → 穿戴钥匙|report 行车报告|reportMonth 行车报告 → 月报|stats 充电统计|statsMonth 充电统计 → 月报|version 车辆软件版本|adsInfo 高阶功能包|location 车辆位置|parkingRemote 遥控泊车|valet 泊车代驾辅助|sceneConsent 智慧场景|cooler 冷暖箱|prepare 一键备车',
+      service:
+        'stores 体验中心|parts 维保服务 → 更多|rescue 道路救援|scan 扫码充电|etc ETC服务|manual 车主指南|home 我的家充桩|finance 金融试算器|swap 置换服务|insurance 车险|travelConsent 尊出行 → 信息授权|travel 尊出行（支持城市）|serviceSoftware 软件',
+      mine: 'settings 设置|vehicles 我的车辆|orders 我的订单|events 我的活动|feedback 意见反馈|points 我的积分|help 帮助中心|about 关于我们|appointments 预约试驾|reports 预约试驾 → 试驾报告',
+      discover: 'messages 消息|ota 升级尝鲜|event 广场 → 热门活动|topic 广场 → 热门话题|guide 广场 → 购车攻略',
+      select: 'ads 软件 → 华为 ADS',
+    };
+    for (const [domain, items] of Object.entries(direct))
+      for (const item of items.split('|')) {
+        const split = item.indexOf(' ');
+        paths[item.slice(0, split)] = names[domain] + ' → ' + item.slice(split + 1);
+      }
+    const step = {
+      intention: '意向车型',
+      oldBrand: '旧车车型',
+      feedbackSave: '返回保存提示',
+      weeks: '选择时间',
+      months: '选择时间',
+      storeBrand: '所有品牌',
+      storeType: '全部类型',
+      storeCity: '深圳市',
+      manualModels: '车型菜单',
+      manualVersion: 'V8 → 版本',
+      manualSearch: '搜索',
+      paymentExit: '返回',
+      support: '帮助',
+      stationDC: '站点详情 → 直流',
+      plugs: '万科城站 → 交流',
+      trunk: '用户手册 → 后备箱',
+      window: '用户手册 → 车窗',
+      reviews: '用户评价',
+      estimate: '调整首付比例 → 查看详情',
+      planCar: '新建预约备车',
+      loanTerm: '贷款期数',
+      auth: '授权我的车辆',
+      manage: '我管理的车辆',
+    };
+    function entry(id) {
+      if (paths[id]) return paths[id];
+      const parent = OwnerRoutes.sequence(id).at(-1);
+      if (!parent || !entry(parent)) return;
+      return entry(parent) + ' → ' + (step[id] || Journeys.labelsById[id] || Journeys.catalog[id].title);
+    }
     for (const id of Object.keys(names)) {
       const tabs = channels[id] || ['首页'];
       const refs = {
-        discover: ['E1711', null, 'E1733 / E1754'],
+        discover: ['E1711', 'E71', 'E1733 / E1754'],
         select: ['E1765'],
-        car: ['E1386 / E1396'],
+        car: ['E1398'],
         service: ['E1404'],
         mine: ['E5'],
       };
@@ -137,20 +212,37 @@ window.HimaBench = (() => {
       const evidence =
         id === 'arrow' ? 'DET-01_01_article' : id === 'legacy' ? '142 / 143' : ref ? 'E' + ref : null;
       for (const [stateId, label, ev] of variants[id] || [['default', '默认', evidence]]) {
-        const gap =
-          (id === 'stationMap' && stateId.includes('pin')) || stateId === 'draft' || stateId === 'm9'
+        const gap = ['feedbackSave', 'stationDC', 'rateOnly', 'noHistory', 'billSummary'].includes(id)
+          ? ['缺截图', '缺状态']
+          : (id === 'stationMap' && stateId.includes('pin')) || stateId === 'draft' || stateId === 'm9'
             ? ['缺截图']
             : id === 'contact'
               ? ['缺状态']
               : [];
-        const method =
-          {
-            showroom: 'DOM 操作与车型海报切片',
-            stationMap: '离线示意地图与站点列表',
-            contact: '前端表单与本地草稿',
-          }[id] || '网页复刻 · 局部待核';
+        const method = [
+          'dataPolicy',
+          'terms',
+          'autoTerms',
+          'dataList',
+          'sharing',
+          'sdkList',
+          'licenses',
+          'recommendations',
+        ].includes(id)
+          ? '仅目录或摘要 · 无完整正文'
+          : ['film', 'examVideo', 'gallery'].includes(id)
+            ? '媒体封面切片 · 无视频流'
+            : ['feedbackForm', 'feedbackSave', 'swap', 'planCar', 'drive'].includes(id)
+              ? '本地表单 · 不提交'
+              : id.endsWith('Help')
+                ? '章节目录 · 未复刻完整答案'
+                : {
+                    showroom: 'DOM 操作与车型海报切片',
+                    stationMap: '离线示意地图与站点列表',
+                    contact: '前端表单与本地草稿',
+                  }[id] || '网页复刻 · 局部待核';
         if (stateId === 'm9') gap.push('缺流程');
-        add(id, stateId, title, domain, label, ev, method, stateId === 'm9' ? null : paths[id], gap);
+        add(id, stateId, title, domain, label, ev, method, stateId === 'm9' ? null : entry(id), gap);
       }
     }
   }
@@ -162,7 +254,8 @@ window.HimaBench = (() => {
     if (!route && !layer) return find(state.main, String(state.channel[state.main] || 0));
     if (!id) return null;
     const variant =
-      id === 'booking'
+      OwnerRoutes.variant(id, d) ||
+      (id === 'booking'
         ? variants.booking[d.kind][0]
         : id === 'date'
           ? d.slot
@@ -184,7 +277,7 @@ window.HimaBench = (() => {
                   : 'empty'
                 : id === 'noticeDetail' && route.dataset.comments
                   ? 'comments'
-                  : 'default';
+                  : 'default');
     return find(id, variant);
   }
   function tree() {
@@ -225,7 +318,22 @@ window.HimaBench = (() => {
       const folder = el('details', '');
       folder.open = !!q;
       folder.append(el('summary', label + '　' + items.length));
-      items.forEach((r) => row(r, folder));
+      const groups = new Map();
+      for (const r of items) {
+        const section = r.entry.split(' → ')[1] || r.title;
+        if (!groups.has(section)) groups.set(section, []);
+        groups.get(section).push(r);
+      }
+      for (const [section, records] of groups) {
+        if (q || records.length < 3) {
+          records.forEach((r) => row(r, folder));
+          continue;
+        }
+        const sub = el('details', '');
+        sub.append(el('summary', section + '　' + records.length));
+        records.forEach((r) => row(r, sub));
+        folder.append(sub);
+      }
       root.append(folder);
     }
     if (!matches.length) root.append(el('p', '没有匹配的页面或证据'));
@@ -236,11 +344,13 @@ window.HimaBench = (() => {
       s = u.searchParams;
     for (const k of ['sample', 'stateId', 'filters', 'sort', 'day', 'slot', 'kind']) s.delete(k);
     const d = route?.journeyState;
+    OwnerRoutes.serialize(s, d, r?.pageId);
+    if (!d && r?.pageId === 'car') s.set('vehicle', OwnerRoutes.carId(garage[0]));
     if (r && d) {
       s.set('page', r.domain || state.main);
       s.set('sample', r.stateId === 'comments' ? 'comments' : r.pageId);
       s.set('stateId', r.stateId);
-      if (r.pageId === 'stationMap') {
+      if (r.pageId === 'stationMap' || OwnerRoutes.sequence(r.pageId).includes('stationMap')) {
         if (d.tags?.length) s.set('filters', d.tags.join(','));
         if (d.sort) s.set('sort', d.sort);
       }
@@ -255,7 +365,26 @@ window.HimaBench = (() => {
     else s.delete('compare');
     if (u.href !== location.href) history.replaceState(history.state, '', u);
     const base = new URL('./index.html', u);
-    for (const k of ['page', 'channel', 'sample', 'stateId']) if (s.has(k)) base.searchParams.set(k, s.get(k));
+    for (const [k, v] of s)
+      if (
+        ![
+          'compare',
+          'os',
+          'model',
+          'pose',
+          'inspect',
+          'width',
+          'height',
+          'fold',
+          'split',
+          'ime',
+          'bigText',
+          'theme',
+          'light',
+          'motion',
+        ].includes(k)
+      )
+        base.searchParams.set(k, v);
     $('referenceLink').href = base.href;
   }
   const sampleDraft = ['示例车主', '13000000000', '检查充电接口'];
@@ -269,7 +398,7 @@ window.HimaBench = (() => {
     const id = r.pageId,
       d = Journeys.defaults(id);
     if (id === 'showroom') d.show = variants.showroom.findIndex((v) => v[0] === r.stateId);
-    if (id === 'stationMap' && initial) {
+    if ((id === 'stationMap' || OwnerRoutes.sequence(id).includes('stationMap')) && initial) {
       d.tags = (params.get('filters') || '')
         .split(',')
         .filter((s) =>
@@ -304,8 +433,14 @@ window.HimaBench = (() => {
       if (id === 'contact' && r.stateId === 'draft')
         d.form = (initial && history.state?.himaDraft) || sampleDraft.slice();
     }
-    if (id === 'date' || id === 'contact') Journeys.open('booking', d);
-    if (id === 'contact') Journeys.open('date', d);
+    const chain = OwnerRoutes.prepare(id, r.stateId, d, initial ? params : null);
+    if (
+      ['car', 'service'].includes(r.domain) &&
+      d.v !== garage[0] &&
+      (r.domain === 'car' || ['parts', 'booking', 'date', 'contact'].includes(id))
+    )
+      OwnerRoutes.selectCar(d.v);
+    for (const parent of chain) Journeys.open(parent, d);
     const node = Journeys.open(id, d);
 
     if (id === 'stationMap') {
@@ -382,14 +517,27 @@ window.HimaBench = (() => {
     root.querySelector('#screen').replaceChildren();
   }
   function lock() {
-    if (!selected || !pilots.includes(selected.pageId)) return;
-    const route = screen.querySelector('.journey:not([hidden])'),
+    if (!selected) return;
+    const active = screen.querySelector('.journey:not([hidden])');
+    const route = active || pages.get(state.main),
       copy = route.cloneNode(true);
     copy.classList.remove('o-down', 'j-resumed');
     copy.querySelectorAll('.j-message').forEach((n) => n.remove());
     const reference = root.querySelector('#screen');
     copy.inert = true;
-    reference.replaceChildren(copy);
+    reference.classList.toggle('has-route', !!active);
+    reference.replaceChildren();
+    if (!active || active.classList.contains('j-sheet')) {
+      const under = host.cloneNode(false);
+      under.append(active ? pages.get(state.main).cloneNode(true) : copy);
+      under.querySelectorAll('.axis-more,.axis-status,.os7-only').forEach((e) => e.remove());
+      const track = under.querySelector('.tab-track');
+      if (track) track.style.transform = 'translate3d(' + -392 * (state.channel[state.main] || 0) + 'px,0,0)';
+      reference.append(under, nav.cloneNode(true));
+      if (active && active.previousElementSibling?.matches('.journey'))
+        reference.append(active.previousElementSibling.cloneNode(true));
+    }
+    if (active) reference.append(copy);
     const fields = route.querySelectorAll('input,textarea');
     copy.querySelectorAll('input,textarea').forEach((e, i) => (e.value = fields[i].value));
     locked = true;
@@ -399,7 +547,14 @@ window.HimaBench = (() => {
     $('lockState').textContent = '解锁对照';
     $('frame').classList.add('comparing');
     scaleBase();
-    for (const selector of ['.j-flow', '.cp-list', '.cp-results', '.cp-chips']) {
+    for (const selector of [
+      '.j-flow',
+      '.cp-list',
+      '.cp-results',
+      '.cp-chips',
+      '.plain-scroll',
+      '[data-panel="' + (state.channel[state.main] || 0) + '"]',
+    ]) {
       const src = route.querySelector(selector),
         dest = copy.querySelector(selector);
       if (!src || !dest) continue;
@@ -443,7 +598,7 @@ window.HimaBench = (() => {
     if (view?.keyboard) $('keyboard').style.height = view.keyboard.height * scale + 'px';
   }
   function ensureFocus() {
-    const field = screen.querySelector('[data-journey=contact]:not([hidden]) :is(input,textarea):focus');
+    const field = screen.querySelector('.journey:not([hidden]) .j-flow :is(input,textarea):focus');
     if (!field) return;
     const sc = field.closest('.j-flow'),
       r = field.getBoundingClientRect(),
@@ -453,8 +608,9 @@ window.HimaBench = (() => {
     if (r.top < v.top + 4) sc.scrollTop -= (v.top - r.top + 5) / z;
   }
   function keyboard(L, cfg, id) {
-    const enabled = id === 'contact' && cfg.ime;
-    $('imeRow').hidden = id !== 'contact';
+    const field = !!screen.querySelector('.journey:not([hidden]) .j-flow :is(input:not([type=checkbox]),textarea)');
+    const enabled = field && cfg.ime;
+    $('imeRow').hidden = !field;
     const height = enabled
       ? Math.min(
           HimaLayout.limits.contact.keyboard,
@@ -467,7 +623,7 @@ window.HimaBench = (() => {
     $('frame').style.setProperty('--ime', height + 'px');
     $('frame').style.setProperty('--avoid', occlusion + 'px');
     $('frame').dataset.large = cfg.bigText;
-    if (id === 'contact') requestAnimationFrame(ensureFocus);
+    if (field) requestAnimationFrame(ensureFocus);
     return { height, occlusion, source: '键盘模拟，短窗限高' };
   }
   function explain(route, L, cfg, registry) {
@@ -475,27 +631,32 @@ window.HimaBench = (() => {
       id = rec?.pageId,
       contact = id === 'contact',
       flow = route?.querySelector('.j-flow');
-    const isPilot = pilots.includes(id);
+    const canLock = Boolean(rec);
     selected = rec;
     if (locked && selectionAtLock !== key(rec || {})) unlock();
     if (observing !== route) {
       observing = route;
       if (contact && route.journeyState.form)
         history.replaceState({ ...history.state, himaDraft: route.journeyState.form }, '', location.href);
-      if (!contact && cfg.ime) {
+      if (!flow?.querySelector('input,textarea') && cfg.ime) {
         $('ime').checked = cfg.ime = false;
       }
     }
     const ime = keyboard(L, cfg, id);
-    const layout = flow && HimaLayout.component(id, flow.clientWidth, flow.clientHeight);
+    const layout = flow ? HimaLayout.component(id, flow.clientWidth, flow.clientHeight, route) : null;
     const title = rec?.title || route?.getAttribute('aria-label') || '分类';
-    const nav = route?.classList.contains('j-sheet')
-      ? '弹层 · 关闭返回'
-      : id === 'legacy'
-        ? '旧版购车页签'
-        : route || layer
-          ? '详情 · 返回上层'
-          : L.navLabel;
+    const nav =
+      id === 'manualModels'
+        ? '车型侧栏 · 关闭返回'
+        : id === 'manualVersion'
+          ? '版本菜单 · 关闭返回'
+          : route?.classList.contains('j-sheet')
+            ? '弹层 · 关闭返回'
+            : id === 'legacy'
+              ? '旧版购车页签'
+              : route || layer
+                ? '详情 · 返回上层'
+                : L.navLabel;
     const domain = rec?.domain || state.main;
     const navSummary = contact
       ? '先收键盘，返回保留本次预约草稿。'
@@ -532,7 +693,7 @@ window.HimaBench = (() => {
     setText('crumb', (names[domain] || '待归类') + (title === names[domain] ? '' : ' / ' + title));
     setText('stateName', rec?.stateLabel || '独立模拟');
     for (const b of $('jump').children) b.setAttribute('aria-pressed', String(b.dataset.page === domain));
-    $('lockState').disabled = $('rawView').disabled = !isPilot;
+    $('lockState').disabled = $('rawView').disabled = !canLock;
     const info = rec
       ? rec.platforms[cfg.os].web +
         '。' +
@@ -556,9 +717,18 @@ window.HimaBench = (() => {
           retain: layout.retain,
           fallback: layout.fallback,
           why: reason,
-          baseline: HimaLayout.component(id, 392, id === 'stationMap' ? 729 : 827).result,
+          baseline: HimaLayout.component(id, 392, id === 'stationMap' ? 729 : 827, route).result,
         }
-      : null;
+      : rec
+        ? {
+            layout: deviceState,
+            navigation: nav,
+            retain: '当前频道与滚动位置',
+            fallback: '空间不足回到底部页签',
+            why: reason,
+            baseline: '392 × 827 · 一级底栏',
+          }
+        : null;
     const evidenceAtRuntime = route?.dataset.evidence;
     view = {
       observedRoute: evidenceAtRuntime,
@@ -584,10 +754,12 @@ window.HimaBench = (() => {
           ['导航', nav],
         ];
     const evidence = rec?.evidenceId || route?.dataset.evidence || '截图待核';
-    if (locked && layout) rows.unshift(['原版', comparison.baseline]);
+    if (!layout && comparison)
+      rows.push(['布局', comparison.layout], ['保留', comparison.retain], ['回退', comparison.fallback]);
+    if (locked && comparison) rows.unshift(['原版', comparison.baseline]);
     setText('pendingInfo', HimaDelivery.checks[cfg.os] + ' 当前仅模拟单个操作区，双区协同和原生材质未验证。');
-    if (locked) markDiff(route);
-    if (locked && layout)
+    if (locked) markDiff(route || pages.get(state.main));
+    if (locked)
       rows.push([
         '变化',
         view.changes.length
@@ -610,7 +782,7 @@ window.HimaBench = (() => {
         if (locked && title === '布局' && text !== comparison?.baseline) p.className = 'changed';
         card.append(p);
       }
-      if (layout) {
+      if (comparison) {
         const why = document.createElement('div');
         why.textContent =
           (locked ? '同态锁定 · ' : '项目策略 · ') + reason + (locked ? '。蓝框标出尺寸或位置变化的组件。' : '');
@@ -633,12 +805,27 @@ window.HimaBench = (() => {
       '.o-details': '权益',
       '.cp-map': '地图',
       '.cp-list': '站点',
-      '.j-card': '表单',
+      '.j-card': '卡片',
+      '.j-tabs': '页签',
+      '.j-grid': '选项',
+      '.j-body': '正文',
+      '.j-pair > div': '信息栏',
+      '.j-parts': '列表',
+      '.o-reader': '阅读区',
+      '.j-heading': '弹层标题',
+      '.car-model': '车型',
+      '.feed-grid': '信息流',
+      '.shop-content': '商城',
+      '.service-grid': '服务入口',
+      '.mine-content': '个人中心',
+      '.app-header': '标题栏',
+      '.hs-filter': '筛选',
+      '.j-seats': '座椅',
       '.j-foot': '底栏',
     };
     const changes = [];
     for (const [s, name] of Object.entries(selectors)) {
-      const a = root.querySelector(s),
+      const a = (root.querySelector('.journey:not([hidden])') || root).querySelector(s),
         b = route?.querySelector(s);
       if (!a || !b) continue;
       const box = (n) => [n.offsetLeft, n.offsetTop, n.offsetWidth, n.offsetHeight];
@@ -661,6 +848,8 @@ window.HimaBench = (() => {
     };
   }
   function start() {
+    if (params.has('vehicle'))
+      OwnerRoutes.selectCar(garage.find((v) => OwnerRoutes.carId(v) === params.get('vehicle')));
     build();
     tree();
     ready = true;
@@ -754,7 +943,7 @@ window.HimaBench = (() => {
       );
     if (r && !HimaRoutes.active()) activate(r, true);
     BenchHost.refresh();
-    if (pilots.includes(selected?.pageId) && ['original', 'target'].includes(params.get('compare'))) {
+    if (selected && ['original', 'target'].includes(params.get('compare'))) {
       lock();
       toggleOriginal(params.get('compare') === 'original');
       BenchHost.refresh();

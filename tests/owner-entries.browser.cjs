@@ -29,8 +29,8 @@ const service = {
   金融试算器: 'finance',
   我的家充桩: 'home',
   置换服务: 'swap',
-  尊出行: 'travel',
-  软件: 'ads',
+  尊出行: 'travelConsent',
+  软件: 'serviceSoftware',
   车主指南: 'manual',
 };
 async function check(browser, file) {
@@ -59,6 +59,8 @@ async function check(browser, file) {
       log.push(id);
     };
     const visit = async (s, id) => {
+      // Each visit writes two history entries. Space separate user actions on WebKit.
+      if (process.env.ENGINE === 'webkit') await page.waitForTimeout(225);
       await click(s);
       await opened(id);
       await back();
@@ -91,7 +93,7 @@ async function check(browser, file) {
       ['.car-more img:last-child', 'stationMap'],
     ])
       await visit(s, id);
-    for (const el of await page.locator('.control-rail button,.climate button').all()) {
+    for (const el of await page.locator('.control-rail button:not([hidden]),.climate button').all()) {
       await el.click();
       assert.match(await page.locator('#toast').innerText(), /不在线/);
     }

@@ -37,7 +37,9 @@ const assert = require('node:assert/strict');
     assert.equal(await value('#pin'), '解锁');
     const [download] = await Promise.all([p.waitForEvent('download'), click('#exportSpec')]);
     const spec = JSON.parse(require('node:fs').readFileSync(await download.path()));
-    assert(spec.visible.length > 5 && spec.selected.width > 0 && spec.selected.rowWidths.length === 5);
+    // E1477 includes ten enabled items and three reserve items. Count the full horizontal strip.
+    assert(spec.visible.length > 5 && spec.selected.width > 0 && spec.selected.rowWidths.length === 10);
+    assert.equal(await p.locator('.control-rail .control[hidden]').count(),3);
     assert(spec.modules.length > spec.visible.length && spec.modules.some((m) => m.ruleId === 'car.more'));
     assert.equal(spec.selected.ruleId, 'car.controls');
     assert.match(spec.selected.how, /横滑/);

@@ -103,7 +103,7 @@ async function check(p, params) {
         const columns = (e) => getComputedStyle(e).gridTemplateColumns.split(' ').length;
         if (frame.dataset.wide === 'true') {
           const car = host.querySelector('.control-rail');
-          if (car && new Set([...car.children].map((e) => e.offsetTop)).size !== 1) result.add('controls-wrap');
+          if (car && new Set([...car.children].filter(e=>!e.hidden).map((e) => e.offsetTop)).size !== 1) result.add('controls-wrap');
           for (const grid of host.querySelectorAll('.products'))
             if (columns(grid) > grid.children.length || columns(grid) < 2) result.add('goods-columns');
           const panes = host.querySelectorAll('.pane');
@@ -314,7 +314,7 @@ async function check(p, params) {
       Array.from({ length: Number(process.env.JOBS || 2) }, async () => {
         const p = await b.newPage({ viewport: { width: 1630, height: 1030 } });
         p.setDefaultTimeout(12000);
-        p.on('pageerror', (e) => errors.push(String(e)));
+        p.on('pageerror', (e) => errors.push(e.stack || String(e)));
         while (todo.length) {
           const c = todo.shift();
           try {

@@ -308,3 +308,32 @@ body[data-theme='dark'] #keyboard {
 body[data-theme='dark'] #frame [data-journey='contact'] .j-foot [data-go='back'] {
   color: #87baff;
 }
+
+/* The mock keyboard covers only the active pane. Keep actions and editable fields above it. */
+#frame .journey:is([data-journey=drive],[data-journey=swap],[data-journey=used],[data-journey=feedbackForm],[data-journey=planCar]) .j-foot{bottom:var(--avoid);padding:7px 12px}
+#frame .journey:is([data-journey=drive],[data-journey=swap],[data-journey=used],[data-journey=feedbackForm],[data-journey=planCar]) .j-flow{bottom:calc(var(--avoid) + var(--hit) + 19px)}
+#frame .journey:is([data-journey=manualSearch],[data-journey=messageSearch],[data-journey=assistant],[data-journey=destination]) .j-flow{bottom:var(--avoid)}
+#frame .journey:not(.j-sheet) > .j-foot{padding-inline:max(12px,var(--left,0px)) max(12px,var(--right,0px))}
+#frame .journey.j-sheet{padding-inline:var(--left,0px) var(--right,0px);padding-top:var(--top)}
+#frame[data-large=true] .journey :is(.j-grid button,.j-tabs button,.hs-series button,.hs-filter button,.hs-shop,.hs-near span,.hs-trial,.hs-plug){font-size:17px;line-height:1.4}
+#frame .journey .j-tabs button{min-width:0}
+#frame .journey .j-tabs{gap:clamp(8px,5cqw,28px)}
+#frame[data-large=true] #screen .journey .j-row > span{flex-shrink:1}
+#frame #screen .journey .j-grid button{min-width:0}
+#frame #screen .journey .o-brands {overflow-x:auto;scrollbar-width:none}
+#frame #screen .journey .j-grid:has([data-go^="day:"]){gap:3px}
+#frame[data-large=true] #screen .journey[data-journey=status] .j-row{flex-wrap:wrap}
+#frame[data-large=true] #screen .journey[data-journey=status] .j-row small{max-width:100%}
+#frame[data-wide=true] #screen .car-content .control-rail{
+  grid-template-columns:none;
+  grid-auto-flow:column;
+  grid-auto-columns:calc((100% - 16px) / 5);
+  overflow-x:auto;
+  min-width:0;
+}
+
+#frame #screen .journey[data-journey=oldBrand]{padding-bottom:var(--avoid)}
+#pageTree details details{margin-left:10px;border-left:1px solid #dfe8f4;padding-left:4px}
+#pageTree details details summary{font-weight:500;font-size:12px;color:#526785}
+#pageTree details details:has([aria-current=true])>summary{color:#0754cc}
+#pageTree [data-record]{overflow-wrap:anywhere}

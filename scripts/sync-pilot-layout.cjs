@@ -1,11 +1,14 @@
 // Keep CSS usable in the standalone replica without loading the workbench scripts.
 const {
-  limits: { stationMap: m, showroom: s, contact: f },
+  limits: { stationMap: m, showroom: s, contact: f, detail: d },
 } = require('../layout-rules.js');
 const fs = require('node:fs'),
   path = require('node:path');
 const [min, ratio, max] = m.list;
 const rules = {
+  detail: '@container (min-width:' + d.width + 'px) {',
+  detailMax: 'max-width: ' + d.max + 'px;',
+  detailGap: 'gap: ' + d.gap + 'px;',
   dual: '@container (min-width:' + s.width + 'px) {',
   scroll: '@container (min-width:' + s.width + 'px) and (height < ' + s.stickyHeight + 'px) {',
   compact: '@container (width < ' + s.width + 'px) and (min-aspect-ratio: ' + s.ratio.join('/') + ') {',

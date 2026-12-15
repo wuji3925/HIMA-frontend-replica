@@ -530,7 +530,7 @@
     const { selector: match, title, role, id, why, accept, nativeSuggestion, sources } = rule;
     const flow = el.closest('.journey')?.querySelector('.j-flow');
     const pilot =
-      flow && HimaLayout.component(el.closest('.journey').dataset.journey, flow.clientWidth, flow.clientHeight);
+      flow && HimaLayout.component(el.closest('.journey').dataset.journey, flow.clientWidth, flow.clientHeight,el.closest('.journey'));
     const how =
       pilot && id.startsWith('journey.')
         ? (id === 'journey.card' ? '' : rule.how + '。') +
@@ -620,7 +620,7 @@
       implementation: el.closest('.o-page')
         ? 'original.js · original.css · journeys.js'
         : el.closest('[data-journey]')
-          ? 'journeys.js · journey-paths.js · journeys.css'
+          ? 'journeys.js · owner-scenes.js · journey-paths.js · journeys.css'
           : el.closest('[data-scene]')
             ? 'scenarios.js'
             : el.closest('.replica-route,.replica-spec')

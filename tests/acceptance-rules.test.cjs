@@ -78,6 +78,15 @@ for (const n of [min, max])
     n * 10,
     Math.round(Math.min(n + ratio, max) * 10),
   );
+triad(
+  'detail',
+  t.detail.width,
+  (n) =>
+    component('air', n, 720, { classList: { contains: () => false }, querySelector: (s) => s.includes('.j-pair') })
+      .dual,
+  false,
+  true,
+);
 assert.equal(component('contact', 300, 440).dual, false);
 assert(!component('discover', 392, 810));
 console.log('PASS', count, 'threshold checks plus Fold7, split and CSS synchronization');

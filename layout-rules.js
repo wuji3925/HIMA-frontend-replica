@@ -173,6 +173,7 @@
     ios: { sideWidth: 348, sideHeight: 466, compactHeight: 624, landscapeWidth: 380 },
     showroom: { width: 640, stickyHeight: 670, ratio: [53, 100] },
     stationMap: { width: 720, drawer: [55, 94], list: [332, 0.4, 440], short: 500, tight: 350, wideShort: 400 },
+    detail: { width: 720, max: 1024, gap: 20 },
     contact: { max: 560, keyboard: 280, reserve: 144 },
   };
   const [a, b, c, d] = limits.content.width,
@@ -198,9 +199,88 @@
       ['sm', 'md', 'lg'][tier(h / w, limits.harmony.ratio)],
     ];
   }
-  function component(pageId, width, height) {
+  function component(pageId, width, height, route) {
     const t = limits[pageId];
-    if (!['showroom', 'stationMap', 'contact'].includes(pageId)) return null;
+    if (!['showroom', 'stationMap', 'contact'].includes(pageId)) {
+      if (!route) return null;
+      const sheet = route.classList.contains('j-sheet'),
+        paired = !!route.querySelector('.j-pair,.j-parts'),
+        purchase = !!route.querySelector('.o-build,.o-series,.o-editions'),
+        form = !!route.querySelector('input,textarea'),
+        reader = !!route.querySelector('.o-reader');
+      const threshold = purchase ? limits.showroom.width : limits.detail.width;
+      const tiles = ['pointsGoods', 'moreGoods'].includes(pageId),
+        side = pageId === 'manualModels',
+        menu = pageId === 'manualVersion';
+      const dual = tiles || ((paired || purchase) && width >= threshold);
+      const retain =
+        {
+          status: '当前车辆与状况页签',
+          tires: '车辆、轮位与异常提示',
+          battery: '车辆、电量和离线状态',
+          seat: '座椅位置、当前车型',
+          air: '车型、温度与展开项',
+          controls: '快捷控制的临时顺序，保存后生效',
+          planCar: '出行时间、名称和勾选项目',
+          drive: '车型、门店与电话草稿',
+          stores: '品牌、城市和类型',
+          finance: '方案、机构、方式与期数',
+          bill: '订单及费用分项',
+          manual: '车型、章节与展开状态',
+          plugs: '站点、交流余量与桩号',
+        }[pageId] ||
+        (sheet ? '来源页、未提交的输入与选项' : form ? '当前输入及勾选项' : '当前页签、业务选择与滚动上下文');
+      return {
+        pageId,
+        componentBounds: { width, height },
+        driver: 'componentBounds.width / height',
+        dual,
+        condition: tiles
+          ? '两列等分商品，缩窄时标题换行'
+          : side
+            ? '左侧选择区宽 84%，上限 420'
+            : menu
+              ? '版本菜单限宽 220'
+              : sheet
+                ? '弹层可用宽度上限 ' + limits.contact.max
+                : paired || purchase
+                  ? '内容容器宽 ≥ ' +
+                    threshold +
+                    ' 时分栏' +
+                    (paired ? '，上限 ' + limits.detail.max + '，间隔 ' + limits.detail.gap : '')
+                  : pageId === 'location'
+                    ? '按可用地图区域定位'
+                    : reader
+                      ? '阅读列上限 ' + limits.contact.max
+                      : '单列内容随可用宽度收缩',
+        result: tiles
+          ? '商品双列'
+          : side
+            ? '车型选择侧栏'
+            : menu
+              ? '车型版本菜单'
+              : sheet
+                ? '选择层内滚动'
+                : dual
+                  ? '双栏并排'
+                  : pageId === 'location'
+                    ? '地图与停泊信息'
+                    : '单列纵向阅读',
+        why: sheet
+          ? '选择时保留上一级上下文'
+          : form
+            ? '输入与操作分离，短窗允许滚动'
+            : paired || purchase
+              ? '同组信息相邻，窄分区保持阅读顺序'
+              : '控制阅读行长，保持返回和内容顺序',
+        retain,
+        fallback: form
+          ? '键盘优先收起，短窗滚动到当前字段'
+          : sheet
+            ? '关闭后恢复父页，未确认不提交'
+            : '空间不足单列滚动，材质不可用时显示实体底色',
+      };
+    }
     const dual = width >= t.width,
       driver = 'componentBounds.width / height';
     const basis = { pageId, componentBounds: { width, height }, driver };

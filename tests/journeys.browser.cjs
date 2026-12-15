@@ -23,6 +23,7 @@ const pw = require(process.env.PLAYWRIGHT_CORE),
     await go('models');
     await at('models');
     assert(await p.locator('[data-journey=drive]').isVisible());
+    await go('seriesR:2');
     await go('model:1');
     await at('drive');
     assert.equal(await p.inputValue('[type=tel]'), '13000000000');

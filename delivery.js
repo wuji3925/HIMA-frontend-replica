@@ -87,6 +87,8 @@ window.HimaDelivery = (() => {
         title: r.title,
         role: r.role,
         active,
+        basis: '组件映射、业务断点与交互为项目建议，官方链接用于核对平台能力',
+        evidence: active ? snapshot.evidence : null,
         trigger: r.selector + (scoped ? ' · ' + layout.condition : ''),
         measurement:
           (scoped
@@ -150,6 +152,7 @@ window.HimaDelivery = (() => {
     for (const r of [...d.rules].sort((a, b) => Number(b.active) - Number(a.active))) {
       rows.push(
         '## ' + r.id + ' · ' + r.title + ' · ' + (r.active ? '已测量' : '未挂载 / 未测量'),
+        r.basis,
         '触发  `' + r.trigger + '`',
         '口径  ' + r.measurement + ' ' + r.bounds.map((b) => b.width + ' × ' + b.height).join(' / '),
         '项目策略  ' + r.result,
