@@ -223,8 +223,6 @@
           ),
       ),
   );
-  const map = '<div class="j-map">' + svg('pin') + '<small>位置示意</small></div>';
-  add('location', '位置', 1474, (d) => pair(map, card(row(d.v.model, '停泊中') + row('车辆不在线', '历史位置'))));
   add(
     'sentry',
     '哨兵模式',
@@ -463,59 +461,6 @@
     1807,
     () => art('install', '下单购买、安装电表、帮桩上门安装') + foot('立即购买', 'stop'),
   );
-  add('stationMap', '最优站点', 2393, () =>
-    pair(
-      map,
-      card(tiles(['资源类型', '站点特色', '推荐', '站点环境'].map((n) => btn(n, 'stop')))) +
-        card(row('万科城 · 地面换湖商', '1.42 km', 'station')),
-    ),
-  );
-  const stationTabs = (id) =>
-    tabs(
-      [
-        ['概况', 'station'],
-        ['直流 -/-', 'stationDC'],
-        ['交流 10/12', 'plugs'],
-      ],
-      id,
-    );
-  add(
-    'station',
-    '站点详情',
-    1869,
-    () =>
-      stationTabs('station') +
-      card('<h3>万科城 · 地面换湖商</h3><p>直流快充　限免停车　车位充足</p>') +
-      card(tiles([btn('-/-<br>直流', 'tab:stationDC'), btn('空闲10/12<br>交流', 'tab:plugs')])) +
-      card(
-        rows([
-          ['收费标准', '¥1.50 / 度起', 'tariff'],
-          ['停车费用', '以场站实际收费为准'],
-          ['营业时间'],
-          ['服务电话', '400-699-1238', 'stop'],
-        ]),
-      ) +
-      foot('扫码充电', 'scan'),
-  );
-  add('stationDC', '站点详情', 1869, () => stationTabs('stationDC') + empty('直流 -/-'));
-  add('tariff', '收费标准', 1872, () =>
-    card(
-      rows([
-        ['00:00 – 24:00', '¥1.50 / 度'],
-        ['电费', '¥0.70 / 度'],
-        ['服务费', '¥0.80 / 度'],
-      ]),
-    ),
-  );
-  add(
-    'plugs',
-    '站点详情',
-    1875,
-    () =>
-      stationTabs('plugs') +
-      card(rows(Array.from({ length: 10 }, (_, i) => ['交流 ' + (i + 1), '空闲　7 kW', 'stop']))) +
-      foot('扫码充电', 'scan'),
-  );
   const models = ['享界 V8', '智界 R7 2027款', '智界 R7 2026款'];
   add(
     'drive',
@@ -540,12 +485,12 @@
   add('orders', '我的订单', 1437, () =>
     rows([
       ['精选订单', '', 'mall'],
-      ['软件订单', '', 'stop'],
+      ['软件订单', '', 'software'],
       ['购车订单', '', 'purchase'],
       ['服务订单', '', 'serviceOrders'],
       ['维保订单', '', 'repairOrders'],
       ['充电订单', '', 'chargeOrders'],
-      ['占位订单', '', 'stop'],
+      ['占位订单', '', 'occupancy'],
     ]),
   );
   for (const [id, t, ref] of [
@@ -558,56 +503,6 @@
       ref,
       () => empty(id === 'serviceOrders' ? '没有订单' : '没有记录') + btn('去预约', 'booking', 'j-link'),
     );
-  add(
-    'mall',
-    '精选订单',
-    1449,
-    () =>
-      card(row('nova 15 Ultra', '¥4199')) +
-      card(row('交易关闭', '¥3480')) +
-      card(row('交易关闭', '¥3499')) +
-      row('售后/退款', '', 'after'),
-  );
-  add(
-    'after',
-    '售后/退款',
-    (d) => (d.afterTab === 0 ? 2129 : 2127),
-    (d) =>
-      tiles(
-        ['售后申请', '售后进度', '退款进度'].map((n, i) => choice(n, 'afterTab', i, i === d.afterTab)),
-        3,
-      ) + empty('您没有该类记录'),
-  );
-  add(
-    'chargeOrders',
-    '充电订单',
-    1455,
-    () =>
-      card(
-        row('2026/08/23　已支付', '22.02度 / ¥25.44', 'bill') +
-          row('2026/08/07　已支付', '43.75度 / ¥31.68', 'stop'),
-      ) + '<p>没有更多订单了</p>',
-  );
-  add(
-    'bill',
-    '订单详情',
-    1457,
-    () =>
-      '<h3>充电已结束</h3>' +
-      card(
-        rows([
-          ['充电', '¥25.44'],
-          ['电费', '¥21.45'],
-          ['充电服务费', '¥3.99'],
-          ['总费用', '¥25.44'],
-        ]),
-        '费用信息',
-      ) +
-      card(row('充电量', '22.02 度') + row('充电方式', '积分充电'), '订单信息') +
-      foot('申请发票', 'stop'),
-  );
-  add('purchase', '购车订单', 2064, () => card(row('购车订单', '已关闭', 'timeline')));
-  add('timeline', '订单历史', 2067, () => card(row('交易关闭', '2026/12/15') + row('提交订单', '2026/12/14')));
   add('brands', '车辆管理', 1652, () =>
     ['智界', '享界', '尊界', '尚界', '问界'].map((n) => card(row(n, '已启用'))).join(''),
   );
@@ -1010,22 +905,7 @@
         row('开通即插即充', '', 'stop'),
     ),
   );
-  add(
-    'refund',
-    '售后/退款',
-    2131,
-    () =>
-      tabs(
-        [
-          ['售后进度', 'after'],
-          ['退款进度', 'refund'],
-        ],
-        'refund',
-      ) +
-      ['109.00', '7999.00', '6499.00']
-        .map((v) => card(row('退款金额', '¥' + v) + row('退款状态', '退款成功')))
-        .join(''),
-  );
+  const paths = installOwnerPaths({ add, btn, row, rows, card, tiles, foot, tabs, choice, art, empty, pair });
   const railItems = () => [...screen.querySelectorAll('.control-rail .control')];
   function open(initial, context) {
     const all = railItems().sort((a, b) => Number(a.style.order) - Number(b.style.order));
@@ -1064,6 +944,7 @@
     };
     let id = initial;
     const sheet = [
+      ...paths.sheets,
       'months',
       'weeks',
       'rescue',
@@ -1089,15 +970,39 @@
         sc = node.querySelector('.j-flow'),
         y = sc?.scrollTop || 0;
       const saved = [...node.querySelectorAll('input')].map((e) => e.value);
+      const switched = node.dataset.journey && node.dataset.journey !== id;
       node.dataset.journey = id;
       node.dataset.evidence =
         'r07 · E' +
         (typeof item.ref === 'function' ? item.ref(d) : item.ref) +
         '　' +
         item.title +
-        ' · 安卓截图，路径参照 r06' +
+        ((typeof item.ref === 'function' ? item.ref(d) : item.ref) < 1365
+          ? ' · r02/r03 历史截图'
+          : ' · r06 操作记录') +
         ([
+          'billSummary',
+          'noHistory',
+          'mallDetail',
+          'rateOnly',
           'location',
+          'swap',
+          'travel',
+          'parkingSteps',
+          'sceneConsent',
+          'valet',
+          'parkingRemote',
+          'prepare',
+          'planCar',
+          'cooler',
+          'discount',
+          'guideArticle',
+          'chargeGuide',
+          'paymentSetup',
+          'paymentDates',
+          'messages',
+          'announcements',
+          'noticeDetail',
           'stationMap',
           'stationDC',
           'controls',
@@ -1136,7 +1041,9 @@
           '</div></div>' +
           (footer ? '<footer' + footer : ''),
       );
-      node.querySelector('.j-flow').scrollTop = y;
+      node.querySelector('.j-flow').scrollTop = switched ? 0 : y;
+      if (switched) node.querySelector('.j-flow').classList.add('cp-switch');
+      paths.mount(node, d, id);
       node.querySelectorAll('input').forEach((e, i) => (e.value = saved[i] || ''));
       if (id === 'contact' && d.form) {
         const fields = node.querySelectorAll('input,textarea');
@@ -1147,6 +1054,36 @@
         node.querySelectorAll('[data-go^="pick:"]').forEach((b) => (b.hidden = !b.textContent.includes(d.filter)));
     }
     draw();
+    node.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('.cp-map,.cp-grab,input,textarea,select'))
+        return;
+      const sc = e.target.closest('.cp-results,.cp-chips,.j-flow');
+      if (!sc) return;
+      const axis = sc.matches('.cp-chips') ? 'X' : 'Y',
+        offset = axis === 'X' ? 'scrollLeft' : 'scrollTop';
+      const scale = sc.getBoundingClientRect().width / sc.offsetWidth;
+      const start = e['client' + axis],
+        base = sc[offset];
+      let moved = false;
+      const move = (ev) => {
+        const delta = (start - ev['client' + axis]) / scale;
+        if (!moved && Math.abs(delta) < 6) return;
+        moved = true;
+        sc[offset] = base + delta;
+      };
+      const stop = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', stop);
+        window.removeEventListener('pointercancel', stop);
+        if (!moved) return;
+        const cancel = (ev) => ev.stopImmediatePropagation();
+        node.addEventListener('click', cancel, true);
+        setTimeout(() => node.removeEventListener('click', cancel, true), 0);
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', stop);
+      window.addEventListener('pointercancel', stop);
+    });
     node.addEventListener('input', (e) => {
       if (id === 'contact') d.form = [...node.querySelectorAll('input,textarea')].map((el) => el.value);
       if (e.target.matches('textarea'))
@@ -1166,6 +1103,7 @@
         node.append(msg);
         setTimeout(() => msg.remove(), 2200);
       };
+      if (paths.handle({ node, action, val, d, draw, notify })) return;
       if (action === 'config' && !d.color) d.wheel = 0;
       if (action === 'color' && i === 0 && d.wheel) return notify('请先恢复 21 英寸轮毂，其他组合未采集');
       if (action === 'wheel' && i === 1 && !d.color) return notify('仅采集了星际蓝的 20 英寸组合');
@@ -1183,10 +1121,7 @@
           return history.back();
         case 'stay':
           return;
-        case 'afterTab':
-          if (i === 2) id = 'refund';
-          else d.afterTab = i;
-          break;
+
         case 'down':
         case 'show':
         case 'configTab':
@@ -1296,7 +1231,16 @@
     数字车钥匙: 'key',
     预约服务: 'booking',
     最优站点: 'stationMap',
-    我的充电: 'chargeOrders',
+    我的充电: 'charging',
+    遥控泊车: 'parkingRemote',
+    遥控泊车辅助: 'parkingRemote',
+    泊车代驾辅助: 'valet',
+    智慧场景: 'sceneConsent',
+    冷暖箱: 'cooler',
+    一键备车: 'prepare',
+    ETC服务: 'etc',
+    置换服务: 'swap',
+    尊出行: 'travel',
     我的订单: 'orders',
     我的车辆: 'vehicles',
     我的家充桩: 'home',
@@ -1313,6 +1257,10 @@
     热门活动: 'event',
   };
   const routes = {
+    '.car-page [aria-label="消息"],.service-page [aria-label="消息"]': 'messages',
+    'body:not(.os7-preview) .header-tools [aria-label="扫一扫"]': 'scan',
+    '.service-page .charging-card>img': 'guideArticle',
+    '.service-page .section-title:has(+ .charging-card) .more': 'charging',
     '.door-pill,.compact-alert': 'status',
     '.product[data-product-id=ads]': 'ads',
     '.range,.info-stack section:last-child': 'battery',
@@ -1331,7 +1279,7 @@
     '.topic-list button:first-child': 'topic',
   };
   const statics =
-    '.car-more img,.door-pill,.range,.info-stack section,.climate header span,.maintenance>div:first-child,.car-caption,.store strong';
+    '.charging-card>img,.car-more img,.door-pill,.range,.info-stack section,.climate header span,.maintenance>div:first-child,.car-caption,.store strong';
   function bind() {
     host.querySelectorAll(statics).forEach((el) => {
       if (el.getAttribute('role') !== 'link') {
@@ -1349,10 +1297,16 @@
   host.addEventListener('pointerdown', (e) => {
     startX = e.clientX;
     startY = e.clientY;
-    if (e.target.closest('.control-rail .control')) timer = setTimeout(() => open('controls'), 550);
+    const target = e.target.closest('.control-rail .control');
+    if (target)
+      timer = setTimeout(() => {
+        // The sheet takes over pointerup. End both scroll gestures before making the page inert.
+        target.dispatchEvent(new PointerEvent('pointercancel', { pointerId: e.pointerId, bubbles: true }));
+        if (!HimaRoutes.active() && state.main === 'car') open('controls');
+      }, 550);
   });
   for (const evt of ['pointerup', 'pointercancel', 'pointermove'])
-    host.addEventListener(evt, (e) => {
+    window.addEventListener(evt, (e) => {
       if (evt !== 'pointermove' || Math.hypot(e.clientX - startX, e.clientY - startY) > 8) clearTimeout(timer);
     });
   screen.addEventListener(
@@ -1405,7 +1359,8 @@
       wear: '穿戴钥匙',
       reports: '试驾报告列表',
       appointments: '我的预约',
-      refund: '退款进度',
+      nearStation: '金园站详情',
+      station: '万科城站详情',
       post: '话题正文',
       ota: 'OTA 说明',
       scan: '充电方式',

@@ -407,9 +407,11 @@
           : '页面基准列用于对齐。导航、车控与表单采用独立局部布局，开启标注查看。';
     if (route?.dataset.journey) {
       $('rule').textContent = route.dataset.evidence + '。网页演示，未采到的动作不执行。';
-      $('gridFormula').textContent = route.querySelector('.j-pair,.j-parts')
-        ? '项目策略 · 容器宽 ≥ 720 时两栏，栏间 20，容器最大宽 1024。'
-        : '项目策略 · 单列阅读宽度上限 560，局部选项按内容独立分格。';
+      $('gridFormula').textContent = route.querySelector('.cp-stage')
+        ? '项目策略 · 容器宽度 ≥ 720 时左栏占 40%，最窄 332，最宽 440。其余宽度使用地图抽屉。'
+        : route.querySelector('.j-pair,.j-parts')
+          ? '项目策略 · 容器宽 ≥ 720 时两栏，栏间 20，容器最大宽 1024。'
+          : '项目策略 · 单列阅读宽度上限 560，局部选项按内容独立分格。';
     }
     $('stageNote').textContent =
       (cfg.inspect
@@ -519,11 +521,11 @@
     const text = el.querySelector(':scope > span:not(:empty),:scope > p,.feed-body > p,:scope > strong') || el;
     const type = getComputedStyle(text);
     const groups =
-      '.j-pair,.j-parts,.j-grid,.j-tabs,.j-foot,.j-card,.j-body,.scene-container,.scene-form,.scene-list,.feed-grid,.products,.info-grid,.info-stack,.service-grid,.brand-cards,.shortcuts,.car-content,.bottom-nav,.quick-rail,.control-rail,.charging-actions,.mine-content,.service-content,.channel-tabs,.brand-options,.shop-content,.discover-promo,.stats,.header-tools,.filter-tools,.vehicle-sort-grid,.category-body,.collection-actions,.replica-product-body,.replica-article-actions,.topic-list,.activities,.plaza-content,.product-rail,.temperature,.device-campaign,.settings-list,.os7-search-results,.replica-hot-tags,.car-more,.car-top';
+      '.cp-chips,.cp-results,.cp-tags,.cp-stage,.cp-tools,.cp-links,.j-pair,.j-parts,.j-grid,.j-tabs,.j-foot,.j-card,.j-body,.scene-container,.scene-form,.scene-list,.feed-grid,.products,.info-grid,.info-stack,.service-grid,.brand-cards,.shortcuts,.car-content,.bottom-nav,.quick-rail,.control-rail,.charging-actions,.mine-content,.service-content,.channel-tabs,.brand-options,.shop-content,.discover-promo,.stats,.header-tools,.filter-tools,.vehicle-sort-grid,.category-body,.collection-actions,.replica-product-body,.replica-article-actions,.topic-list,.activities,.plaza-content,.product-rail,.temperature,.device-campaign,.settings-list,.os7-search-results,.replica-hot-tags,.car-more,.car-top';
     const grid = el.closest(groups);
     const pane = el.closest('.pane');
     const container = el.closest(
-      '.j-pair,.j-parts,.j-body,.scene-container,.car-content,.mine-content,.service-content,.shop-content,.discover-promo,.device-campaign,.replica-product-body,.plaza-content',
+      '.cp-stage,.j-pair,.j-parts,.j-body,.scene-container,.car-content,.mine-content,.service-content,.shop-content,.discover-promo,.device-campaign,.replica-product-body,.plaza-content',
     );
     const tracks = container && getComputedStyle(container).gridTemplateColumns;
     const trackEls = grid
@@ -567,12 +569,20 @@
         null,
       measurementSource: 'Web 渲染实测，已还原预览缩放',
       strategySource: 'HIMA 项目策略与验收建议',
-      how,
+      how: el.closest('[data-journey]')
+        ? how +
+          '。项目动效 · ' +
+          (document.body.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion:reduce)').matches
+            ? '减少动态，直接切换。'
+            : el.closest('.j-sheet')
+              ? '面板上移 280 ms，收回 200 ms。'
+              : '进入 260 ms，返回 200 ms，同层页签 170 ms。')
+        : how,
       why,
       accept,
       sources,
       implementation: el.closest('[data-journey]')
-        ? 'journeys.js · journeys.css'
+        ? 'journeys.js · journey-paths.js · journeys.css'
         : el.closest('[data-scene]')
           ? 'scenarios.js'
           : el.closest('.replica-route,.replica-spec')
@@ -686,7 +696,7 @@
       (d.filter !== 'none' ? pair('背景滤镜', d.filter) : '');
     for (const k of ['official', 'how', 'why', 'accept']) $(k).textContent = d[k];
     $('observed').hidden = !d.observed;
-    $('observed').textContent = d.observed ? '真机观察 · Android 3.0.4.260 ' + d.observed : '';
+    $('observed').textContent = d.observed ? '真机观察 · Android ' + d.observed : '';
     $('native').textContent = d.nativeSuggestion;
     const evidence = $('evidence');
     const key = cfg.os + cfg.model + L.axis + d.ruleId;
@@ -890,7 +900,7 @@
     for (const el of document.querySelectorAll('[data-setting]'))
       u.searchParams.set(el.dataset.setting, el.querySelector('[aria-pressed=true]').dataset.value);
     u.searchParams.set('motion', document.body.dataset.motion);
-    history.replaceState(history.state, '', u);
+    if (u.href !== location.href) history.replaceState(history.state, '', u);
     syncURL();
   });
   new ResizeObserver(fit).observe(space);

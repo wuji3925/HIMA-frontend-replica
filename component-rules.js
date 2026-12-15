@@ -142,6 +142,61 @@
         : '按 160 最小卡宽、' + gap + ' 沟槽计算，当前 ' + feed + ' 列，上限 5';
     // r07 identifies the Android view. All responsive breakpoints below are HIMA choices.
     add(
+      'journey.drawer',
+      '.cp-grab,.cp-drawer,.cp-list',
+      '站点列表抽屉',
+      'sheet',
+      '竖屏拖动把手或点击切换 55% / 94% 高度。宽度 ≥ 720 改左列表、右地图。',
+      '单手保留地图上下文，宽屏不遮挡地图',
+      '折叠前后的筛选与地图偏移保留。列表滚到顶部才能向下收回',
+    );
+    add(
+      'journey.marker',
+      '.cp-pin,.cp-tools button',
+      '站点标记与定位',
+      'control',
+      '热区 ≥ ' + hit + '，坐标随底图平移和缩放，按钮文字不缩放。',
+      '避免缩放后无法点击或误读数字',
+      '标记与卡片联动，定位仅复位历史底图，不请求 GPS',
+      'touch',
+    );
+    add(
+      'journey.station',
+      '.cp-station,.cp-results',
+      '站点信息',
+      'list',
+      '名称、距离、标签与交流余量分行。详情页继承站点标识。',
+      '避免不同站点的价格、枪数和停车规则混用',
+      '金园站 93/126，万科城站 10/12。返回保留列表位置',
+    );
+    add(
+      'journey.query',
+      '.cp-input,.cp-search button,.cp-sort button,.cp-chips button,.cp-chips',
+      '站点检索与筛选',
+      'search',
+      '快捷项单行横滑，完整筛选三列。搜索仅匹配本地样本。',
+      '窄屏给搜索词留出宽度',
+      '筛选确认后生效，取消不写入，空结果可重置',
+    );
+    add(
+      'journey.order',
+      '.cp-order,.cp-item,.cp-time,.cp-time li,.cp-link,.cp-links,.cp-tiles button',
+      '订单与履约节点',
+      'list',
+      '列表按时间纵排，费用与订单信息在容器 ≥ 720 时分栏。',
+      '保留金额与时间的阅读顺序',
+      '核对扫码充电、电费加服务费等于总额。没有明细的订单只展示已知字段',
+    );
+    add(
+      'journey.plan',
+      '[data-journey=planCar] input,[data-journey=planCar] label',
+      '备车计划',
+      'form',
+      '勾选项整行可点，时间与计划名称独立。宽屏基本信息和设备分栏。',
+      '避免勾选设备时丢失已填写内容',
+      '校验时间和项目，离线不保存、不发送指令',
+    );
+    add(
       'journey.sheet',
       '.j-sheet .j-body,.j-heading',
       '底部选择面板',
@@ -227,12 +282,12 @@
     );
     add(
       'journey.map',
-      '.j-map',
-      '位置示意',
+      '.cp-map,.cp-base',
+      '历史地图底图',
       'map',
       '窄屏地图在上，容器 ≥ 720 时与站点信息并列。',
       '地图范围与选中站点一起查看',
-      '示意地图无实时定位、导航或车辆位置发送',
+      '缩放 1 至 2.6 倍并限制平移，不调用实时导航或向车辆发送位置',
     );
     add(
       'journey.tabs',

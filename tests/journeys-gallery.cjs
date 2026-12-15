@@ -17,6 +17,7 @@ const pw = require(process.env.PLAYWRIGHT_CORE),
       ].map(async (file, i) => {
         const p = await b.newPage({ viewport: { width: 1660, height: 1050 } });
         p.on('pageerror', (e) => console.log('err', e.message));
+        await p.emulateMedia({ reducedMotion: 'reduce' });
         await p.goto((process.env.ROOT || 'http://127.0.0.1:4188/') + file);
         await p.waitForTimeout(550);
         await p.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
@@ -30,6 +31,11 @@ const pw = require(process.env.PLAYWRIGHT_CORE),
               if (n && !garage[0].managed) garage.unshift(garage.pop());
               state.carReady = true;
               const parent = {
+                parking: 'nearStation',
+                filters: 'stationMap',
+                sorting: 'stationMap',
+                paymentDates: 'payments',
+                travelArea: 'travel',
                 months: 'reportMonth',
                 weeks: 'report',
                 models: 'drive',
@@ -40,8 +46,10 @@ const pw = require(process.env.PLAYWRIGHT_CORE),
                 choose: 'ads',
               }[id];
               if (parent) Journeys.open(parent);
-              else if (['rescue', 'controls', 'adsInfo'].includes(id))
-                switchMain(id === 'rescue' ? 'service' : 'car');
+              else if (
+                ['rescue', 'controls', 'adsInfo', 'parkingRemote', 'valet', 'etc', 'sceneConsent'].includes(id)
+              )
+                switchMain(['rescue', 'etc'].includes(id) ? 'service' : 'car');
               const a = Journeys.open(id),
                 el = a.querySelector('.j-flow');
               return [a.dataset.evidence, a.ariaLabel, el.scrollWidth - el.clientWidth];

@@ -14,14 +14,44 @@
     stack.at(-1)?.onResume?.();
     if(!stack.length)stack.trigger?.focus({preventScroll:true});
   }
-  function popTo(depth){clearSpec();let focus;while(stack.length>depth){const entry=stack.pop();focus=entry.trigger;entry.node.remove();}refresh();if(focus?.isConnected)focus.focus({preventScroll:true});}
+  // Screenshots establish hierarchy, not timings. Keep only one inert layer during a return.
+  const motionOK = () => document.body.dataset.motion !== 'reduce' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let exiting;
+  function finishExit(){
+    exiting?.remove();
+    exiting=null;
+  }
+  function popTo(depth){
+    finishExit();
+    clearSpec();
+    let focus;
+    const from=stack.at(-1)?.node;
+    while(stack.length>depth){
+      const entry=stack.pop();
+      focus=entry.trigger;
+      if(entry.node===from && from.dataset.journey && motionOK()){
+        exiting=from;
+        from.inert=true;
+        from.hidden=true;
+        from.classList.add('j-leaving');
+        const done=()=>{if(exiting===from)finishExit()};
+        from.addEventListener('animationend',done,{once:true});
+        setTimeout(done,260);
+      }else entry.node.remove();
+    }
+    const parent=stack.at(-1)?.node;
+    if(parent?.dataset.journey)parent.classList.add('j-resumed')
+    refresh();
+    if(focus?.isConnected)focus.focus({preventScroll:true});
+  }
   window.addEventListener('popstate',event=>popTo(event.state?.himaDepth||0));
   function back(){if(spec){clearSpec();return;}if(stack.length)history.back();}
-  function route(label,content){
+  function route(label,content,preview=false){
+    finishExit();
     if(!stack.length)stack.trigger=document.activeElement;
     const node=document.createElement('section');node.className='replica-route';node.setAttribute('role','region');node.setAttribute('aria-label',label);
     node.innerHTML=content;const trigger=document.activeElement;screen.append(node);stack.push({node,trigger});refresh();
-    const url=new URL(location.href);url.searchParams.set('view',label.includes('详情')?'product':label.includes('结果')?'results':'search');
+    const url=new URL(location.href);if(preview)url.searchParams.delete('view');else url.searchParams.set('view',label.includes('详情')?'product':label.includes('结果')?'results':'search');
     history.pushState({himaDepth:stack.length},'',url);
     node.querySelectorAll('[data-route-back]').forEach(button=>button.addEventListener('click',back));
     return node;
@@ -113,8 +143,7 @@
   });}
   new MutationObserver(bindCards).observe(host,{childList:true,subtree:true});bindCards();
   window.HimaRoutes={openSearch,preview(title,html){
-    const node=route(title,header('<strong>'+title+'</strong>')+html);
-    const u=new URL(location.href);u.searchParams.delete('view');history.replaceState(history.state,'',u);
+    const node=route(title,header('<strong>'+title+'</strong>')+html,true);
     return node;
   },active:()=>stack.length>0};
 })();
