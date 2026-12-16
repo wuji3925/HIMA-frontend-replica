@@ -95,7 +95,8 @@ const garage=[
 ];
 function paintVehicle(){
   const v=garage[0],car=pages.get('car'),service=pages.get('service');
-  if(car){
+  // The independent demo owns vehicle paint once it replaces the gallery trigger.
+  if(car?.querySelector('.garage-trigger')){
     const list=car.querySelector('.settings-list');
     if(!list.querySelector('[data-managed]')){
       const holder=document.createElement('div');

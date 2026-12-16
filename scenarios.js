@@ -1,5 +1,6 @@
 // Interactive layout examples, isolated from account, order and vehicle state.
 (() => {
+  if (window.HimaBusiness) return;
   const examples = {
     records: ['服务记录', '列表进入详情，返回保留选中项。', '列表和详情并列，切窄后保留当前记录。'],
     stations: ['充电地图', '地图下方选择站点，保留选中标记。', '左侧站点与右侧地图联动。'],

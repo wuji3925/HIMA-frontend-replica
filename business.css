@@ -1,0 +1,512 @@
+/* Shared workbench controls. The phone's logical sizes are independent of the desktop window. */
+.tools .modes {
+  display: flex;
+  gap: 3px;
+  background: #eff3f9;
+  border-radius: 10px;
+  padding: 3px;
+  margin-bottom: 16px;
+}
+.tools .modes a {
+  flex: 1;
+  text-align: center;
+  padding: 8px 2px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #57657b;
+  border-radius: 8px;
+  font-weight: 550;
+}
+.tools .modes a[aria-current] {
+  background: white;
+  box-shadow: 0 1px 4px #22315316;
+  color: var(--accent);
+}
+#businessTools {
+  margin-bottom: 15px;
+}
+#businessTools .row {
+  font-size: 12px;
+}
+#businessTools .row button {
+  padding: 3px 7px;
+  font-size: 12px;
+}
+#businessTools .rx-journeys {
+  grid-template-columns: 1fr 1fr;
+  margin: 9px 0;
+  gap: 6px;
+}
+#businessTools .rx-journeys button {
+  background: white;
+  color: #283950;
+  display: block;
+  font: 500 12px/18px system-ui;
+  text-align: center;
+  min-height: 34px;
+  padding: 6px;
+  border: 1px solid #dee5f1;
+  border-radius: 8px;
+}
+#businessTools .rx-journeys button:is(:hover, [aria-pressed='true']) {
+  background: #edf4ff;
+  border-color: #c5dbff;
+  color: #155be4;
+}
+#businessTools p {
+  font-size: 11px;
+  color: #65748a;
+  line-height: 1.65;
+}
+.business-mode #pageTree {
+  max-height: 172px;
+}
+.business-mode #frame {
+  --rx-card: var(--os-card);
+  --rx-base: var(--os-bg);
+  --rx-ink: var(--os-ink);
+  --rx-action: #0a59f7;
+  --rx-radius: 16px;
+}
+.business-mode[data-os-preview='ios'] #frame {
+  --rx-radius: 20px;
+  --rx-action: #0066d9;
+}
+.business-mode[data-os-preview='android'] #frame {
+  --rx-radius: 12px;
+  --rx-action: #195dbb;
+}
+#frame .rx-route {
+  background: var(--rx-base);
+  color: var(--rx-ink);
+  padding-bottom: var(--avoid);
+  overflow-wrap: anywhere;
+}
+#frame .rx-route[data-route='garage-list'] {
+  background: #0004;
+}
+#frame
+  :is(
+    .rx-head,
+    .rx-tabs,
+    .rx-footer,
+    .rx-sheet,
+    .rx-card,
+    .rx-product,
+    .rx-category-product,
+    .rx-article-body,
+    .rx-article-actions,
+    .rx-category-nav button.active
+  ) {
+  background-color: var(--rx-card);
+  color: var(--rx-ink);
+  border-color: var(--os-line);
+}
+#frame :is(.rx-head, .rx-tabs, .rx-footer) {
+  flex: none;
+}
+#frame .rx-bar {
+  height: max(var(--hit), var(--title-height));
+  padding: 0 10px;
+  gap: 4px;
+  border-color: var(--os-line);
+}
+#frame .rx-bar h1 {
+  font-size: 18px;
+  min-width: 0;
+}
+#frame :is(.rx-back, .rx-close, .rx-stepper button) {
+  width: var(--hit);
+  height: var(--hit);
+  flex: none;
+}
+#frame .rx-scroll {
+  width: 100%;
+  margin-inline: auto;
+  max-width: var(--form-max);
+  padding: var(--margin);
+  scroll-padding: 12px;
+  min-width: 0;
+  overscroll-behavior: contain;
+}
+#frame .rx-scroll.flush {
+  padding: 0;
+}
+#frame .rx-route:is([data-route='category'], [data-route='stations'], [data-route='product']) .rx-scroll,
+#frame .rx-scroll:has(.rx-grid) {
+  max-width: var(--detail-max);
+}
+#frame .rx-scroll[data-paired='true'] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--page-gap);
+  align-items: start;
+  align-content: start;
+}
+#frame .rx-scroll[data-paired='true'] .rx-map {
+  grid-area: 1/2 / span 2;
+  position: sticky;
+  top: 0;
+  height: clamp(180px, calc(var(--height) - var(--head) - 65px), 445px);
+}
+#frame .rx-scroll[data-paired='true'] .rx-stations {
+  grid-area: 2/1;
+}
+#frame .rx-scroll[data-paired='true'] .rx-gallery {
+  position: sticky;
+  top: 0;
+  border-radius: var(--rx-radius);
+  margin: var(--margin) 0 0 var(--margin);
+}
+#frame .rx-gallery img {
+  width: 100%;
+  min-width: 0;
+  height: clamp(160px, calc(var(--height) * 0.42), 420px);
+  object-fit: contain;
+}
+#frame .rx-gallery {
+  min-width: 0;
+}
+#frame .rx-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(144px, 100%), 1fr));
+}
+#frame .rx-category-products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+  align-content: start;
+  gap: 10px;
+}
+#frame .rx-category-products > h2 {
+  grid-column: 1/-1;
+  margin: 0;
+}
+#frame .rx-category-nav {
+  width: min(96px, 29%);
+}
+#frame .rx-category-product {
+  height: auto;
+  min-height: 96px;
+  margin: 0;
+  min-width: 0;
+  gap: 8px;
+  padding: 8px;
+}
+#frame .rx-category-product img {
+  width: min(38%, 72px);
+}
+#frame
+  :is(
+    .rx-category-layout,
+    .rx-category-nav,
+    .rx-stepper button,
+    .rx-form-preview,
+    .rx-query input,
+    .rx-tags button:not(.active)
+  ) {
+  background: var(--rx-base);
+  color: var(--rx-ink);
+}
+#frame :is(.rx-card, .rx-product) {
+  border-radius: var(--rx-radius);
+}
+#frame
+  :is(
+    .rx-row,
+    .rx-bar,
+    .rx-order-product,
+    .rx-order-heading,
+    .rx-form,
+    .rx-field,
+    .rx-query,
+    .rx-footer,
+    .rx-sheet-product,
+    .rx-garage-row,
+    .rx-quantity
+  )
+  > * {
+  min-width: 0;
+}
+#frame :is(.rx-row, .rx-order-product, .rx-card, .rx-quantity) {
+  border-color: var(--os-line);
+  max-width: 100%;
+}
+#frame
+  :is(
+    .rx-card p,
+    .rx-muted,
+    .rx-row small,
+    .rx-copy,
+    .rx-category-nav button:not(.active),
+    .rx-tabs button:not(.active),
+    .rx-sheet-product p
+  ) {
+  color: var(--os-muted);
+}
+#frame .rx-field,
+#frame .rx-field :is(input, textarea, select) {
+  color: var(--rx-ink);
+  border-color: var(--os-line);
+  min-width: 0;
+}
+#frame .rx-field :is(input, textarea, select) {
+  background: var(--rx-card);
+  min-height: var(--hit);
+}
+#frame .rx-sheet-layer {
+  justify-content: center;
+  align-items: flex-end;
+  padding: calc(var(--top) + 8px) 10px calc(var(--avoid) + 8px);
+  z-index: 120;
+}
+#frame .rx-sheet {
+  max-height: 100%;
+  width: 100%;
+  max-width: var(--form-max);
+  border-radius: calc(var(--rx-radius) + 6px);
+  padding: 20px;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+#frame .rx-sheet h2 {
+  padding-right: var(--hit);
+}
+#frame .rx-sheet .rx-close {
+  top: 6px;
+  right: 6px;
+  color: var(--os-muted);
+}
+#frame .rx-sheet-product img {
+  width: min(28%, 85px);
+  height: auto;
+  flex: none;
+}
+#frame .rx-footer {
+  padding: 9px var(--margin);
+  gap: 8px;
+  justify-content: center;
+}
+#frame .rx-footer > * {
+  max-width: var(--form-max);
+}
+#frame :is(.rx-button, .rx-query button, .rx-tags button, .rx-tabs button, .rx-guns button) {
+  min-height: var(--hit);
+  white-space: normal;
+}
+#frame .rx-button {
+  padding: 10px 14px;
+}
+#frame .rx-button:not(.secondary, .danger) {
+  background: var(--rx-action);
+  color: white;
+}
+#frame .rx-sheet .rx-button {
+  overflow-wrap: anywhere;
+}
+#frame .rx-route[data-route='garage-list'] .rx-scroll {
+  background: var(--rx-base);
+  max-height: calc(100% - var(--head));
+}
+#frame .rx-garage-row img {
+  max-width: 38%;
+  object-fit: contain;
+}
+#frame .rx-article-cover {
+  width: 100%;
+  height: auto;
+  max-height: 470px;
+  object-fit: contain;
+}
+#frame .rx-home-select,
+#frame .rx-home-order {
+  width: 100%;
+  max-width: var(--form-max);
+  margin-inline: auto;
+}
+#frame[data-narrow='true'] :is(.rx-card, .rx-sheet) {
+  padding: 13px;
+}
+#frame[data-narrow='true'] .rx-row {
+  gap: 6px;
+}
+#frame[data-narrow='true'] .rx-footer {
+  gap: 5px;
+  padding-inline: 8px;
+}
+#frame[data-narrow='true'] .rx-footer .rx-button {
+  padding-inline: 6px;
+}
+#frame[data-large='true']
+  :is(.rx-card, .rx-article-body, .rx-row, .rx-button, .rx-copy, .rx-card p, .rx-field, .rx-muted, .rx-sheet p) {
+  font-size: 18px;
+  line-height: 1.55;
+}
+#frame[data-large='true'] .rx-bar h1 {
+  font-size: 22px;
+}
+#frame[data-large='true'] .rx-row {
+  flex-wrap: wrap;
+}
+#frame[data-low='true'] .rx-footer {
+  padding-block: 4px;
+}
+#frame[data-low='true'] .rx-tabs button {
+  height: var(--hit);
+}
+#frame[data-low='true'] .rx-card {
+  margin-bottom: 8px;
+}
+.business-mode[data-theme='dark']
+  #frame
+  :is(.rx-field input, .rx-field select, .rx-field textarea, .rx-query input) {
+  color-scheme: dark;
+}
+.business-mode[data-theme='dark']
+  #frame
+  :is(
+    .rx-article-body p,
+    .rx-value,
+    .rx-author,
+    .rx-list-article,
+    .rx-product strong,
+    .rx-consent,
+    .rx-qa,
+    .rx-article-body h1
+  ) {
+  color: var(--rx-ink);
+}
+.business-mode[data-theme='dark'] #frame :is(.rx-price, .rx-money) {
+  color: #ff9191;
+}
+.business-mode:not([data-os-preview='android'], [data-light='off']) #frame :is(.rx-head, .rx-sheet) {
+  background: var(--material-thick);
+  -webkit-backdrop-filter: blur(var(--material-blur));
+  backdrop-filter: blur(var(--material-blur));
+  box-shadow: 0 1px 0 var(--os-line);
+}
+.business-mode[data-motion='reduce'] #frame :is(.rx-route, .rx-sheet) {
+  animation: none;
+}
+#frame .rx-field input {
+  margin: 0;
+}
+#toggleEntries {
+  display: none;
+}
+@media (max-width: 800px) {
+  .business-mode #businessTools .rx-journeys {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    margin-bottom: 4px;
+  }
+  .business-mode #businessTools .rx-journeys button {
+    font-size: 12px;
+    padding-inline: 1px;
+  }
+  .business-mode #businessTools p {
+    display: none;
+  }
+  .business-mode #businessTools,
+  .business-mode .tools .modes {
+    margin-bottom: 6px;
+  }
+  .business-mode #toggleEntries {
+    display: block;
+    margin: auto;
+    color: var(--accent);
+    padding: 3px;
+    font-size: 12px;
+    border: 0;
+  }
+  .business-mode #toggleEntries[aria-expanded='false'] + #ledgerPanel {
+    display: none;
+  }
+  .business-mode #ledgerPanel h2 {
+    font-size: 13px;
+  }
+  .business-mode #studio .tools section:first-child {
+    padding-block: 8px;
+  }
+}
+#frame .rx-route .rx-switch {
+  position: relative;
+  width: max(44px, var(--hit));
+  height: var(--hit);
+  background: transparent;
+}
+#frame .rx-route .rx-switch::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 25px;
+  border-radius: 99px;
+  background: #939ca9;
+}
+#frame .rx-route .rx-switch[aria-checked='true']::before {
+  background: var(--rx-action);
+}
+#frame .rx-route .rx-switch::after {
+  position: absolute;
+  top: calc(50% - 9.5px);
+  left: calc(50% - 19px);
+}
+#frame .rx-temp-row button {
+  width: max(var(--hit), 47px);
+  height: max(var(--hit), 47px);
+  color: var(--rx-ink);
+  background: var(--rx-card);
+}
+#frame .rx-garage-row,
+#frame .rx-garage-content article {
+  color: var(--rx-ink);
+  background: var(--rx-card);
+  border-color: var(--os-line);
+}
+#frame .rx-garage-row[aria-pressed='true'] {
+  border-color: var(--os-brand);
+}
+#frame .rx-garage-row small,
+#frame .rx-benefits {
+  color: var(--os-muted);
+}
+#frame .rx-article-actions {
+  gap: 6px;
+}
+#frame .rx-article-actions button {
+  min-width: var(--hit);
+  min-height: var(--hit);
+  justify-content: center;
+}
+#frame .rx-article-actions > button:first-child {
+  background: var(--rx-base);
+  color: var(--os-muted);
+}
+#frame .rx-category-product small,
+#frame .rx-tabs button.active,
+#frame .rx-query button {
+  color: var(--os-brand);
+}
+#frame .rx-query button {
+  min-width: var(--hit);
+}
+.business-mode[data-theme='dark'] #frame .car-page[data-garage-mode] .app-header {
+  background: var(--rx-base);
+}
+.business-mode[data-theme='dark'] #frame .rx-guns button {
+  color: var(--rx-ink);
+  border-color: #536071;
+}
+.business-mode[data-theme='dark'] #frame .rx-guns button.selected {
+  background: #142f59;
+  color: #b9d2ff;
+  border-color: #87aff8;
+}
+.business-mode[data-theme='dark'] #frame .rx-guns button:disabled {
+  background: #373e48;
+  color: #abb3bf;
+  border-color: transparent;
+}
+.business-mode[data-theme='dark'] #frame .rx-guns button:not(:disabled) small {
+  color: #7adeb7;
+}

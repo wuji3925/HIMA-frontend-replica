@@ -1,5 +1,6 @@
 // E numbers refer to HIMA r07 frames. Navigation is local and never sends form values.
 (() => {
+  if (window.HimaBusiness) return HimaBench.start();
   const catalog = {},
     add = (id, title, ref, render) => (catalog[id] = { title, ref, render });
   const btn = (text, go, cls = '') => `<button class="${cls}" data-go="${go}">${text}</button>`;

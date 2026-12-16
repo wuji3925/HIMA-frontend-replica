@@ -67,7 +67,7 @@ window.HimaDelivery = (() => {
     const rules = registry.rules.map((r) => {
       const matches = modules.filter((m) => m.ruleId === r.id);
       const active = !!matches.length;
-      const scoped = active && layout && r.id.startsWith('journey.');
+      const scoped = active && layout && (r.id.startsWith('journey.') || r.id.startsWith('business.'));
       const support = contract(r.id === 'shell.nav' ? 'tab' : r.role);
       const official = [
         ...new Set([

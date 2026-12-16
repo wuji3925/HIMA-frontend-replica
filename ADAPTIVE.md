@@ -2,6 +2,26 @@
 
 [原版复刻](./index.html) · [验收台](./os7.html?sample=showroom) · [智选购车双栏](./os7.html?sample=showroom&stateId=m8&os=harmony&model=xt&compare=target) · [充电地图半折](./os7.html?sample=stationMap&stateId=pin1&os=android&model=fold7&fold=book) · [预约键盘](./os7.html?sample=contact&stateId=draft&day=16&slot=29&ime=true&os=ios&model=iphone)
 
+## Business
+
+[进入业务流程](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?mode=business) · [商品规格](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?mode=business&page=select&route=product&item=charger) · [充电站点](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?mode=business&page=service&route=stations&os=android&model=fold7) · [试驾预约](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?mode=business&page=service&route=booking-form&os=ios&model=iphone)
+
+左栏「页面复刻」保留既有截图台账和深链，「业务流程」在同一验收台画布运行 [replica.js](./replica.js)。32 个流程入口包含五个一级页，后续详情、弹层、校验及结果由操作打开。流程入口和截图台账分别统计。业务模拟的来源和限制见[业务说明](./REPLICA_GUIDE.md)。
+
+| 验收路径 | 操作中切换系统和机型时核对 |
+|---|---|
+| 精选购物 → 搜索 → 商品详情 → 规格 → 订单 → 体验支付 | 数量、当前弹层、收货条件和订单状态。打开规格后开启标注，选中数量，切换系统并导出 |
+| 预约试驾或维保 → 城市 → 门店 → 时间 → 预约详情 | 联动选项、日期、时段和勾选项。切换窄屏与展开屏，核对校验、取消及返回路径 |
+| 充电服务 → 站点排序 → 枪位 → 体验充电 → 记录 | 选中枪位、同一次会话的计时和电量。地图为本地示意 |
+| 文章评论 → 输入 → 模拟键盘 → 保存 | 键盘收起后仍显示草稿。下载标注不包含输入内容 |
+| 爱车 → 体验状态 → 车辆和订单切换 | 车辆条件与选中订单来自当前浏览器。双订单样本使用独立的 scenario=garage 存储 |
+
+[业务适配](./business.js) 按当前内容容器计算。商品详情、充电站列表分别复用布局表中的 640 和 720 阈值，表单和弹层上限 560，均为项目策略。系统区、键盘和活动分区沿用验收台的测量输入。标注读取当前面板及可操作组件的实际边界。平台参考用于核对组件能力，所有三端映射均需原生验证。
+
+切设备仅调整当前界面的布局。切换复刻和业务两个模式会重新进入对应一级页。复制链接保留设备与可重放的业务入口，搜索词、未提交内容、临时弹层和本地交易详情不跨浏览器复制。锁定对照使用静态快照，持续变化的充电计时以实时画布为准。
+
+本地执行 `npm run replica`，再分别用 `ENGINE=chromium` 和 `ENGINE=webkit` 运行 `node tests/business.browser.cjs` 与 `node tests/business-layout.browser.cjs`。前者验证中途切端、返回与导出，后者按入口检查窗口布局、操作区和控件规则。
+
 ## 本轮验收范围
 
 先在页面树选状态，关闭标注完成业务操作。点「锁定对照」后，在原版和目标适配之间切换。原版是同一份 DOM、图片和表单数据套用原版样式的 392 × 827 静态参考，完整原版操作从顶栏进入。亮蓝框标出测量边界变化，说明卡给出原因和前后宽度。锁定时更换系统、设备或姿态不换数据。点「解锁对照」恢复操作。树中跳转会结束对照。台账内的可选状态均可锁定。即时弹层不一定有独立深链。

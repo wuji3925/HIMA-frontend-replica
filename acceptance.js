@@ -1,6 +1,7 @@
 // The workbench observes existing journeys. No business requests or native capabilities.
 window.HimaBench = (() => {
   const $ = (id) => document.getElementById(id);
+  const business = window.HimaBusiness;
   const trio = ['harmony', 'ios', 'android'];
   const pilots = ['showroom', 'stationMap', 'contact'];
   // 2026-12-15 browser runs. Record exactly the fixtures covered by the posture matrix.
@@ -306,7 +307,7 @@ window.HimaBench = (() => {
       );
       target.append(btn);
     }
-    if (!q) {
+    if (!q && !business) {
       const group = el('div', '');
       group.className = 'samples';
       pilots.forEach((id) => row(find(id), group, true));
@@ -342,6 +343,34 @@ window.HimaBench = (() => {
   function setURL(r, route) {
     const u = new URL(location.href),
       s = u.searchParams;
+    const modeURL = new URL('./os7.html', u);
+    for (const k of [
+      'page',
+      'channel',
+      'os',
+      'model',
+      'pose',
+      'width',
+      'height',
+      'basis',
+      'fold',
+      'split',
+      'safe',
+      'bigText',
+      'theme',
+      'motion',
+      'light',
+      'navigation',
+      'inspect',
+    ])
+      if (s.has(k)) modeURL.searchParams.set(k, s.get(k));
+    modeURL.searchParams.set('page', r?.domain || state.main);
+    if (!business) modeURL.searchParams.set('mode', 'business');
+    // Switching modes always starts from the shared tab. Leave inspection off for immediate interaction.
+    modeURL.searchParams.delete('inspect');
+    const otherMode = $(business ? 'pagesMode' : 'businessMode');
+    otherMode.href = modeURL.href;
+    if (business) return business.sync(r, locked, original);
     for (const k of ['sample', 'stateId', 'filters', 'sort', 'day', 'slot', 'kind']) s.delete(k);
     const d = route?.journeyState;
     OwnerRoutes.serialize(s, d, r?.pageId);
@@ -467,6 +496,7 @@ window.HimaBench = (() => {
     BenchHost.resetSelection();
     const r = find(id, variant);
     if (!r) return;
+    if (business) return business.launch(id);
     if (layer) closeLayer();
     navBusy = true;
     HimaRoutes.reset(() => {
@@ -489,7 +519,7 @@ window.HimaBench = (() => {
   const base = $('baseline'),
     root = base.attachShadow({ mode: 'closed' });
   root.innerHTML =
-    ['reference', 'os7-routes', 'journeys', 'original']
+    ['reference', 'os7-routes', 'journeys', 'original', 'replica']
       .map((file) => '<link rel="stylesheet" href="./' + file + '.css">')
       .join('') +
     '<style>:host{--blue:#0a59f7;--canvas:#f4f6f7;font-family:"PingFang SC",system-ui,sans-serif;color:#131616}.screen{background:white}*{animation:none!important;transition:none!important}</style><div id="screen" class="screen has-route"></div>';
@@ -524,7 +554,7 @@ window.HimaBench = (() => {
   }
   function lock() {
     if (!selected) return;
-    const active = screen.querySelector('.journey:not([hidden])');
+    const active = business?.route() || screen.querySelector('.journey:not([hidden])');
     const route = active || pages.get(state.main),
       copy = route.cloneNode(true);
     copy.classList.remove('o-down', 'j-resumed');
@@ -543,9 +573,17 @@ window.HimaBench = (() => {
       if (active && active.previousElementSibling?.matches('.journey'))
         reference.append(active.previousElementSibling.cloneNode(true));
     }
+    if (active?.classList.contains('rx-sheet-layer')) {
+      const parent = screen.querySelector('.rx-route:not([hidden])');
+      if (parent) reference.append(parent.cloneNode(true));
+      else reference.append(host.cloneNode(true), nav.cloneNode(true));
+    }
     if (active) reference.append(copy);
     const fields = route.querySelectorAll('input,textarea');
     copy.querySelectorAll('input,textarea').forEach((e, i) => (e.value = fields[i].value));
+    copy
+      .querySelectorAll('select')
+      .forEach((e, i) => (e.selectedIndex = route.querySelectorAll('select')[i].selectedIndex));
     locked = true;
     toggleOriginal(false);
     selectionAtLock = key(selected);
@@ -554,6 +592,11 @@ window.HimaBench = (() => {
     $('frame').classList.add('comparing');
     scaleBase();
     for (const selector of [
+      '.rx-scroll',
+      '.rx-sheet',
+      '.rx-gallery',
+      '.rx-tabs',
+      '.rx-category-products',
       '.j-flow',
       '.cp-list',
       '.cp-results',
@@ -604,9 +647,11 @@ window.HimaBench = (() => {
     if (view?.keyboard) $('keyboard').style.height = view.keyboard.height * scale + 'px';
   }
   function ensureFocus() {
-    const field = screen.querySelector('.journey:not([hidden]) .j-flow :is(input,textarea):focus');
+    const field = screen.querySelector(
+      '.journey:not([hidden]) .j-flow :is(input,textarea):focus,.rx-scroll :focus,.rx-sheet :focus',
+    );
     if (!field) return;
-    const sc = field.closest('.j-flow'),
+    const sc = field.closest('.j-flow,.rx-scroll,.rx-sheet'),
       r = field.getBoundingClientRect(),
       v = sc.getBoundingClientRect();
     const z = v.width / sc.clientWidth;
@@ -614,7 +659,9 @@ window.HimaBench = (() => {
     if (r.top < v.top + 4) sc.scrollTop -= (v.top - r.top + 5) / z;
   }
   function keyboard(L, cfg, id) {
-    const field = !!screen.querySelector('.journey:not([hidden]) .j-flow :is(input:not([type=checkbox]),textarea)');
+    const field = !!(
+      business ? business.route() : screen.querySelector('.journey:not([hidden]) .j-flow')
+    )?.querySelector('input:not([type=checkbox]):not([type=range]),textarea');
     const enabled = field && cfg.ime;
     $('imeRow').hidden = !field;
     const height = enabled
@@ -633,10 +680,10 @@ window.HimaBench = (() => {
     return { height, occlusion, source: '键盘模拟，短窗限高' };
   }
   function explain(route, L, cfg, registry) {
-    const rec = current(route),
+    const rec = business ? business.current(route) : current(route),
       id = rec?.pageId,
       contact = id === 'contact',
-      flow = route?.querySelector('.j-flow');
+      flow = business ? business.scroller() : route?.querySelector('.j-flow');
     const canLock = Boolean(rec);
     selected = rec;
     if (locked && selectionAtLock !== key(rec || {})) unlock();
@@ -644,33 +691,42 @@ window.HimaBench = (() => {
       observing = route;
       if (contact && route.journeyState.form)
         history.replaceState({ ...history.state, himaDraft: route.journeyState.form }, '', location.href);
-      if (!flow?.querySelector('input,textarea') && cfg.ime) {
+      if (!(business ? route : flow)?.querySelector('input,textarea') && cfg.ime) {
         $('ime').checked = cfg.ime = false;
       }
     }
     const ime = keyboard(L, cfg, id);
-    const layout = flow ? HimaLayout.component(id, flow.clientWidth, flow.clientHeight, route) : null;
+    const layout =
+      business && flow
+        ? business.layout(route, flow)
+        : flow
+          ? HimaLayout.component(id, flow.clientWidth, flow.clientHeight, route)
+          : null;
     const title = rec?.title || route?.getAttribute('aria-label') || '分类';
     const nav =
-      id === 'manualModels'
-        ? '车型侧栏 · 关闭返回'
-        : id === 'manualVersion'
-          ? '版本菜单 · 关闭返回'
-          : route?.classList.contains('j-sheet')
-            ? '弹层 · 关闭返回'
-            : id === 'legacy'
-              ? '旧版购车页签'
-              : route || layer
-                ? '详情 · 返回上层'
-                : L.navLabel;
+      business && route?.matches('.rx-sheet-layer,[data-route=garage-list]')
+        ? '弹层 · 关闭返回'
+        : id === 'manualModels'
+          ? '车型侧栏 · 关闭返回'
+          : id === 'manualVersion'
+            ? '版本菜单 · 关闭返回'
+            : route?.classList.contains('j-sheet')
+              ? '弹层 · 关闭返回'
+              : id === 'legacy'
+                ? '旧版购车页签'
+                : route || layer
+                  ? '详情 · 返回上层'
+                  : L.navLabel;
     const domain = rec?.domain || state.main;
-    const navSummary = contact
-      ? '先收键盘，返回保留本次预约草稿。'
-      : id === 'stationMap'
-        ? '返回来源页，站点列表和地图在同页联动。'
-        : id === 'showroom'
-          ? '试驾与定购为业务操作，详情隐藏一级页签。'
-          : '叠层关闭后恢复上一级页面。';
+    const navSummary = business
+      ? '返回时先收模拟键盘，再关闭面板或返回上层。'
+      : contact
+        ? '先收键盘，返回保留本次预约草稿。'
+        : id === 'stationMap'
+          ? '返回来源页，站点列表和地图在同页联动。'
+          : id === 'showroom'
+            ? '试驾与定购为业务操作，详情隐藏一级页签。'
+            : '叠层关闭后恢复上一级页面。';
     if (route || layer) {
       setText('navLabel', nav);
       setText('navNote', navSummary);
@@ -723,7 +779,7 @@ window.HimaBench = (() => {
           retain: layout.retain,
           fallback: layout.fallback,
           why: reason,
-          baseline: HimaLayout.component(id, 392, id === 'stationMap' ? 729 : 827, route).result,
+          baseline: layout.baseline || HimaLayout.component(id, 392, id === 'stationMap' ? 729 : 827, route).result,
         }
       : rec
         ? {
@@ -737,6 +793,13 @@ window.HimaBench = (() => {
         : null;
     const evidenceAtRuntime = route?.dataset.evidence;
     view = {
+      ...(business
+        ? {
+            mode: 'business',
+            routeStackDepth: HimaReplica.depth(),
+            sheet: route?.querySelector('.rx-sheet')?.ariaLabel || null,
+          }
+        : {}),
       observedRoute: evidenceAtRuntime,
       record: rec || null,
       comparison,
@@ -806,6 +869,14 @@ window.HimaBench = (() => {
   }
   function markDiff(route) {
     const selectors = {
+      '.rx-bar': '业务标题',
+      '.rx-scroll': '正文',
+      '.rx-sheet': '确认面板',
+      '.rx-footer': '操作栏',
+      '.rx-form': '表单',
+      '.rx-gallery': '图集',
+      '.rx-map': '地图',
+      '.rx-guns': '枪位',
       '.o-hero': '海报',
       '.o-ctas': '操作区',
       '.o-details': '权益',
@@ -848,15 +919,22 @@ window.HimaBench = (() => {
   function snapshot() {
     return {
       ...view,
-      ledgerVersion: 'r07 / DET-01',
+      ledgerVersion: business ? 'replica / 本地流程' : 'r07 / DET-01',
       native: '三端均未验',
       supplementary: 'WAP / 微信小程序不计入原生验收',
     };
   }
   function start() {
-    if (params.has('vehicle'))
+    if (!business && params.has('vehicle'))
       OwnerRoutes.selectCar(garage.find((v) => OwnerRoutes.carId(v) === params.get('vehicle')));
-    build();
+    if (business) {
+      ledger.push(...business.ledger);
+      business.start();
+      screen.addEventListener('click', (e) => {
+        if (e.target.closest('.rx-route,.rx-sheet'))
+          queueMicrotask(() => explain(business.route(), BenchHost.layout(), BenchHost.cfg, BenchHost.registry()));
+      });
+    } else build();
     tree();
     ready = true;
     $('pageQuery').oninput = tree;
@@ -934,7 +1012,11 @@ window.HimaBench = (() => {
     screen.addEventListener(
       'click',
       (e) => {
-        if (!locked && BenchHost.cfg.ime && e.target.closest('[data-route-back],[data-go="back"]')) {
+        if (
+          !locked &&
+          BenchHost.cfg.ime &&
+          e.target.closest('[data-route-back],[data-go="back"],.rx-back,.rx-close')
+        ) {
           e.preventDefault();
           e.stopImmediatePropagation();
           $('keyboard').click();
@@ -947,7 +1029,7 @@ window.HimaBench = (() => {
         sample === 'comments' ? 'noticeDetail' : sample,
         sample === 'comments' ? 'comments' : params.get('stateId'),
       );
-    if (r && !HimaRoutes.active()) activate(r, true);
+    if (!business && r && !HimaRoutes.active()) activate(r, true);
     BenchHost.refresh();
     if (selected && ['original', 'target'].includes(params.get('compare'))) {
       lock();

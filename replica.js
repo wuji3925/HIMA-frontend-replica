@@ -2,6 +2,8 @@
    is a local reconstruction, not decrypted business source. No remote endpoints. */
 (() => {
   'use strict';
+  const bench = window.HimaBusiness;
+  if (document.body.classList.contains('os7-preview') && !bench) return;
   const previewGarage = new URLSearchParams(location.search).get('scenario') === 'garage';
   const KEY = previewGarage ? 'hima-garage-example-v1' : 'hima-replica-v1';
   const stack = [];
@@ -17,6 +19,10 @@
     {id:'seat',title:'鸿蒙智行儿童安全座椅',price:2899,thumb:media('seat-thumb'),gallery:[media('seat-thumb')],category:'儿童呵护',skus:['默认款'],fit:'以商品适配范围为准'},
     {id:'cooler',title:'便携移动冰箱',price:908,thumb:media('cooler-thumb'),gallery:[media('cooler-thumb')],category:'户外出行',skus:['默认款'],fit:'全系车型'},
   ];
+  if (bench) {
+    const extra=HimaMedia.byId('sunshade');
+    if(extra) products.push({...extra,price:Number(extra.price),category:'车内舒适',skus:[extra.sku],digital:false});
+  }
   const articles=feedData.map(([photo,title,author,count],i)=>({id:'post-'+i,title,author,count:Number(count),photo:asset(photo),copy:title.replace(/…$/,'。')}));
   const models=['问界M9','问界M8','问界M7','问界M6','智界R7','智界RX','享界S9','享界V9','尊界S800','尚界H5'];
   const stations=[{id:'ban',name:'华为坂田超充站',address:'深圳市龙岗区坂田街道',distance:'0.8km',rate:1.26,power:'180kW'},{id:'long',name:'龙岗智慧充电站',address:'深圳市龙岗区龙城街道',distance:'3.2km',rate:1.18,power:'120kW'},{id:'bay',name:'深圳湾公共充电站',address:'深圳市南山区深圳湾',distance:'8.6km',rate:1.38,power:'240kW'}];
@@ -54,6 +60,7 @@
   }
   function activate(){
     stack.forEach((entry,i)=>{entry.node.hidden=i!==stack.length-1;entry.node.inert=i!==stack.length-1||Boolean(sheet);});
+    if (bench) screen.classList.toggle('has-route',stack.length>0);
     host.inert=nav.inert=stack.length>0||Boolean(sheet)||Boolean(layer);
     updateGuide();
   }
@@ -407,7 +414,7 @@
     host.querySelectorAll('.profile .stats button').forEach((b,i)=>{b.querySelector('strong').textContent=[data.drafts.length,data.favorites.length,data.follows.length,0][i];});
     host.querySelectorAll('.settings-item').forEach(b=>{if(b.querySelector('span')?.childNodes[0]?.textContent==='我的积分'){const em=b.querySelector('em');if(em)em.textContent=data.points;}});
     const car=host.querySelector('.car-page');if(car){syncControlIndicator(car);syncGarageHome(car);const caption=car.querySelector('.car-caption');if(caption)caption.innerHTML=`${data.car.online?'车辆在线':'车辆不在线'} · 演示车辆 <small>♧ NFC</small><br>ADS 高阶功能包（未生效） ${svg('info')}`;const temp=car.querySelector('.temperature strong');if(temp)temp.textContent=climateValue();const range=car.querySelector('.range p');if(range)range.textContent='电量 '+data.car.battery+'%';car.classList.toggle('rx-no-car-art',data.car.model!=='问界M8');if(!car.querySelector('.rx-neutral-car')){const neutral=document.createElement('div');neutral.className='rx-neutral-car';neutral.innerHTML=navIcon('car')+'<small>当前车型展示资源暂未提供</small>';car.querySelector('.car-model').append(neutral);}}
-    host.querySelectorAll('.product').forEach(el=>{const p=products.find(p=>p.image&&el.querySelector('img')?.getAttribute('src')===asset(p.image));if(p){el.dataset.replicaProduct=p.id;el.tabIndex=0;el.setAttribute('role','link');}});
+    host.querySelectorAll('.product').forEach(el=>{const p=products.find(p=>p.id===(el.dataset.productId==='charging-gun'?'gun':el.dataset.productId)||p.image&&el.querySelector('img')?.getAttribute('src')===asset(p.image));if(p){el.dataset.replicaProduct=p.id;el.tabIndex=0;el.setAttribute('role','link');}});
     host.querySelectorAll('.feed-card').forEach(el=>{const a=articles.find(a=>a.photo===el.querySelector('img')?.getAttribute('src'));if(a){el.dataset.replicaArticle=a.id;el.tabIndex=0;el.setAttribute('role','link');}});
     syncBrands();
   }
@@ -422,7 +429,7 @@
     '智选购车':openModels,'置换服务':()=>openBookingForm('置换咨询'),'软件':()=>openCategory('软件服务'),
   };
   function handleRoot(event){
-    if(stack.length||sheet)return;
+    if(stack.length||sheet||bench && (layer || HimaBench.snapshot().locked))return;
     const el=event.target,buttonEl=el.closest('button');
     let fn=null;
     if(buttonEl?.closest('.bottom-nav')){if(buttonEl.dataset.main!==state.main)garageListUsedThisVisit=false;queueMicrotask(()=>{syncRoot();updateGuide();const u=new URL(location.href);u.searchParams.set('page',state.main);u.searchParams.delete('route');history.replaceState({rxDepth:0},'',u);});return;}
@@ -459,12 +466,14 @@
     else if(buttonEl?.matches('[data-do=garage-buy]'))fn=()=>openBookingForm('购车咨询','问界M8');
     else if(buttonEl?.matches('[data-do=garage-drive]'))fn=()=>openBookingForm('预约试驾','问界M8');
     else if(el.closest('.banner-carousel,.shop-banner'))fn=()=>openEvent('鸿蒙智行 · 开新日',el.closest('.banner-carousel,.shop-banner').querySelector('img')?.src);
+    if(bench && buttonEl?.closest('.service-grid') && buttonEl.querySelector('span')?.textContent==='预约服务')fn=()=>openBookingForm('维保预约');
     if(fn){event.preventDefault();event.stopImmediatePropagation();fn();}
   }
   screen.addEventListener('click',handleRoot,true);
   screen.addEventListener('keydown',event=>{if(event.key==='Enter'&&event.target.matches('[data-replica-product],[data-replica-article]'))event.target.click();});
   document.addEventListener('keydown',event=>{
     if(!stack.length&&!sheet)return;
+    if(bench && (HimaBench.snapshot().locked || (event.key==='Tab' && event.target.closest('.ui')) || (event.key==='Escape' && BenchHost.cfg.ime)))return;
     if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();back();return;}
     if(event.key==='Tab'){const root=sheet||stack.at(-1)?.node;const items=[...root.querySelectorAll('button,input,select,textarea,summary,[tabindex="0"]')].filter(x=>!x.disabled&&x.getClientRects().length);if(!items.length)return;if(event.shiftKey&&document.activeElement===items[0]){event.preventDefault();items.at(-1).focus();}else if(!event.shiftKey&&document.activeElement===items.at(-1)){event.preventDefault();items[0].focus();}}
   },true);
@@ -488,13 +497,38 @@
       open();
     };
   });
+  if (!bench) {
   const demoButton=document.createElement('button');demoButton.innerHTML='体验状态 <span>在线 / 离线与失败条件</span> ↗';demoButton.onclick=openDemo;document.querySelector('.rx-journeys').append(demoButton);
+  }
   const observer=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'&&[...r.addedNodes].some(n=>n.nodeType===1&&n.matches?.('.main-page'))))syncRoot();});observer.observe(host,{childList:true});
-  const routes={search:()=>openSearch(state.main==='select'?'shop':'content'),'search-results':()=>openResults(baseURL.searchParams.get('kind')||'shop',initialQuery),category:openCategory,product:()=>openProduct(initialItem||'charger'),article:()=>openArticle(initialItem||'post-0'),order:()=>initialItem?openOrder(initialItem):openOrders(),payment:()=>initialItem?openPayment(initialItem):openOrders(),checkout:()=>data.checkout&&product(data.checkout.product)?checkout(product(data.checkout.product),data.checkout.sku,data.checkout.qty):openCategory(),orders:openOrders,points:openPoints,settings:openSettings,vehicle:openVehicle,'garage-list':openGarageList,'vehicle-status':openVehicleStatus,models:openModels,climate:openClimate,sentry:()=>openFeature('哨兵模式'),'demo-state':openDemo,stations:openStations,station:()=>openStation(initialItem||'ban'),bookings:openBookings,'booking-form':openBookingForm,messages:openMessages,help:openHelp,feedback:openFeedback,about:openAbout,publish:openPublish,topics:openTopics,finance:openFinance,charging:openCharging};
+  const routes={stores:openStores,maintain:()=>openBookingForm('维保预约'),search:()=>openSearch(state.main==='select'?'shop':'content'),'search-results':()=>openResults(baseURL.searchParams.get('kind')||'shop',initialQuery),category:openCategory,product:()=>openProduct(initialItem||'charger'),article:()=>openArticle(initialItem||'post-0'),order:()=>initialItem?openOrder(initialItem):openOrders(),payment:()=>initialItem?openPayment(initialItem):openOrders(),checkout:()=>data.checkout&&product(data.checkout.product)?checkout(product(data.checkout.product),data.checkout.sku,data.checkout.qty):openCategory(),orders:openOrders,points:openPoints,settings:openSettings,vehicle:openVehicle,'garage-list':openGarageList,'vehicle-status':openVehicleStatus,models:openModels,climate:openClimate,sentry:()=>openFeature('哨兵模式'),'demo-state':openDemo,stations:openStations,station:()=>openStation(initialItem||'ban'),bookings:openBookings,'booking-form':openBookingForm,messages:openMessages,help:openHelp,feedback:openFeedback,about:openAbout,publish:openPublish,topics:openTopics,finance:openFinance,charging:openCharging};
   window.HimaReplica={go:key=>routes[key]?.(),snapshot:()=>JSON.parse(JSON.stringify(data)),product:openProduct,article:openArticle,back,route:()=>stack.at(-1)?.key||state.main};
+  if (bench) {
+    let resetting=false;
+    // Keep browser history and the stack aligned when starting a different task.
+    window.HimaReplica.reset = (next) => {
+      if (resetting) return;
+      if (layer) closeLayer();
+      closeSheet();
+      if (!stack.length) return next();
+      resetting=true;
+      window.addEventListener('popstate',()=>{resetting=false;next();},{once:true});
+      history.go(-stack.length);
+    };
+    window.HimaReplica.launch = (key) => {
+
+      if(key==='garage-list' && homeMode()==='Select') return openDemo();
+      if(key==='article') return openArticle('post-0');
+      if(key==='product') return openProduct('charger');
+      if(key==='station') return openStation('ban');
+      if(Object.hasOwn(routes,key)) routes[key]();
+    };
+    window.HimaReplica.depth=()=>stack.length;
+  }
   const baseGuide=window.updateGuide;
   window.updateGuide=()=>{if(stack.length){updateGuide();return;}baseGuide();};
   const baseDownload=window.showDownload;
   window.showDownload=()=>{if(!garageListUsedThisVisit&&!stack.length&&!sheet&&data.car.model==='问界M8'&&homeMode()==='Vehicle')baseDownload();};
-  syncRoot();if(routes[initialRoute])routes[initialRoute]();
+  syncRoot();
+  if(Object.hasOwn(routes,initialRoute))routes[initialRoute]();
 })();

@@ -18,6 +18,9 @@
     date: ['DatePicker', 'DatePicker', 'DatePicker'],
     map: ['Map', 'Map', 'GoogleMap'],
     form: ['TextInput', 'TextField', 'TextField'],
+    switch: ['Toggle', 'Toggle', 'Switch'],
+    consent: ['Checkbox', 'Toggle', 'Checkbox'],
+    slider: ['Slider', 'Slider', 'Slider'],
     choice: ['Select', 'Picker', 'ExposedDropdownMenuBox'],
     bar: ['Progress', 'ProgressView', 'LinearProgressIndicator'],
     sheet: ['bindSheet', 'sheet', 'ModalBottomSheet'],
@@ -335,6 +338,7 @@
       ],
     ])
       add('journey.' + key, selector, title, role, how, why, accept);
+    window.HimaBusiness?.rules(add, L);
     add(
       'journey.cover',
       '.o-cover,.o-paper h1,.o-deck',

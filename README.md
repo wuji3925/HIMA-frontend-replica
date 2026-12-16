@@ -1,6 +1,6 @@
 # HIMA 前端复刻
 
-[原版复刻](https://wuji3925.github.io/HIMA-frontend-replica/) · [业务交互复刻](https://wuji3925.github.io/HIMA-frontend-replica/replica.html) · [三端研发验收台](https://wuji3925.github.io/HIMA-frontend-replica/os7.html) · [购车 KV 实验室](https://wuji3925.github.io/HIMA-frontend-replica/kv-lab.html)
+[验收台内操作业务流程](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?mode=business) · [原版复刻](https://wuji3925.github.io/HIMA-frontend-replica/) · [业务交互复刻](https://wuji3925.github.io/HIMA-frontend-replica/replica.html) · [三端研发验收台](https://wuji3925.github.io/HIMA-frontend-replica/os7.html) · [购车 KV 实验室](https://wuji3925.github.io/HIMA-frontend-replica/kv-lab.html)
 
 GitHub Pages 自动发布推送到 `main` 的提交。各入口共用仓库根目录，新增依赖和素材随页面一并提交。
 

@@ -142,17 +142,19 @@
   }
   function refresh() {
     read();
-    const was = screen.querySelector('.replica-route:not([hidden]) .replica-route-scroll') || activeScroller(),
+    const was = window.HimaBusiness?.scroller() || screen.querySelector('.replica-route:not([hidden]) .replica-route-scroll') || activeScroller(),
       pos = was?.scrollTop;
+    const gallery = screen.querySelector('.rx-route:not([hidden]) .rx-gallery');
+    const slide = gallery?.clientWidth ? Math.round(gallery.scrollLeft/gallery.clientWidth) : 0;
     const anchor =
       pos > 0 &&
       [
-        ...was.querySelectorAll('.feed-card,.product,.settings-item,.service-grid,.control-rail,.section-title'),
+        ...was.querySelectorAll('.rx-card,.rx-row,.rx-field,.rx-article-body > *,.feed-card,.product,.settings-item,.service-grid,.control-rail,.section-title'),
       ].find(
         (el) => el.offsetWidth && el.getBoundingClientRect().bottom > was.getBoundingClientRect().top + 100 * scale,
       );
     const offset = anchor && (anchor.getBoundingClientRect().top - was.getBoundingClientRect().top) / scale;
-    detail = Boolean(screen.querySelector('.replica-route:not([hidden]),.category-page'));
+    detail = Boolean(screen.querySelector('.rx-route:not([hidden]),.replica-route:not([hidden]),.category-page'));
     // Atomically reposition controls and content when the window changes shape.
     dismissTools();
     frame.classList.add('reflowing');
@@ -185,6 +187,8 @@
       mode: 'A' + L.mode,
     });
     const sizes = {
+      'form-max': HimaLayout.limits.contact.max,
+      'detail-max': HimaLayout.limits.detail.max,
       width: W,
       height: H,
       top: L.top,
@@ -329,6 +333,7 @@
     for (const [id, p] of pages) if (p.os7Motion) p.os7Motion.to(-state.channel[id] * W, 'instant', 0);
     fit();
     revealChannel();
+    if(gallery) gallery.scrollLeft=slide*gallery.clientWidth;
     if (anchor)
       was.scrollTop += (anchor.getBoundingClientRect().top - was.getBoundingClientRect().top) / scale - offset;
     void screen.offsetWidth;
@@ -341,8 +346,8 @@
       mouse = null;
       choose(null);
     }
-    explain();
     syncURL();
+    explain();
   }
   function explain() {
     for (const button of $('jump').children) {
@@ -351,11 +356,11 @@
     }
     installToolMenus();
     const wide = L.mode >= 4;
-    const route = screen.querySelector('.replica-route:not([hidden])');
+    const route = window.HimaBusiness?.route() || screen.querySelector('.replica-route:not([hidden])');
     const scene = route?.dataset.scene;
     document.querySelector('.pager').hidden = !!(route || layer);
 
-    if (detail !== Boolean(route || screen.querySelector('.category-page'))) {
+    if (detail !== Boolean(screen.querySelector('.rx-route:not([hidden]),.replica-route:not([hidden]),.category-page'))) {
       refresh();
       return;
     }
@@ -496,6 +501,7 @@
   $('copyLink').onclick = () => {
     const url = new URL(location.href);
     url.searchParams.delete('view');
+    if (window.HimaBusiness) HimaBusiness.share(url);
     copy(url.href);
   };
   window.addEventListener(
@@ -543,7 +549,7 @@
           '，' +
           pilot.result
         : rule.how;
-    const label = el.closest('.scene-form,.replica-history,.replica-comment-form,.os7-draft')
+    const label = el.closest('.rx-route,.rx-sheet,.scene-form,.replica-history,.replica-comment-form,.os7-draft')
       ? ''
       : el.getAttribute('aria-label') ||
         el.getAttribute('title') ||
@@ -556,11 +562,11 @@
     const text = el.querySelector(':scope > span:not(:empty),:scope > p,.feed-body > p,:scope > strong') || el;
     const type = getComputedStyle(text);
     const groups =
-      '.o-ctas,.o-brands,.o-models,.o-tiles,.o-tabs,.o-tools,.o-guides,.o-build,.o-reply,.o-author,.o-hero,.o-series,.o-editions,.o-cost,.o-show,.cp-chips,.cp-results,.cp-tags,.cp-stage,.cp-tools,.cp-links,.j-pair,.j-parts,.j-grid,.j-tabs,.j-foot,.j-card,.j-body,.scene-container,.scene-form,.scene-list,.feed-grid,.products,.info-grid,.info-stack,.service-grid,.brand-cards,.shortcuts,.car-content,.bottom-nav,.quick-rail,.control-rail,.charging-actions,.mine-content,.service-content,.channel-tabs,.brand-options,.shop-content,.discover-promo,.stats,.header-tools,.filter-tools,.vehicle-sort-grid,.category-body,.collection-actions,.replica-product-body,.replica-article-actions,.topic-list,.activities,.plaza-content,.product-rail,.temperature,.device-campaign,.settings-list,.os7-search-results,.replica-hot-tags,.car-more,.car-top';
+      '.rx-grid,.rx-tags,.rx-tabs,.rx-guns,.rx-sheet-product,.rx-stepper,.rx-order-actions,.rx-footer,.rx-category-products,.rx-form,.rx-card,.rx-scroll,.o-ctas,.o-brands,.o-models,.o-tiles,.o-tabs,.o-tools,.o-guides,.o-build,.o-reply,.o-author,.o-hero,.o-series,.o-editions,.o-cost,.o-show,.cp-chips,.cp-results,.cp-tags,.cp-stage,.cp-tools,.cp-links,.j-pair,.j-parts,.j-grid,.j-tabs,.j-foot,.j-card,.j-body,.scene-container,.scene-form,.scene-list,.feed-grid,.products,.info-grid,.info-stack,.service-grid,.brand-cards,.shortcuts,.car-content,.bottom-nav,.quick-rail,.control-rail,.charging-actions,.mine-content,.service-content,.channel-tabs,.brand-options,.shop-content,.discover-promo,.stats,.header-tools,.filter-tools,.vehicle-sort-grid,.category-body,.collection-actions,.replica-product-body,.replica-article-actions,.topic-list,.activities,.plaza-content,.product-rail,.temperature,.device-campaign,.settings-list,.os7-search-results,.replica-hot-tags,.car-more,.car-top';
     const grid = el.closest(groups);
     const pane = el.closest('.pane');
     const container = el.closest(
-      '.o-build,.o-show,.o-reader,.o-series,.o-editions,.cp-stage,.j-pair,.j-parts,.j-body,.scene-container,.car-content,.mine-content,.service-content,.shop-content,.discover-promo,.device-campaign,.replica-product-body,.plaza-content',
+      '.rx-scroll,.rx-grid,.rx-sheet,.rx-category-products,.o-build,.o-show,.o-reader,.o-series,.o-editions,.cp-stage,.j-pair,.j-parts,.j-body,.scene-container,.car-content,.mine-content,.service-content,.shop-content,.discover-promo,.device-campaign,.replica-product-body,.plaza-content',
     );
     const tracks = container && getComputedStyle(container).gridTemplateColumns;
     const trackEls = grid
@@ -617,7 +623,7 @@
       why,
       accept,
       sources,
-      implementation: el.closest('.o-page')
+      implementation: el.closest('.rx-route,.rx-sheet') ? 'replica.js · business.js · business.css' : el.closest('.o-page')
         ? 'original.js · original.css · journeys.js'
         : el.closest('[data-journey]')
           ? 'journeys.js · owner-scenes.js · journey-paths.js · journeys.css'
@@ -659,7 +665,7 @@
       rowWidths: localInfo,
       rowGaps: sameRow.slice(1).map((b, i) => round((b.left - sameRow[i].right) / scale)),
       nativeSuggestion:
-        isTarget && el.matches('button') && !['tab', 'rail', 'channel', 'menu', 'search'].includes(role)
+        isTarget && !id.startsWith('business.') && el.matches('button') && !['tab', 'rail', 'channel', 'menu', 'search'].includes(role)
           ? 'Button'
           : nativeSuggestion,
       hit: isTarget
@@ -826,9 +832,9 @@
       model: devices[cfg.os][cfg.model][0],
       page: $('stageView').textContent,
       ...HimaBench.snapshot(),
-      journey: screen.querySelector('.replica-route:not([hidden])')?.dataset.journey,
+      journey: window.HimaBusiness?.route()?.dataset.route || screen.querySelector('.replica-route:not([hidden])')?.dataset.journey,
       scene: screen.querySelector('.replica-route:not([hidden])')?.dataset.scene,
-      view: screen.querySelector('.replica-route:not([hidden])')?.ariaLabel,
+      view: window.HimaBusiness?.title() || screen.querySelector('.replica-route:not([hidden])')?.ariaLabel,
       options: cfg,
       material,
       theme: document.body.dataset.theme,

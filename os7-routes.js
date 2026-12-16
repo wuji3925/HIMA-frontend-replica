@@ -1,5 +1,6 @@
 // Device evidence: SEA-02_02–05, DET-02_01–03. Demo data, no commerce backend.
 (() => {
+  if (window.HimaBusiness) return;
   const stack=[];
   const historyWords=[];
   const hot=['Mate 90','G9车顶帐篷','ETC','手机','充电桩','香氛','手表','头枕','耳机','车衣','小桌板','麦克风','充电','MagLink','ADS智驾包'];
