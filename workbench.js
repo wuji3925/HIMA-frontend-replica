@@ -59,10 +59,23 @@
     $('width').value = cfg.width;
     $('height').value = cfg.height;
   }
-  function syncURL() {
-    const u = new URL(location.href);
+  // Coalesce bursts of device/size edits. Navigation must still commit synchronously
+  // so browser Back lands on the correct sample even under WebKit's history quota.
+  let urlTimer;
+  const recent = [];
+  function syncURL(u = new URL(location.href), force = false) {
+    clearTimeout(urlTimer);
+    const routeChanged = u.href !== location.href;
     for (const [key, val] of Object.entries(cfg)) u.searchParams.set(key, val);
-    if (u.href !== location.href) history.replaceState(history.state, '', u);
+    if (u.href === location.href) return;
+    const now = performance.now();
+    while (recent.length && recent[0] < now - 10000) recent.shift();
+    if (!routeChanged && !force && recent.length >= 22) {
+      urlTimer = setTimeout(() => syncURL(new URL(location.href),true), 300);
+      return;
+    }
+    recent.push(now);
+    history.replaceState(history.state, '', u);
   }
   function selectProfile(reset = true) {
     const list = devices[cfg.os];
@@ -140,16 +153,24 @@
       ',1fr)';
     schedule();
   }
+  function renderConfig() {
+    return frame.classList.contains('live-reference')
+      ? {...cfg, os:'harmony',model:'base',width:392,height:827,pose:0,split:1,fold:'none',safe:true,basis:'engineering'}
+      : cfg;
+  }
   function refresh() {
     read();
+    render(renderConfig());
+  }
+  function render(cfg) {
     const was = window.HimaBusiness?.scroller() || screen.querySelector('.replica-route:not([hidden]) .replica-route-scroll') || activeScroller(),
       pos = was?.scrollTop;
-    const gallery = screen.querySelector('.rx-route:not([hidden]) .rx-gallery');
+    const gallery = screen.querySelector('.rx-route:not([hidden]) .rx-gallery,.replica-route:not([hidden]) .replica-gallery');
     const slide = gallery?.clientWidth ? Math.round(gallery.scrollLeft/gallery.clientWidth) : 0;
     const anchor =
       pos > 0 &&
       [
-        ...was.querySelectorAll('.rx-card,.rx-row,.rx-field,.rx-article-body > *,.feed-card,.product,.settings-item,.service-grid,.control-rail,.section-title'),
+        ...was.querySelectorAll('.j-card,.j-row,.o-reply,.o-reader p,.rx-card,.rx-row,.rx-field,.rx-article-body > *,.feed-card,.product,.settings-item,.service-grid,.control-rail,.section-title'),
       ].find(
         (el) => el.offsetWidth && el.getBoundingClientRect().bottom > was.getBoundingClientRect().top + 100 * scale,
       );
@@ -346,10 +367,11 @@
       mouse = null;
       choose(null);
     }
-    syncURL();
+    if(!window.HimaBench?.ready) syncURL();
     explain();
   }
   function explain() {
+    const cfg=renderConfig();
     for (const button of $('jump').children) {
       button.setAttribute('aria-pressed', String(button.dataset.page === state.main));
       button.disabled = false;
@@ -500,6 +522,7 @@
   $('copyLink').title = '分享当前页面、状态、窗口与对照模式。草稿使用演示值，不分享填写内容或滚动位置';
   $('copyLink').onclick = () => {
     const url = new URL(location.href);
+    for (const [key,val] of Object.entries(cfg)) url.searchParams.set(key,val);
     url.searchParams.delete('view');
     if (window.HimaBusiness) HimaBusiness.share(url);
     copy(url.href);
@@ -549,7 +572,7 @@
           '，' +
           pilot.result
         : rule.how;
-    const label = el.closest('.rx-route,.rx-sheet,.scene-form,.replica-history,.replica-comment-form,.os7-draft')
+    const label = el.closest('.rx-route,.rx-sheet,.scene-form,.replica-history,.replica-comment-form,.os7-draft,[data-records],[data-local-comment]')
       ? ''
       : el.getAttribute('aria-label') ||
         el.getAttribute('title') ||
@@ -590,7 +613,7 @@
       (i) => x + width > start + (i - 1) * step + 0.5 && x < start + (i - 1) * step + L.column - 0.5,
     );
     const unit = L.unit,
-      sys = systems[cfg.os];
+      sys = systems[L.os];
     const isTarget = el.matches('button,input,select,textarea,[role=button],[role=link],summary');
     const localInfo = sameRow.length ? sameRow.map((b) => round(b.width / scale)) : [];
     const data = {
@@ -623,7 +646,8 @@
       why,
       accept,
       sources,
-      implementation: el.closest('.rx-route,.rx-sheet') ? 'replica.js · business.js · business.css' : el.closest('.o-page')
+      implementation: id.startsWith('business.') || el.closest('.rx-route,.rx-sheet')
+        ? 'integration.js · replica.js · business.js · business.css' : el.closest('.o-page')
         ? 'original.js · original.css · journeys.js'
         : el.closest('[data-journey]')
           ? 'journeys.js · owner-scenes.js · journey-paths.js · journeys.css'
@@ -675,6 +699,7 @@
     return { data, rect, base, sameRow, grid, role };
   }
   function platformEvidence(id) {
+    if (frame.classList.contains('live-reference')) return '截图复刻参考画布。组件映射仅作适配建议。';
     if (L.os === 'harmony') {
       if (id === 'shell.nav') return '悬浮页签设计高 56 vp。HdsTabs 四项及以上默认宽度上限 328 vp。';
       if (id === 'shell.top') return '华为 Sketch 组件库的单行 TitleBar 高 56 vp。';
@@ -825,6 +850,7 @@
   $('pin').onclick = () => choose(selection, !pinned);
   $('parentModule').onclick = () => choose(closest(selection.parentElement), true);
   function snapshot() {
+    const cfg=renderConfig();
     const { unit, material, links, hit } = systems[cfg.os];
     return {
       preview: 'HIMA Web · 项目建议，真机待验',
@@ -836,7 +862,8 @@
       scene: screen.querySelector('.replica-route:not([hidden])')?.dataset.scene,
       view: window.HimaBusiness?.title() || screen.querySelector('.replica-route:not([hidden])')?.ariaLabel,
       options: cfg,
-      material,
+      targetDevice: {os:BenchHost.cfg.os,model:BenchHost.cfg.model,pose:BenchHost.cfg.pose},
+      material:frame.classList.contains('live-reference')?'截图参考样式':material,
       theme: document.body.dataset.theme,
       light: cfg.os === 'android' ? 'opaque' : document.body.dataset.light,
       navigation: HimaBench.snapshot().nav,
@@ -877,7 +904,7 @@
     const data = { ...snapshot(), selected: selection ? measure(selection).data : null, visible: items, modules };
     Object.assign(data, HimaDelivery.describe(data, registry, modules));
     HimaBench.download(
-      'HIMA-' + cfg.os + '-' + cfg.model + '-' + data.scope + '.' + format,
+      'HIMA-' + data.platform + '-' + data.options.model + '-' + data.scope + '.' + format,
       format === 'md' ? HimaDelivery.markdown(data) : data,
     );
     notice('已导出 ' + modules.length + ' 个模块，当前可见 ' + items.length + ' 个');
@@ -946,6 +973,7 @@
   }
   window.BenchHost = {
     refresh,
+    syncURL,
     fit,
     selectProfile,
     notice,
@@ -963,8 +991,7 @@
     for (const el of document.querySelectorAll('[data-setting]'))
       u.searchParams.set(el.dataset.setting, el.querySelector('[aria-pressed=true]').dataset.value);
     u.searchParams.set('motion', document.body.dataset.motion);
-    if (u.href !== location.href) history.replaceState(history.state, '', u);
-    syncURL();
+    syncURL(u);
   });
   new ResizeObserver(fit).observe(space);
   new MutationObserver(explain).observe($('pageTitle'), { childList: true });

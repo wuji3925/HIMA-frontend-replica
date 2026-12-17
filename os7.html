@@ -7,18 +7,18 @@
     <title>鸿蒙智行前端复刻与三端研发验收台</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./reference.css?v=owner15" />
-    <link rel="stylesheet" href="./os7.css?v=20261108-audit" />
+    <link id="overlayStyle" rel="stylesheet" href="./os7.css?v=20261108-audit" />
     <link rel="stylesheet" href="./os7-top.css?v=20261125-search-glass" />
     <link rel="stylesheet" href="./os7-refinement.css?v=20261214" />
     <link rel="stylesheet" href="./os7-routes.css?v=owner20" />
     <link rel="stylesheet" href="./os7-components.css?v=20261125-search-glass" />
-    <link id="businessStyle" rel="stylesheet" href="./replica.css?v=flows22" />
+    <link id="businessStyle" rel="stylesheet" href="./replica.css?v=fusion23" />
     <link rel="stylesheet" href="./workbench.css?v=replica21" />
     <link rel="stylesheet" href="./adaptive.css?v=20261215-map17" />
     <link rel="stylesheet" href="./journeys.css?v=owner20" />
     <link rel="stylesheet" href="./original.css?v=acceptance19" />
     <link rel="stylesheet" href="./acceptance.css?v=owner20" />
-    <link rel="stylesheet" href="./business.css?v=flows22" />
+    <link rel="stylesheet" href="./business.css?v=fusion23" />
   </head>
   <body class="os7-preview" data-theme="light" data-light="balanced" data-motion="full">
     <header class="studio-bar ui">
@@ -31,7 +31,7 @@
       <h1>前端复刻与三端研发验收台</h1>
       <nav class="studio-links" aria-label="体验入口">
         <a id="referenceLink" href="./index.html" target="_blank" rel="noopener">原版复刻 ↗</a>
-        <a id="replicaLink" href="./replica.html" target="_blank" rel="noopener">独立业务版 ↗</a>
+        <a id="replicaLink" href="./replica.html" target="_blank" rel="noopener">独立演示 ↗</a>
         <a href="./kv-lab.html">购车 KV 实验室 ↗</a>
       </nav>
       <button id="copyLink">复制链接</button><button id="exportMd">Markdown ↓</button><button class="primary" id="exportSpec">导出 JSON ↓</button>
@@ -39,14 +39,10 @@
     <main id="studio">
       <aside class="tools ui" aria-label="适配预览设置">
         <section>
-          <nav class="modes" aria-label="验收模式">
-            <a id="pagesMode" href="./os7.html" aria-current="page">页面复刻</a>
-            <a id="businessMode" href="./os7.html?mode=business">业务流程</a>
-          </nav>
           <div id="businessTools" hidden>
-            <div class="row"><b>本地业务演示</b><button id="flowBack" type="button">返回上层</button></div>
+            <div class="row"><b>常用路径</b><button id="flowBack" type="button">返回上层</button></div>
             <div class="rx-journeys"></div>
-            <p>数据仅存当前浏览器。切换机型或系统可继续操作，复制链接不包含草稿。</p>
+            <p>直接操作画布。车控、预约和交易仅在本地模拟。</p>
           </div>
           <button id="toggleEntries" aria-expanded="false" aria-controls="ledgerPanel">全部流程与搜索</button>
           <div id="ledgerPanel">
@@ -248,24 +244,25 @@
       </aside>
     </main>
     <div id="notice" role="status" hidden></div>
-    <script src="./reference.js?v=flows22"></script>
+    <script src="./reference.js?v=fusion23"></script>
     <script src="./os7-motion.js?v=20261102"></script>
     <script src="./os7-media.js?v=20261215-map17"></script>
-    <script src="./os7.js?v=20261215-map17"></script>
-    <script src="./business.js?v=flows22"></script>
-    <script src="./os7-routes.js?v=flows22"></script>
+    <script src="./os7.js?v=fusion23"></script>
+    <script src="./business.js?v=fusion23"></script>
+    <script src="./os7-routes.js?v=fusion23"></script>
     <script src="./layout-rules.js?v=owner20"></script>
-    <script src="./scenarios.js?v=flows22"></script>
-    <script src="./component-rules.js?v=flows22"></script>
-    <script src="./workbench.js?v=flows22"></script>
-    <script src="./journey-paths.js?v=owner20"></script>
-    <script src="./original.js?v=acceptance19"></script>
-    <script src="./delivery.js?v=flows22"></script>
-    <script src="./web-review.js?v=owner20"></script>
-    <script src="./acceptance.js?v=flows22"></script>
+    <script src="./scenarios.js?v=fusion23"></script>
+    <script src="./component-rules.js?v=fusion23"></script>
+    <script src="./workbench.js?v=fusion23"></script>
+    <script src="./journey-paths.js?v=fusion23"></script>
+    <script src="./original.js?v=fusion23"></script>
+    <script src="./delivery.js?v=fusion23"></script>
+    <script src="./web-review.js?v=fusion23"></script>
+    <script src="./acceptance.js?v=fusion23"></script>
     <script src="./owner-scenes.js?v=owner20"></script>
-    <script src="./recovered-rules.js?v=flows22"></script>
-    <script src="./replica.js?v=flows22"></script>
-    <script src="./journeys.js?v=flows22"></script>
+    <script src="./recovered-rules.js?v=fusion23"></script>
+    <script src="./integration.js?v=fusion23"></script>
+    <script src="./replica.js?v=fusion23"></script>
+    <script src="./journeys.js?v=fusion23"></script>
   </body>
 </html>

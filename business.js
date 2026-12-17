@@ -1,20 +1,8 @@
-// Independent demo routes mounted directly in the acceptance canvas. No new browser context.
+// One canvas. Screenshot journeys own the page, local operations extend it.
 (() => {
-  const enabled = params.get('mode') === 'business';
-  document
-    .getElementById(enabled ? 'businessMode' : 'pagesMode')
-    .addEventListener('click', (e) => e.preventDefault());
-  if (!enabled) {
-    document.getElementById('businessStyle').disabled = true;
-    return;
-  }
   const $ = (id) => document.getElementById(id);
-  document.body.classList.add('business-mode');
-  $('pagesMode').removeAttribute('aria-current');
-  $('businessMode').setAttribute('aria-current', 'page');
-  $('treeLabel').textContent = '流程入口';
+  document.body.classList.add('integrated');
   $('businessTools').hidden = false;
-  $('examples').hidden = true;
   $('toggleEntries').onclick = (e) => {
     const b = e.currentTarget;
     const open = b.getAttribute('aria-expanded') !== 'true';
@@ -64,7 +52,7 @@
       business: names[domain],
       stateLabel: phase,
       entry: names[domain] + (id === domain ? '' : ' → ' + label),
-      version: '独立业务版 · 静态样本和演示数据',
+      version: '本地模拟 · 演示数据',
       role: '本地体验账号',
       evidenceId: 'REPLICA_GUIDE.md',
       observation: '业务逻辑模拟，非真机截图验收',
@@ -85,8 +73,9 @@
   function current(node) {
     const page = screen.querySelector('.rx-route:not([hidden])');
     const sheet = node?.querySelector('.rx-sheet');
-    const id = page?.dataset.route || state.main;
-    const label = page?.getAttribute('aria-label') || names[state.main];
+    const origin = screen.querySelector('.journey:not([hidden])');
+    const id = page?.dataset.route || (sheet ? 'confirmation' : state.main);
+    const label = sheet?.ariaLabel || page?.getAttribute('aria-label') || names[state.main];
     const phase =
       sheet?.getAttribute('aria-label') ||
       page?.querySelector('.rx-tabs .active,.rx-status-label,[data-do^="sort:"].active')?.textContent.trim() ||
@@ -95,6 +84,7 @@
     const r = record(id, label, state.main, phase, sheet ? 'sheet' : 'default');
     r.entry = [
       names[state.main],
+      ...(origin ? [origin.ariaLabel] : []),
       ...Array.from(screen.querySelectorAll('.rx-route'), (el) => el.getAttribute('aria-label')),
     ].join(' → ');
     if (id === 'station' && !sheet)
@@ -106,30 +96,61 @@
     if (sheet) r.entry += ' → ' + phase;
     return r;
   }
+  const entries = {
+    article: 'arrow',
+    orders: 'orders',
+    'booking-form': 'drive',
+    maintain: 'booking',
+    stations: 'stationMap',
+    station: 'station',
+    vehicle: 'car',
+    climate: 'air',
+    'vehicle-status': 'status',
+    sentry: 'sentry',
+    stores: 'stores',
+    bookings: 'appointments',
+    messages: 'messages',
+    settings: 'settings',
+    points: 'points',
+    help: 'help',
+    feedback: 'feedback',
+    about: 'about',
+  };
   function launch(id) {
     const item = ledger.find((x) => x.pageId === id);
     if (!item) return;
-    if ($('toggleEntries').getAttribute('aria-expanded') === 'true') $('toggleEntries').click();
-    HimaReplica.reset(() => {
-      switchMain(item.domain);
-      if (item.domain !== id) HimaReplica.launch(id);
-      BenchHost.refresh();
-    });
+    if (id === 'demo-state' && !HimaBusiness.route() && !HimaBench.snapshot().locked) return HimaReplica.launch(id);
+    if (entries[id] || names[id]) return HimaBench.navigate(entries[id] || id);
+    if (HimaBench.snapshot().locked) $('lockState').click();
+    HimaReplica.reset(() =>
+      HimaRoutes.reset(() => {
+        switchMain(item.domain);
+        if (id === 'search') HimaRoutes.openSearch();
+        else if (id === 'product') HimaRoutes.product(HimaMedia.byId('charger'));
+        else HimaReplica.launch(id);
+        BenchHost.refresh();
+      }),
+    );
+  }
+  function updateControls(id, locked) {
+    $('flowBack').disabled = locked || !(route() || HimaRoutes.active() || layer);
+    for (const b of $('businessTools').querySelectorAll('[data-task]'))
+      b.setAttribute('aria-pressed', String((entries[b.dataset.task] || b.dataset.task) === id));
   }
   function sync(r, locked, original) {
     const u = new URL(location.href);
+    if (locked) u.searchParams.set('locked', '1');
+    else u.searchParams.delete('locked');
     if (r.pageId === 'booking-form' && r.title === '维保预约') u.searchParams.set('route', 'maintain');
-    if (locked) u.searchParams.set('compare', original ? 'original' : 'target');
+    if (locked || original) u.searchParams.set('compare', original ? 'original' : 'target');
     else u.searchParams.delete('compare');
-    if (u.href !== location.href) history.replaceState(history.state, '', u);
+    BenchHost.syncURL(u);
     const standalone = new URL('./replica.html', u);
     for (const key of ['page', 'channel', 'scenario', 'route', 'item', 'kind'])
       if (u.searchParams.has(key)) standalone.searchParams.set(key, u.searchParams.get(key));
     share(standalone);
     $('replicaLink').href = standalone.href;
-    $('flowBack').disabled = locked || !route();
-    for (const b of $('businessTools').querySelectorAll('[data-task]'))
-      b.setAttribute('aria-pressed', String(b.dataset.task === (r.title === '维保预约' ? 'maintain' : r.pageId)));
+    updateControls(r.pageId, locked);
   }
   function share(u) {
     // Routes backed by local transactions or transient dialogs have no portable deep link.
@@ -142,6 +163,10 @@
       booking: 'bookings',
       charging: 'stations',
     };
+    if (id && u.searchParams.has('sample') && !ledger.some((r) => r.pageId === id)) {
+      for (const key of ['route', 'item', 'q']) u.searchParams.delete(key);
+      return;
+    }
     if (id && !ledger.some((r) => r.pageId === id) && id !== 'search-results') {
       u.searchParams.delete('item');
       if (Object.hasOwn(fallback, id)) u.searchParams.set('route', fallback[id]);
@@ -164,10 +189,17 @@
       const b = document.createElement('button');
       b.textContent = label;
       b.dataset.task = id;
-      b.onclick = () => HimaBench.navigate(id);
+      b.onclick = () => launch(id);
       $('businessTools').querySelector('.rx-journeys').append(b);
     }
-    $('flowBack').onclick = () => (BenchHost.cfg.ime ? $('keyboard').click() : HimaReplica.back());
+    $('flowBack').onclick = () =>
+      BenchHost.cfg.ime
+        ? $('keyboard').click()
+        : route()
+          ? HimaReplica.back()
+          : layer
+            ? closeLayer()
+            : HimaRoutes.back();
     $('copyLink').title = '复制当前业务入口与窗口。输入、账号、弹层和订单数据不会随链接传递。';
   }
   const retain = {
@@ -238,6 +270,51 @@
     function rule(id, selector, name, role, how, why, accept = tests, source = 'layout') {
       add('business.' + id, selector, name, role, how, why, accept, source);
     }
+    rule(
+      'localPlan',
+      '[data-go=validatePlan],.o-cost [data-go=stop]',
+      '本地计划与方案',
+      'control',
+      '固定操作避让系统区和键盘，在当前窗口确认，成功后可从原页面回查',
+      '将本地保存与车端执行、真实购车区分',
+      '核对离线阻止备车，确认选车后重新打开配置',
+    );
+    rule(
+      'session',
+      '[data-records],[data-records] button,[data-local-comment]',
+      '本地业务记录',
+      'list',
+      '按当前业务类型追加本机记录，沿用截图页面的列表宽度，长文本换行',
+      '截图样本保持只读，新增记录需能与历史样本区分',
+      '完成操作后从我的回查，取消预约后核对列表状态',
+    );
+    rule(
+      'chargeAction',
+      '[data-journey=scan] [data-go=stop]:first-of-type,[data-go=scan]',
+      '扫码与选枪',
+      'control',
+      '保留原站点与费率，未选站先打开地图。选枪面板仅在有效选择后启用模拟充电',
+      '网页无真实扫码及充电能力',
+      '切端后核对站名、枪号，停止后查看同一条记录',
+    );
+    rule(
+      'reserve',
+      '[data-journey=contact] [data-go=check],[data-journey=drive] [data-go=check]',
+      '预约确认',
+      'control',
+      '底栏避让键盘与系统区，先校验再确认；联系方式不进入本地记录',
+      '保持原表单并防止重复提交',
+      '切端保留门店时间与草稿，取消确认返回编辑，确认后查看详情',
+    );
+    rule(
+      'climateControl',
+      '[data-journey=air] [data-go=offline],[data-journey=sentry] .hs-start',
+      '空调与哨兵',
+      'control',
+      '温度按当前车辆和配置范围调整，开关使用本地二次确认',
+      '离线、未授权和低电量分支不可提示成功',
+      '切换车辆分别检查温度与开关，关闭弹层不执行操作',
+    );
     rule(
       'header',
       '.rx-head,.rx-bar',
@@ -478,5 +555,20 @@
       '避免半折后横跨折痕',
     );
   }
-  window.HimaBusiness = { ledger, route, title, scroller, current, launch, start, sync, share, layout, rules };
+  window.HimaBusiness = {
+    ledger,
+    record,
+    entries,
+    updateControls,
+    route,
+    title,
+    scroller,
+    current,
+    launch,
+    start,
+    sync,
+    share,
+    layout,
+    rules,
+  };
 })();

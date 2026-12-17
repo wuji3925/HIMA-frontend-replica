@@ -115,9 +115,9 @@ window.HimaOriginal = (() => {
         '<div class="o-charge-gap"></div>' +
         image('charging', '充电服务覆盖') +
         '<h3>1. 使用华为家充桩，App预约充电</h3><p>在家也可使用华为家充桩，App预约谷电充电，稳定便充养护电池。</p>' +
-        button('stop', '立即使用华为家充桩', 'o-query') +
+        button('home', '立即使用华为家充桩', 'o-query') +
         '<h3>2. 开通信用支付，充电免预充值</h3><p>App所有充电站均可使用积分充电，将积分使用设置为首位，即可全额抵扣充电费。</p>' +
-        button('stop', '开通信用支付', 'o-query'),
+        button('paymentSetup', '开通信用支付', 'o-query'),
     },
     excerpt: {
       ref: 0,
@@ -201,6 +201,9 @@ window.HimaOriginal = (() => {
         form.innerHTML =
           '<label>本页评论草稿<textarea aria-label="评论草稿" maxlength="300" placeholder="写下你的想法…"></textarea></label><button type="submit">保留草稿</button><button type="button">取消</button><p>仅本页演示，不会发布</p>';
         node.append(form);
+        if(window.HimaIntegration){
+          const send=document.createElement("button");send.type="button";send.dataset.send="";send.textContent="发送到本地";send.onclick=()=>HimaReplica.actions.publishComment(node.dataset.journey,form.querySelector("textarea"));form.append(send);
+        }
         form.onsubmit = (e) => {
           e.preventDefault();
           form.hidden = true;

@@ -18,6 +18,7 @@ window.installOwnerPaths = ({ add, btn, row, rows, card, tiles, foot, tabs, choi
       ref: 1869,
     },
   ];
+  window.HimaIntegration?.registerStations(stations);
   const filters = [
     ['资源类型', '直流快充', '华为超充', '交流慢充'],
     ['资源特性', '即插即充', '积分充电', '停车优惠', '常用站点', '优惠活动'],

@@ -8,11 +8,13 @@ const failures = [];
     p.setDefaultTimeout(5000);
     p.on('pageerror', (e) => failures.push(e.message));
     await p.goto(base);
-    const rows = await p.evaluate(() => HimaBench.ledger);
+    const rows = await p.evaluate(() => HimaBusiness.ledger);
     let count = 0;
     for (const r of rows) {
       const id = r.pageId;
-      await p.goto(base + '&page=' + r.domain + (id === r.domain ? '' : '&route=' + id) + '&scenario=garage');
+      // Exercise the supplementary templates in isolation, including legacy record states.
+      await p.goto(base + '&page=' + r.domain + '&scenario=garage');
+      if (id !== r.domain) await p.evaluate(id => HimaReplica.launch(id), id);
       const results = await p.evaluate(async (id) => {
         const errors = [];
         const check = (w, h, os) => {

@@ -2,29 +2,31 @@
 
 [原版复刻](./index.html) · [验收台](./os7.html?sample=showroom) · [智选购车双栏](./os7.html?sample=showroom&stateId=m8&os=harmony&model=xt&compare=target) · [充电地图半折](./os7.html?sample=stationMap&stateId=pin1&os=android&model=fold7&fold=book) · [预约键盘](./os7.html?sample=contact&stateId=draft&day=16&slot=29&ime=true&os=ios&model=iphone)
 
-## Business
+## 同页操作与验收
 
-[进入业务流程](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?mode=business) · [商品规格](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?mode=business&page=select&route=product&item=charger) · [充电站点](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?mode=business&page=service&route=stations&os=android&model=fold7) · [试驾预约](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?mode=business&page=service&route=booking-form&os=ios&model=iphone)
+[爱车](./os7.html?page=car) · [服务](./os7.html?page=service) · [充电地图](./os7.html?sample=stationMap&stateId=pin1) · [维保预约原版](./os7.html?page=service&sample=booking&compare=original) · [商品详情](./os7.html?page=select&route=product&item=charger)
 
-左栏「页面复刻」保留既有截图台账和深链，「业务流程」在同一验收台画布运行 [replica.js](./replica.js)。32 个流程入口包含五个一级页，后续详情、弹层、校验及结果由操作打开。流程入口和截图台账分别统计。业务模拟的来源和限制见[业务说明](./REPLICA_GUIDE.md)。
+手机画布、左栏常用路径和页面树进入同一套页面。切换「原版 / 目标适配」不替换当前 DOM。原版固定 392 × 827，切机型只更新待预览的目标设备，切回适配后按该设备重排。「锁定对照」单独冻结输入并保留静态参考，用于看组件边界变化。解锁后继续操作。顶栏的两个独立入口会打开新页面。
 
-| 验收路径 | 操作中切换系统和机型时核对 |
+| 复刻页起点与操作 | 切换系统、折叠形态和视图时核对 |
 |---|---|
-| 精选购物 → 搜索 → 商品详情 → 规格 → 订单 → 体验支付 | 数量、当前弹层、收货条件和订单状态。打开规格后开启标注，选中数量，切换系统并导出 |
-| 预约试驾或维保 → 城市 → 门店 → 时间 → 预约详情 | 联动选项、日期、时段和勾选项。切换窄屏与展开屏，核对校验、取消及返回路径 |
-| 充电服务 → 站点排序 → 枪位 → 体验充电 → 记录 | 选中枪位、同一次会话的计时和电量。地图为本地示意 |
-| 文章评论 → 输入 → 模拟键盘 → 保存 | 键盘收起后仍显示草稿。下载标注不包含输入内容 |
-| 爱车 → 体验状态 → 车辆和订单切换 | 车辆条件与选中订单来自当前浏览器。双订单样本使用独立的 scenario=garage 存储 |
+| 爱车 → 空调 → 智能空调 | 初始离线。在提示中打开体验状态，设为在线后返回，调温并确认开关。换车核对温度分别保存 |
+| 爱车 → 一键备车 → 新建预约备车 | 保留时间、计划名与备车项，离线不能保存。在线确认后回到备车列表，点本地记录可删除 |
+| 服务 → 去预约 → 维保类型 → 门店 → 时间 → 联系人 | 选中项、描述和输入保留。确认后可从我的订单 → 维保订单查看或取消。日期为真机历史样本，未接门店排期 |
+| 服务 → 预约试驾 → 车型与门店 | 保留车型和手机输入。在试驾记录回查。联系方式只用于表单校验 |
+| 服务 → 最优站点 → 地图定位 → 站点 → 交流 → 扫码充电 | 模拟选枪，检查站名和费率。切端核对枪号、同一次会话的计时和电量。结束后点充电记录核对详情 |
+| 精选 → 搜索 ETC → 规格 → 确认订单 → 体验支付 | 保留商品与规格，电子商品限一份。实体商品可调数量和填写收货标签。回到我的订单 → 精选订单查看 |
+| 智选购车 → 问界新 M8 → 配置 → 下一步 | 保存本地方案，购车订单的本地记录可重新打开颜色、轮毂选择。不会下定 |
+| 文章 → 写评论 → 发送到本地 | 模拟键盘避让，草稿和输入不写入分享链接或标注。新评论与截图内容独立显示 |
 
-[业务适配](./business.js) 按当前内容容器计算。商品详情、充电站列表分别复用布局表中的 640 和 720 阈值，表单和弹层上限 560，均为项目策略。系统区、键盘和活动分区沿用验收台的测量输入。标注读取当前面板及可操作组件的实际边界。平台参考用于核对组件能力，所有三端映射均需原生验证。
+### 实现与边界
 
-切设备仅调整当前界面的布局。切换复刻和业务两个模式会重新进入对应一级页。复制链接保留设备与可重放的业务入口，搜索词、未提交内容、临时弹层和本地交易详情不跨浏览器复制。锁定对照使用静态快照，持续变化的充电计时以实时画布为准。
-
-本地执行 `npm run replica`，再分别用 `ENGINE=chromium` 和 `ENGINE=webkit` 运行 `node tests/business.browser.cjs` 与 `node tests/business-layout.browser.cjs`。前者验证中途切端、返回与导出，后者按入口检查窗口布局、操作区和控件规则。
+- [页面渲染](./journeys.js) 使用原有截图组件，[交互绑定](./integration.js) 将事件交给 [本地状态](./replica.js)。进入补充详情时保留来源页，返回先关闭弹层，再恢复来源页和本地记录。旧链接的 `mode=business` 仅作兼容。订单、输入、临时弹层与登录状态不会通过分享链接跨设备传输。
+- [规则](./component-rules.js) 和 [标注与导出](./delivery.js) 共用组件实测边界。开启标注后选择数量、预约确认、选枪、空调或本地记录，切换设备检查规则和 JSON、Markdown。网页断点和交互映射均为项目策略，三端原生未验。
+- 只有样本支持的页面标作截图观察。E2477 是充电服务文章正文，不能证明扫码相机界面。手动选枪、交易确认、模拟结果等补充状态单独标识。未采集的车辆权限、真实支付、远端排期和缺少后续证据的入口不推断成功。
+- `npm run replica` 启动本地服务。用 `ENGINE=chromium`、`ENGINE=webkit` 分别执行 `node tests/business.browser.cjs` 验证实际操作链，`node tests/business-layout.browser.cjs` 仅验证补充模板的布局。全量状态用 `tests/app-review.browser.cjs` 和 `tests/ledger.browser.cjs`。本地核对图不进仓库。
 
 ## 本轮验收范围
-
-先在页面树选状态，关闭标注完成业务操作。点「锁定对照」后，在原版和目标适配之间切换。原版是同一份 DOM、图片和表单数据套用原版样式的 392 × 827 静态参考，完整原版操作从顶栏进入。亮蓝框标出测量边界变化，说明卡给出原因和前后宽度。锁定时更换系统、设备或姿态不换数据。点「解锁对照」恢复操作。树中跳转会结束对照。台账内的可选状态均可锁定。即时弹层不一定有独立深链。
 
 台账逐项登记主页面、频道和现有业务路由及已区分的样本状态。可搜名称、ID、证据或缺口。「缺截图」含只有相邻态截图的记录。「缺流程」表示还没有登记可证明的入口链，页面树直接加载只用于测试。「缺状态」表示状态集合未核完整，包括无法验证的异常和成功态。非样板页面默认保留状态缺口。台账不统计全部可能的输入组合、临时浮层或原生功能总数。网页回归按样本状态记录，三端原生全为未验，WAP、小程序仅列建议。
 

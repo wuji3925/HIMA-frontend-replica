@@ -78,6 +78,7 @@ async function run(browser, profile) {
       await el('[data-route-back]').click();
       await at('planCar');
       assert(await p.locator('#keyboard').isHidden());
+      await p.click('#lockState');
       await p.click('#rawView');
       await flip();
       await p.click('#targetView');

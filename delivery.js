@@ -132,6 +132,7 @@ window.HimaDelivery = (() => {
         (k) => '- ' + k + '  ' + JSON.stringify(L[k]),
       ),
       '- 键盘  ' + JSON.stringify(d.keyboard),
+      ...(d.operation ? ['交互  ' + d.operation.policy + ' · ' + d.operation.scope] : []),
       d.grid,
       d.decision,
       ...(d.comparison

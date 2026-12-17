@@ -1,6 +1,8 @@
 # HIMA 前端复刻
 
-[验收台内操作业务流程](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?mode=business) · [原版复刻](https://wuji3925.github.io/HIMA-frontend-replica/) · [业务交互复刻](https://wuji3925.github.io/HIMA-frontend-replica/replica.html) · [三端研发验收台](https://wuji3925.github.io/HIMA-frontend-replica/os7.html) · [购车 KV 实验室](https://wuji3925.github.io/HIMA-frontend-replica/kv-lab.html)
+[三端研发验收台](https://wuji3925.github.io/HIMA-frontend-replica/os7.html) · [爱车](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?page=car) · [服务](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?page=service) · [原版复刻](./index.html) · [独立演示](./replica.html) · [购车 KV 实验室](./kv-lab.html)
+
+在验收台的复刻页面直接操作，切换「原版 / 目标适配」或设备后可继续同一任务。试试从服务页点「去预约」，选择项目和排期，在联系人页切端填写，再去我的订单查看或取消。所有交易、车控和预约仅在本机演示。[验收路径及证据边界](./ADAPTIVE.md) · [页面台账](./APP_COVERAGE.md)
 
 GitHub Pages 自动发布推送到 `main` 的提交。各入口共用仓库根目录，新增依赖和素材随页面一并提交。
 

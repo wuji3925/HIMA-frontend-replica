@@ -119,6 +119,7 @@ function paintVehicle(){
     car.querySelector('.door-pill').innerHTML='<i></i>'+(v.managed?'胎压异常':v.default?'车窗未关':'车门未关');
     car.querySelectorAll('.control')[2].classList.toggle('selected',!!v.default);
   }
+  window.HimaIntegration?.syncHome();
   if(service){
     service.querySelector('.maintenance').classList.toggle('overdue',!!v.managed);
     service.querySelector('.odo').textContent=v.odo.toLocaleString('en-US')+' km';
@@ -212,6 +213,7 @@ function updateGuide() {
   document.querySelector('#pageStep').textContent=c?`频道 ${i+1} / ${c.length}`:'上下滑动浏览';
   document.querySelector('#previousButton').disabled=!c||i===0;
   document.querySelector('#nextButton').disabled=!c||i===3;
+  if(window.HimaBench?.ready)return;
   const url=new URL(location.href);url.searchParams.set('page',state.main);url.searchParams.delete('step');
   if(c)url.searchParams.set('channel',i);else url.searchParams.delete('channel');
   if (url.href !== location.href) history.replaceState(history.state,'',url);

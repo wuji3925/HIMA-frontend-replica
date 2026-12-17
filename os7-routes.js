@@ -1,6 +1,5 @@
 // Device evidence: SEA-02_02–05, DET-02_01–03. Demo data, no commerce backend.
 (() => {
-  if (window.HimaBusiness) return;
   const stack=[];
   const historyWords=[];
   const hot=['Mate 90','G9车顶帐篷','ETC','手机','充电桩','香氛','手表','头枕','耳机','车衣','小桌板','麦克风','充电','MagLink','ADS智驾包'];
@@ -46,7 +45,7 @@
     refresh();
     if(focus?.isConnected)focus.focus({preventScroll:true});
   }
-  window.addEventListener('popstate',event=>popTo(event.state?.himaDepth||0));
+  window.addEventListener('popstate',event=>{const depth=event.state?.himaDepth||0;if(depth!==stack.length)popTo(depth);});
   function back(){if(spec){clearSpec();return;}if(stack.length)history.back();}
   function route(label,content,preview=false){
     finishExit();
@@ -96,6 +95,7 @@
     const images=[...new Set(item.gallery||[item.thumb])];
     const node=route('精选商品详情',`${header('<span class="replica-product-nav" hidden>商品详情</span>')}<div class="replica-route-scroll replica-product-body"><div class="gallery-frame"><div class="replica-gallery" aria-label="商品图集">${images.map((src,index)=>`<img src="${src}" alt="${item.title} 展示 ${index+1}" data-product-owner="${item.id}" draggable="false">`).join('')}</div><div class="replica-gallery-dots" ${images.length===1?'hidden':''}>${images.map((_,index)=>`<i class="${index===0?'active':''}"></i>`).join('')}</div></div><section class="replica-product-info"><h1></h1><div class="replica-price">¥${item.price}<small>最多可使用积分抵扣</small></div><div class="replica-benefits">${(item.benefits||[]).map(label=>`<span>${label}</span>`).join('')}</div><button class="replica-fact" data-spec><small>已选</small><span>${item.sku}</span>${svg('chevron')}</button><button class="replica-fact" data-service><small>服务</small><span>${item.service||'购买前请确认商品服务范围'}</span>${svg('chevron')}</button><details><summary>适配车型</summary><p>${item.fit}</p></details></section><section class="replica-product-description"><h2>商品介绍</h2><p>购买前请确认车型、规格与服务适用范围。</p></section></div><footer class="replica-purchase"><button data-spec>立即购买</button></footer>`);
     node.querySelector('.replica-product-info').append(node.querySelector('.replica-product-description'));
+    node.dataset.item=item.id;
     node.querySelector('h1').textContent=item.title;
     node.querySelectorAll('[data-spec]').forEach(button=>button.onclick=()=>openSpec(node,item,button));
     node.querySelector('[data-service]').onclick=()=>{node.querySelector('.replica-product-description').scrollIntoView({behavior:bodyMotion()?'smooth':'instant',block:'start'});};
@@ -116,11 +116,25 @@
     spec=document.createElement('div');spec.className='replica-spec-overlay';spec.innerHTML=`<div class="replica-spec-scrim"></div><section class="replica-spec" role="dialog" aria-modal="true" aria-label="选择商品规格"><button class="replica-spec-close" aria-label="关闭商品规格">×</button><div class="replica-spec-heading"><img src="${item.thumb}" alt="${item.title}"><div><strong>¥${item.price}</strong><p></p></div></div><div class="replica-selected">已选：${item.sku}</div><h2>规格</h2><button class="replica-sku" aria-pressed="true">${item.sku}</button><div class="replica-demo-car">演示车辆 <span>未关联真实车辆</span></div><p class="replica-purchase-note" role="status">交互预览，不会创建订单或扣费</p><button class="replica-buy-confirm">立即购买</button></section>`;
     spec.querySelector('.replica-spec-heading p').textContent=item.title;screen.append(spec);
     spec.querySelector('.replica-spec-close').onclick=clearSpec;spec.querySelector('.replica-spec-scrim').onclick=clearSpec;
-    spec.querySelector('.replica-buy-confirm').onclick=()=>{spec.querySelector('.replica-purchase-note').textContent='已到达购买演示边界，未提交订单';};
+    let quantity=1;
+    if(window.HimaIntegration){
+      const controls=document.createElement('div');
+      controls.className='rx-quantity';
+      controls.innerHTML='<span>数量</span><div class="rx-stepper"><button aria-label="减少数量">−</button><output>1</output><button aria-label="增加数量">＋</button></div>';
+      const [minus,plus]=controls.querySelectorAll('button');
+      const limit=['etc-m','etc-rx','ads'].includes(item.id)?1:10;
+      const update=()=>{minus.disabled=quantity<=1;plus.disabled=quantity>=limit;controls.querySelector('output').textContent=quantity;};
+      minus.onclick=()=>{quantity--;update()};plus.onclick=()=>{quantity++;update()};update();
+      spec.querySelector('.replica-purchase-note').before(controls);
+      spec.querySelector('.replica-purchase-note').textContent='仅创建本地演示订单，不会扣费';
+    }
+    spec.querySelector('.replica-buy-confirm').onclick=()=>{
+      if(window.HimaIntegration){clearSpec();return HimaReplica.actions.purchase(item,quantity);}
+      spec.querySelector('.replica-purchase-note').textContent='已到达购买演示边界，未提交订单';};
     spec.querySelector('.replica-spec-close').focus({preventScroll:true});
     spec.querySelector('.replica-spec').scrollTop=0;
   }
-  document.addEventListener('keydown',event=>{if(!stack.length)return;
+  document.addEventListener('keydown',event=>{if(!stack.length||window.HimaBusiness?.route())return;
     if(document.getElementById('inspect')?.checked)return;
     if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();const form=stack.at(-1).node.querySelector('.replica-comment-form:not([hidden])');if(form){form.hidden=true;return;}back();}
     if(event.key==='Tab'){const root=spec||stack.at(-1).node;const elements=[...root.querySelectorAll('button,input,summary,[href]')].filter(e=>!e.disabled&&e.getClientRects().length);if(event.shiftKey&&document.activeElement===elements[0]){event.preventDefault();elements.at(-1)?.focus();}else if(!event.shiftKey&&document.activeElement===elements.at(-1)){event.preventDefault();elements[0]?.focus();}}
@@ -135,7 +149,8 @@
     card.addEventListener('keydown',event=>{if(event.target===card&&event.key==='Enter'){event.preventDefault();card.click();}});
   });}
   new MutationObserver(bindCards).observe(host,{childList:true,subtree:true});bindCards();
-  window.HimaRoutes={openSearch,reset(after){
+  window.HimaRoutes={openSearch,product,back,reset(after){
+    clearSpec();
     if(!stack.length){after();return;}
     window.addEventListener('popstate',()=>{finishExit();after();},{once:true});
     history.go(-stack.length);

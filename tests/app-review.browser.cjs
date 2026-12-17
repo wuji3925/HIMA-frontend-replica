@@ -133,7 +133,8 @@ async function check({ c, key }) {
           };
           try {
             if (shots) {
-              await p.goto(base + 'index.html?' + params);
+              await p.goto(base + 'os7.html?' + params);
+              await p.click('#rawView');
               if (rec.domain === 'car')
                 await p.evaluate(() => {
                   state.carReady = true;
@@ -141,10 +142,11 @@ async function check({ c, key }) {
                 });
               await capture('#screen', 'raw');
             }
-            await p.goto(base + 'os7.html?' + params);
-            if (shots) await capture('#frame', 'target');
+            if (shots) { await p.click('#targetView'); await capture('#frame', 'target'); }
+            else await p.goto(base + 'os7.html?' + params);
             for (const c of cases) rows.push(await p.evaluate(check, { c, key }));
             const locked = await p.evaluate(() => {
+              document.querySelector('#lockState').click();
               document.querySelector('#rawView').click();
               BenchHost.refresh();
               return HimaBench.snapshot().locked && !!document.querySelector('#baseline').offsetWidth;

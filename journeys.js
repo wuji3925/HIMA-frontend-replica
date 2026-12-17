@@ -1,6 +1,5 @@
 // E numbers refer to HIMA r07 frames. Navigation is local and never sends form values.
 (() => {
-  if (window.HimaBusiness) return HimaBench.start();
   const catalog = {},
     add = (id, title, ref, render) => (catalog[id] = { title, ref, render });
   const btn = (text, go, cls = '') => `<button class="${cls}" data-go="${go}">${text}</button>`;
@@ -988,6 +987,7 @@
       paths.mount(node, d, id);
       scenes.mount(node, d, id);
       HimaOriginal.mount(node, d, id);
+      window.HimaIntegration?.mount(node, d, id);
       node.querySelectorAll('input').forEach((e, i) => {
         if (saved[i] && !switched) [e.value, e.checked] = saved[i];
       });
@@ -1119,6 +1119,7 @@
         node.append(msg);
         setTimeout(() => msg.remove(), 2200);
       };
+      if (window.HimaIntegration?.handle({node,id,d,b,action,draw,open,notify})) return;
       if (scenes.handle({ node, id, d, action, val, draw, open, notify })) return;
       if (paths.handle({ node, action, val, d, draw, notify })) return;
       if (action === 'drive' && ['showroom', 'legacy', 'm8Detail'].includes(id))
@@ -1224,6 +1225,7 @@
             phone.focus();
             return notify('请输入正确的手机号');
           }
+          if (window.HimaIntegration) return HimaReplica.actions.reserve(d, id, kinds[d.kind]);
           return notify('本地校验通过，未提交预约');
         }
         case 'offline':
@@ -1369,7 +1371,7 @@
   screen.addEventListener(
     'click',
     (e) => {
-      if (HimaRoutes.active()) return;
+      if (HimaRoutes.active() || window.HimaBusiness?.route() || window.HimaBench?.snapshot().locked) return;
       if (e.target.closest('.product[data-product-id=ads]')) {
         e.stopImmediatePropagation();
         open('ads');
@@ -1390,6 +1392,7 @@
             : el.closest('.service-page') && name === '尊出行'
               ? 'travelConsent'
               : labels[name] || Object.entries(routes).find(([selector]) => el.closest(selector))?.[1];
+      if (window.HimaIntegration?.homeClick(e,id,offline)) return;
       if (!id && !offline) {
         if (button && !button.closest('.brand-cards')) showToast('该入口尚未复现');
         return;

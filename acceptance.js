@@ -213,7 +213,7 @@ window.HimaBench = (() => {
       const evidence =
         id === 'arrow' ? 'DET-01_01_article' : id === 'legacy' ? '142 / 143' : ref ? 'E' + ref : null;
       for (const [stateId, label, ev] of variants[id] || [['default', '默认', evidence]]) {
-        const gap = ['feedbackSave', 'stationDC', 'rateOnly', 'noHistory', 'billSummary'].includes(id)
+        const gap = ['scan','feedbackSave', 'stationDC', 'rateOnly', 'noHistory', 'billSummary'].includes(id)
           ? ['缺截图', '缺状态']
           : (id === 'stationMap' && stateId.includes('pin')) || stateId === 'draft' || stateId === 'm9'
             ? ['缺截图']
@@ -238,6 +238,7 @@ window.HimaBench = (() => {
               : id.endsWith('Help')
                 ? '章节目录 · 未复刻完整答案'
                 : {
+                    scan: 'E2477 只展示充电服务文章，扫码与选枪为本地模拟',
                     showroom: 'DOM 操作与车型海报切片',
                     stationMap: '离线示意地图与站点列表',
                     contact: '前端表单与本地草稿',
@@ -307,7 +308,7 @@ window.HimaBench = (() => {
       );
       target.append(btn);
     }
-    if (!q && !business) {
+    if (!q) {
       const group = el('div', '');
       group.className = 'samples';
       pilots.forEach((id) => row(find(id), group, true));
@@ -343,38 +344,20 @@ window.HimaBench = (() => {
   function setURL(r, route) {
     const u = new URL(location.href),
       s = u.searchParams;
-    const modeURL = new URL('./os7.html', u);
-    for (const k of [
-      'page',
-      'channel',
-      'os',
-      'model',
-      'pose',
-      'width',
-      'height',
-      'basis',
-      'fold',
-      'split',
-      'safe',
-      'bigText',
-      'theme',
-      'motion',
-      'light',
-      'navigation',
-      'inspect',
-    ])
-      if (s.has(k)) modeURL.searchParams.set(k, s.get(k));
-    modeURL.searchParams.set('page', r?.domain || state.main);
-    if (!business) modeURL.searchParams.set('mode', 'business');
-    // Switching modes always starts from the shared tab. Leave inspection off for immediate interaction.
-    modeURL.searchParams.delete('inspect');
-    const otherMode = $(business ? 'pagesMode' : 'businessMode');
-    otherMode.href = modeURL.href;
-    if (business) return business.sync(r, locked, original);
+    if (business.route()) return business.sync(r, locked, original);
+    business.updateControls(r?.pageId, locked);
+    s.set('page',state.main);
+    if(channels[state.main])s.set('channel',state.channel[state.main]||0);
+    else s.delete('channel');
+    for (const k of ['route','item','mode']) s.delete(k);
     for (const k of ['sample', 'stateId', 'filters', 'sort', 'day', 'slot', 'kind']) s.delete(k);
     const d = route?.journeyState;
     OwnerRoutes.serialize(s, d, r?.pageId);
     if (!d && r?.pageId === 'car') s.set('vehicle', OwnerRoutes.carId(garage[0]));
+    if (route && !d && ['product','search'].includes(r?.pageId)) {
+      s.set('route',r.pageId);
+      if(route.dataset.item) s.set('item',route.dataset.item);
+    }
     if (r && d) {
       s.set('page', r.domain || state.main);
       s.set('sample', r.stateId === 'comments' ? 'comments' : r.pageId);
@@ -390,9 +373,10 @@ window.HimaBench = (() => {
       }
     } else if (route?.dataset.scene) s.set('scene', route.dataset.scene);
     if (!route?.dataset.scene) s.delete('scene');
-    if (locked) s.set('compare', original ? 'original' : 'target');
+    if (locked) s.set('locked','1'); else s.delete('locked');
+    if (locked || original) s.set('compare', original ? 'original' : 'target');
     else s.delete('compare');
-    if (u.href !== location.href) history.replaceState(history.state, '', u);
+    BenchHost.syncURL(u);
     const base = new URL('./index.html', u);
     for (const [k, v] of s)
       if (
@@ -492,18 +476,18 @@ window.HimaBench = (() => {
   }
   function navigate(id, variant) {
     if (navBusy) return;
-    unlock();
+    if (locked) unlock();
     BenchHost.resetSelection();
     const r = find(id, variant);
     if (!r) return;
-    if (business) return business.launch(id);
+
     if (layer) closeLayer();
     navBusy = true;
-    HimaRoutes.reset(() => {
+    HimaReplica.reset(() => HimaRoutes.reset(() => {
       navBusy = false;
       activate(r, false);
       BenchHost.refresh();
-    });
+    }));
   }
   function download(file, data) {
     const a = document.createElement('a');
@@ -534,10 +518,17 @@ window.HimaBench = (() => {
     original = on;
     base.hidden = !locked;
     base.style.visibility = on ? 'visible' : 'hidden';
-    $('windowBox').classList.toggle('underlay', on);
+    $('windowBox').classList.toggle('underlay', on && locked);
+    const raw = on && !locked;
+    $('frame').classList.toggle('live-reference', raw);
+    screen.toggleAttribute('data-adaptive-viewport', !raw);
+    for (const style of document.querySelectorAll('link[rel=stylesheet]')) {
+      if (/\/(adaptive|os7|os7-components|os7-top|os7-refinement)\.css/.test(style.href))
+        style.disabled = raw;
+    }
     $('targetView').setAttribute('aria-pressed', String(!on));
     $('rawView').setAttribute('aria-pressed', String(on));
-    $('inspect').disabled = on;
+    $('inspect').disabled = on && locked;
     if (on) {
       scaleBase();
       BenchHost.resetSelection();
@@ -554,7 +545,7 @@ window.HimaBench = (() => {
   }
   function lock() {
     if (!selected) return;
-    const active = business?.route() || screen.querySelector('.journey:not([hidden])');
+    const active = business.route() || screen.querySelector('.replica-route:not([hidden])');
     const route = active || pages.get(state.main),
       copy = route.cloneNode(true);
     copy.classList.remove('o-down', 'j-resumed');
@@ -574,11 +565,13 @@ window.HimaBench = (() => {
         reference.append(active.previousElementSibling.cloneNode(true));
     }
     if (active?.classList.contains('rx-sheet-layer')) {
-      const parent = screen.querySelector('.rx-route:not([hidden])');
+      const parent = screen.querySelector('.rx-route:not([hidden])') || screen.querySelector('.replica-route:not([hidden])');
       if (parent) reference.append(parent.cloneNode(true));
       else reference.append(host.cloneNode(true), nav.cloneNode(true));
     }
     if (active) reference.append(copy);
+    const spec=screen.querySelector('.replica-spec-overlay');
+    if(spec) reference.append(spec.cloneNode(true));
     const fields = route.querySelectorAll('input,textarea');
     copy.querySelectorAll('input,textarea').forEach((e, i) => (e.value = fields[i].value));
     copy
@@ -660,8 +653,8 @@ window.HimaBench = (() => {
   }
   function keyboard(L, cfg, id) {
     const field = !!(
-      business ? business.route() : screen.querySelector('.journey:not([hidden]) .j-flow')
-    )?.querySelector('input:not([type=checkbox]):not([type=range]),textarea');
+      business.route() || screen.querySelector('.replica-route:not([hidden])')
+    )?.querySelector('input:not([type=checkbox]):not([type=range]),textarea:not([hidden] *)');
     const enabled = field && cfg.ime;
     $('imeRow').hidden = !field;
     const height = enabled
@@ -680,7 +673,8 @@ window.HimaBench = (() => {
     return { height, occlusion, source: '键盘模拟，短窗限高' };
   }
   function explain(route, L, cfg, registry) {
-    const rec = business ? business.current(route) : current(route),
+    const business = window.HimaBusiness.route() ? window.HimaBusiness : null;
+    const rec = business ? business.current(route) : current(route) || window.HimaIntegration?.record(route),
       id = rec?.pageId,
       contact = id === 'contact',
       flow = business ? business.scroller() : route?.querySelector('.j-flow');
@@ -689,9 +683,9 @@ window.HimaBench = (() => {
     if (locked && selectionAtLock !== key(rec || {})) unlock();
     if (observing !== route) {
       observing = route;
-      if (contact && route.journeyState.form)
+      if (contact && route.journeyState?.form)
         history.replaceState({ ...history.state, himaDraft: route.journeyState.form }, '', location.href);
-      if (!(business ? route : flow)?.querySelector('input,textarea') && cfg.ime) {
+      if (!route?.querySelector('input,textarea') && cfg.ime) {
         $('ime').checked = cfg.ime = false;
       }
     }
@@ -703,8 +697,9 @@ window.HimaBench = (() => {
           ? HimaLayout.component(id, flow.clientWidth, flow.clientHeight, route)
           : null;
     const title = rec?.title || route?.getAttribute('aria-label') || '分类';
+    const specOpen = !!screen.querySelector('.replica-spec-overlay');
     const nav =
-      business && route?.matches('.rx-sheet-layer,[data-route=garage-list]')
+      specOpen || layer || business && route?.matches('.rx-sheet-layer,[data-route=garage-list]')
         ? '弹层 · 关闭返回'
         : id === 'manualModels'
           ? '车型侧栏 · 关闭返回'
@@ -716,7 +711,7 @@ window.HimaBench = (() => {
                 ? '旧版购车页签'
                 : route || layer
                   ? '详情 · 返回上层'
-                  : L.navLabel;
+                  : original && !locked ? '原版五项底栏' : L.navLabel;
     const domain = rec?.domain || state.main;
     const navSummary = business
       ? '返回时先收模拟键盘，再关闭面板或返回上层。'
@@ -746,7 +741,17 @@ window.HimaBench = (() => {
     }
     if (rec && route) setText('stageView', title);
     if (!cfg.inspect && !original) setText('stageNote', '交互预览 · ' + title + ' / ' + nav);
-    if (original) {
+    if (original && !locked) {
+      // Preserve the OS tool layer's controls when opening search or sorting over the reference.
+      const overlayStyles = $('overlayStyle');
+      if (overlayStyles.disabled === !!layer) overlayStyles.disabled = !layer;
+      setText('navNote', route ? navSummary : '截图参考画布保留五项底栏。');
+      setText('navLabel', route ? nav : '原版五项底栏');
+      setText('material','截图参考样式');
+      setText('materialNote','392 × 827 为项目复刻尺寸。系统材质及规范见目标适配。');
+      setText('stageNote', '原版可操作 · 392 × 827 · 切换适配保留本页');
+    }
+    if (original && locked) {
       setText('modelTitle', '原版参考画布 · 392 × 827');
       setText('stageNote', '原版静态对照 · 右侧为目标适配规则');
       setText('zoom', Math.round((base.offsetWidth / 392) * 100) + '%');
@@ -755,7 +760,8 @@ window.HimaBench = (() => {
     setText('crumb', (names[domain] || '待归类') + (title === names[domain] ? '' : ' / ' + title));
     setText('stateName', rec?.stateLabel || '独立模拟');
     for (const b of $('jump').children) b.setAttribute('aria-pressed', String(b.dataset.page === domain));
-    $('lockState').disabled = $('rawView').disabled = !canLock;
+    $('lockState').disabled = !canLock;
+    $('rawView').disabled = false;
     const info = rec
       ? rec.platforms[cfg.os].web +
         '。' +
@@ -783,23 +789,20 @@ window.HimaBench = (() => {
         }
       : rec
         ? {
-            layout: deviceState,
+            layout: route ? (specOpen ? '规格弹层 · 超高内部滚动' : $('rule').textContent) : deviceState,
             navigation: nav,
-            retain: '当前频道与滚动位置',
-            fallback: '空间不足回到底部页签',
+            retain: route ? '商品、选择、输入和返回路径' : '当前频道与滚动位置',
+            fallback: route ? '缩小宽度时单列滚动' : '空间不足回到底部页签',
             why: reason,
-            baseline: '392 × 827 · 一级底栏',
+            baseline: route ? '392 × 827 · 单列详情' : '392 × 827 · 一级底栏',
           }
         : null;
     const evidenceAtRuntime = route?.dataset.evidence;
     view = {
-      ...(business
-        ? {
-            mode: 'business',
-            routeStackDepth: HimaReplica.depth(),
-            sheet: route?.querySelector('.rx-sheet')?.ariaLabel || null,
-          }
-        : {}),
+      operation: HimaIntegration.describe(route,rec),
+      mode: 'integrated',
+      routeStackDepth: (history.state?.himaDepth || 0) + HimaReplica.depth(),
+      sheet: route?.querySelector('.rx-sheet')?.ariaLabel || (specOpen ? '选择商品规格' : layer?.ariaLabel || null),
       observedRoute: evidenceAtRuntime,
       record: rec || null,
       comparison,
@@ -808,7 +811,7 @@ window.HimaBench = (() => {
       nav,
       domain,
       locked,
-      rendered: original ? '原版快照' : '目标适配',
+      rendered: original ? (locked ? '原版快照' : '原版复刻') : '目标适配',
       evidence: rec?.evidenceId || route?.dataset.evidence || '待验证',
     };
     const rows = layout
@@ -823,6 +826,7 @@ window.HimaBench = (() => {
           ['导航', nav],
         ];
     const evidence = rec?.evidenceId || route?.dataset.evidence || '截图待核';
+    if(view.operation) rows.push(['交互',view.operation.policy]);
     if (!layout && comparison)
       rows.push(['布局', comparison.layout], ['保留', comparison.retain], ['回退', comparison.fallback]);
     if (locked && comparison) rows.unshift(['原版', comparison.baseline]);
@@ -919,28 +923,27 @@ window.HimaBench = (() => {
   function snapshot() {
     return {
       ...view,
-      ledgerVersion: business ? 'replica / 本地流程' : 'r07 / DET-01',
+      ledgerVersion: 'r07 / DET-01 + 本地流程',
       native: '三端均未验',
       supplementary: 'WAP / 微信小程序不计入原生验收',
     };
   }
   function start() {
-    if (!business && params.has('vehicle'))
+    if (params.has('vehicle'))
       OwnerRoutes.selectCar(garage.find((v) => OwnerRoutes.carId(v) === params.get('vehicle')));
-    if (business) {
-      ledger.push(...business.ledger);
+    build();
+    {
       business.start();
       screen.addEventListener('click', (e) => {
         if (e.target.closest('.rx-route,.rx-sheet'))
-          queueMicrotask(() => explain(business.route(), BenchHost.layout(), BenchHost.cfg, BenchHost.registry()));
+          queueMicrotask(() => { if (business.route()) BenchHost.refresh(); });
       });
-    } else build();
+    }
     tree();
     ready = true;
     $('pageQuery').oninput = tree;
     $('ledgerSave').onclick = () => download('HIMA-pages.json', ledger);
     $('rawView').onclick = () => {
-      if (!locked) lock();
       toggleOriginal(true);
       BenchHost.refresh();
     };
@@ -1029,10 +1032,11 @@ window.HimaBench = (() => {
         sample === 'comments' ? 'noticeDetail' : sample,
         sample === 'comments' ? 'comments' : params.get('stateId'),
       );
-    if (!business && r && !HimaRoutes.active()) activate(r, true);
+    if (r && !HimaRoutes.active()) activate(r, true);
+    HimaReplica.restoreEntry();
     BenchHost.refresh();
     if (selected && ['original', 'target'].includes(params.get('compare'))) {
-      lock();
+      if(params.get('compare') === 'target' || params.get('locked') === '1') lock();
       toggleOriginal(params.get('compare') === 'original');
       BenchHost.refresh();
     }

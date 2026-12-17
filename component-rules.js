@@ -140,6 +140,7 @@
         : os === 'harmony'
           ? 'HdsTabs 悬浮居中，宽 min(窗口宽 − 2 × ' + margin + ', 328) = ' + L.navWidth + ' vp，高 56 vp'
           : '五项底部等分，避让底边 ' + bottom + unit;
+    window.HimaBusiness?.rules(add, L);
     const inFlow = (el) =>
       el.closest('.single-layout')
         ? '手动单列优先，容器上限 560'
@@ -338,7 +339,7 @@
       ],
     ])
       add('journey.' + key, selector, title, role, how, why, accept);
-    window.HimaBusiness?.rules(add, L);
+
     add(
       'journey.cover',
       '.o-cover,.o-paper h1,.o-deck',

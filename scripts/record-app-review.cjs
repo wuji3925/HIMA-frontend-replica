@@ -83,7 +83,7 @@ for (const [domain, group] of Object.entries(Object.groupBy(pages, (p) => p.busi
     coverage.push(
       '| ' +
         [
-          '[' + name + '](' + prefix + 'os7.html?' + q + ') · [复刻](' + prefix + 'index.html?' + q + ')',
+          '[' + name + '](' + prefix + 'os7.html?' + q + ') · [复刻](' + prefix + 'os7.html?compare=original&' + q + ')',
           key,
           p.entry,
           [p.evidenceId || '', p.observation].join(' '),

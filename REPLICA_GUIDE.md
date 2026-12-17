@@ -2,7 +2,7 @@
 
 [业务交互复刻](https://wuji3925.github.io/HIMA-frontend-replica/replica.html) · [车辆与购车订单切换](https://wuji3925.github.io/HIMA-frontend-replica/replica.html?page=car&scenario=garage&route=garage-list) · [三端研发验收台](https://wuji3925.github.io/HIMA-frontend-replica/os7.html)
 
-在[三端验收台的业务流程模式](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?mode=business)中，直接操作手机画布，切换机型、系统、折叠姿态或分屏时保留当前流程。顶栏「独立业务版」仍可单独打开。页面复刻和业务流程的二级路由独立，切换这两个模式时回到共用一级页。订单、预约、车控、支付均在浏览器中模拟。请使用示例数据。
+[三端验收台](https://wuji3925.github.io/HIMA-frontend-replica/os7.html) 已将业务操作接入真机复刻页面。旧的 `mode=business` 链接继续可用。原版和目标适配共用页面节点、草稿、弹层和返回路径。顶栏「独立演示」保留旧版单页入口。表中列出独立演示支持的功能，验收台实际接入范围和未验证部分见 [验收路径](./ADAPTIVE.md)。所有操作均为浏览器本地模拟。
 
 ## 交互覆盖
 

@@ -336,6 +336,7 @@ async function matrix(p, id) {
         await p.fill('#pageQuery', '');
       }
       await ready(id, variant);
+      await p.click('#lockState');
       await p.click('#rawView');
       if (id === 'showroom') {
         await p.reload();

@@ -160,6 +160,7 @@
           const card = [...panel.querySelectorAll(inShop ? '.product' : '.feed-card')].find(card => card.querySelector(inShop ? 'p' : '.feed-body>p')?.textContent === item.title);
           if (!card) return;
           card.hidden = false;
+          if(window.HimaIntegration){card.click();return;}
           const scale = phone.clientWidth / W;
           const headerHeight = pages.get(state.main).querySelector('.app-header').offsetHeight;
           const clearance = inShop ? headerHeight + 78 : headerHeight + pages.get('discover').os7SearchSpace.offsetHeight + 58 + 8;
