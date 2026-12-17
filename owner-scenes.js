@@ -1,5 +1,13 @@
 // Shared by the standalone replica and the three browser previews. E IDs refer to r07.
 // A menu records the choices seen in a frame. It never authorizes a service or invents a quote.
+const himaFeedbackCategories = [
+  ['购车咨询','权益/置换/二手车',507], ['交付服务','交付/服务/门店活动',531],
+  ['车辆控制','异响/钥匙/车机',533], ['辅助驾驶','领航辅助/泊车辅助',535],
+  ['软件升级','OTA推送/OTA活动',537], ['App使用','绑车/控车',539],
+  ['充电服务','充电网络/家充桩',541], ['精选咨询','商品/积分/优惠活动',543],
+  ['车机应用','地图/音乐/ETC',545], ['维修保养','维修/保养',547], ['其他','以上问题都不是',549],
+];
+const feedbackRef = d => himaFeedbackCategories.find(([name]) => name === d.category)?.[2] || 547;
 window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, art, pair, shop, models }) => {
   const sheets = [
     'oldBrand',
@@ -556,7 +564,7 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
   );
   add('followers', '关注与粉丝列表', 2425, (d) => card(toggle('隐藏关注与粉丝列表', 'followers', d)));
   add('blocked', '黑名单', 2432, () => '<div class="j-empty">没有黑名单</div>');
-  add('notifications', '通知设置', 2410, (d) =>
+  const notificationGroups = (d) =>
     [
       ['活动消息', '活动通知'],
       ['服务消息', '中奖通知', '用车服务通知', '社区审核通知', '意见反馈进展通知'],
@@ -566,8 +574,9 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
       ['聊天', '私信'],
     ]
       .map(([label, ...items], i) => card(items.map((name, j) => toggle(name, i + '-' + j, d)).join(''), label))
-      .join(''),
-  );
+      .join('');
+  add('notifications', '通知设置', 2410, notificationGroups);
+  add('chargeAlerts', '通知设置', 255, notificationGroups);
   add('audioSettings', '语音设置', 2414, (d) =>
     card(rows(['扬声器播放', '听筒播放'].map((n, i) => [n, (d.audio || 0) === i ? '◉' : '○', 'audio:' + i]))),
   );
@@ -578,23 +587,28 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
     167,
     () => card(row('1. 华为终端有限公司营业执照') + row('2. 华为技术有限公司营业执照')) + '<p>证照原件未收录</p>',
   );
+  add('feedback', '意见反馈', 1633, () =>
+    row('请选择问题类型', '反馈记录', 'feedbackLog') +
+    tiles(himaFeedbackCategories.map(([name, hint], i) =>
+      btn('<i style="--offset:' + i * 10 + '%"></i><span>' + name + '<small>' + hint + '</small></span>',
+        name === '维修保养' ? 'feedbackForm' : 'feedbackCategory:' + i))));
   add('feedbackLog', '反馈记录', 505, () => '<div class="j-empty">暂无反馈记录</div>');
   add(
     'feedbackForm',
     '意见反馈',
-    547,
+    feedbackRef,
     (d) =>
-      card(row('问题类型', d.category || '维修保养')) +
+      card(row(d.category || '维修保养', '', 'stop'), '问题类型 *') +
       card(
         '<textarea aria-label="问题描述" placeholder="请至少用10个字描述问题，并添加截图，这有助于问题快速解决" maxlength="500"></textarea><p data-count>0/500</p>',
         '问题描述 *',
       ) +
-      card(btn('＋', 'stop'), '添加图片或视频') +
-      row('问题发生大致时间', '2026/12/15 01:25') +
+      card(btn('＋', 'stop','capture-attach') + '<p>最大数量为4，单张图片不超过10M，单个视频不超过200M</p>', '添加图片或视频') +
+      card(row('2026/12/15 01:25'), '问题发生大致时间') +
       '<label class="j-row"><input type="checkbox">共享应用日志，以便更准确诊断问题</label>' +
       foot('提交', 'validateFeedback'),
   );
-  add('feedbackSave', '是否保存已填写内容？', 508, () =>
+  add('feedbackSave', '是否保存已填写内容？', d => d.category === '其他' ? 552 : 508, () =>
     foot('是', 'keep', true).replace('上一步', '否').replace('data-go="back"', 'data-go="discard"'),
   );
   const helpChapters = [
@@ -666,9 +680,11 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
     );
 
   function mount(node, d, id) {
+    if (id === 'feedbackSave' && !['购车咨询','其他'].includes(d.category))
+      node.dataset.evidence = 'E508 / E552 其他类别的返回弹层参考，本类别缺少保存提示截图';
     if (id === 'feedbackForm') {
       const field = node.querySelector('textarea');
-      field.value = d.feedbackDraft || '';
+      field.value = d.feedbackDrafts?.[feedbackRef(d)] || '';
       const count = () => (node.querySelector('[data-count]').textContent = field.value.length + '/500');
       field.oninput = count;
       count();
@@ -699,7 +715,7 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
         list.lastElementChild.hidden = !!list.querySelector('button:not([hidden])');
       };
     node.querySelector('.hs-help')?.remove();
-    if (['nearStation', 'station', 'key', 'wear'].includes(id)) {
+    if (['nearStation', 'station', 'stationDC', 'plugs', 'key', 'wear'].includes(id)) {
       const bar = node.querySelector('.replica-route-bar');
 
       bar.insertAdjacentHTML(
@@ -716,8 +732,10 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
     };
     switch (action) {
       case 'feedbackForm':
-        d.category = node.querySelector('[data-go=feedbackForm]')?.textContent.trim();
-        return false;
+      case 'feedbackCategory':
+        d.category = action === 'feedbackForm' ? '维修保养' : himaFeedbackCategories[Number(val)][0];
+        open('feedbackForm', d);
+        return true;
       case 'validateFeedback':
         notify(
           node.querySelector('textarea').value.trim().length < 10 ? '请至少输入10个字' : '本地校验通过，未提交反馈',
@@ -725,7 +743,7 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
         return true;
       case 'keep':
       case 'discard':
-        d.feedbackDraft = action === 'keep' ? d.pendingText : '';
+        (d.feedbackDrafts ??= {})[feedbackRef(d)] = action === 'keep' ? d.pendingText : '';
         delete d.pendingText;
         history.go(-2);
         return true;
@@ -948,11 +966,11 @@ window.OwnerRoutes = (() => {
       ['m6', 'M6', 'E1493'],
     ],
     reportMonth: [
-      ['default', '本月', 'E1375'],
+      ['default', '本月', 'E1376'],
       ['feb', '2月', 'E1524'],
     ],
     statsMonth: [
-      ['default', '本月', 'E1381'],
+      ['default', '本月', 'E1380'],
       ['aug', '8月', 'E1530'],
     ],
     manual: [
@@ -1012,7 +1030,9 @@ window.OwnerRoutes = (() => {
   };
   function prepare(id, v, d, s) {
     const chain = sequence(id);
-    if (id === 'refreshCar') d.v = garage.find((v) => v.managed);
+    if (['feedbackForm','feedbackSave'].includes(id) && s?.has('topic'))
+      d.category = himaFeedbackCategories.find(([, , ref]) => String(ref) === s.get('topic'))?.[0] || d.category;
+    if (['refreshCar','choose','ads'].includes(id)) d.v = garage.find((v) => v.managed);
     if (v === 'm6-electric') d.kind = 1;
     else if (v === 'm6') d.kind = 0;
     const car = v?.startsWith('m6') || v === 'more' ? 'm6' : v === 'ultra' ? 'ultra' : s?.get('vehicle');
@@ -1055,6 +1075,8 @@ window.OwnerRoutes = (() => {
   }
   function serialize(s, d, id) {
     for (const k of [...Object.keys(range), 'vehicle', 'trial', 'guide']) s.delete(k);
+    s.delete('topic');
+    if (d?.category && ['feedbackForm','feedbackSave'].includes(id)) s.set('topic', feedbackRef(d));
     s.delete('periodLabel');
     s.delete('airMore');
     if (!d) return;

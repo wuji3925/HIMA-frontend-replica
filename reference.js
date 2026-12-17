@@ -17,6 +17,12 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const asset = name => `./assets/reference/${name}.jpg`;
 function svg(name) {
   const p = {
+    recirculate:'<path d="M6 17H4a2 2 0 0 1-2-2v-4l2-2 2-4h12l2 4 2 2v4a2 2 0 0 1-2 2h-1M8 13c4-5 11-1 8 2H9m2-2-2 2 2 2"/>',
+    defog:'<path d="M7 18 2 8Q12 2 22 8l-5 10zM9 15v-4m3 4V8m3 7v-4M11 9l1-1 1 1"/>',
+    rapidCool:'<path d="M5 13V5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0M7 9v8m10-5V3m-4 2 8 5m0-5-8 5"/><circle cx="7" cy="17" r="1.2"/>',
+    rapidHeat:'<path d="M5 13V5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0M7 7v10M17 1v2m0 8v2m-6-6h2m8 0h2m-2-4-8 8m0-8 8 8"/><circle cx="17" cy="7" r="3" fill="currentColor"/>',
+    batteryLimit:'<rect x="1" y="6" width="19" height="12" rx="2"/><path d="M23 10v4"/>',
+    clockDial:'<circle cx="12" cy="12" r="10"/><path d="M12 5v7l4 4"/>',
     filter:'<path d="M3 4h18l-7 9v6l-4 2v-8Z"/>',
     car:'<path d="M3 18V9l2-5h14l2 5v9H3ZM3 9h18M6 13h3m6 0h3M5 18v2m14-2v2"/>',
     plus:'<path d="M12 2v20M2 12h20"/>', bell:'<path d="M5 17h14c-2-2-2-5-2-8a5 5 0 0 0-10 0c0 3 0 6-2 8Z"/><path d="M10 21h4M12 2v2"/>',
@@ -122,9 +128,11 @@ function paintVehicle(){
   window.HimaIntegration?.syncHome();
   if(service){
     service.querySelector('.maintenance').classList.toggle('overdue',!!v.managed);
-    service.querySelector('.odo').textContent=v.odo.toLocaleString('en-US')+' km';
-    service.querySelector('.due').textContent=v.managed?'2 个零部件待检查保养':'剩余 '+(20000-v.odo).toLocaleString('en-US')+' km / '+v.days+' 天';
-    service.querySelector('.progress-track i').style.width=(v.managed?100:v.odo/200)+'%';
+    service.querySelector('.maintenance strong').textContent=v.managed?'已行驶里程（增程器）':'已行驶里程';
+    service.querySelector('.odo').textContent=v.managed?'0 km（0 km）':v.odo+' km';
+    service.querySelector('.due').textContent=v.managed?'剩余5000 km / 0 天':'剩余'+(20000-v.odo)+' km / '+v.days+' 天';
+    service.querySelector('.progress-track').nextElementSibling.classList.toggle('capture-overdue',!!v.managed);
+    service.querySelector('.progress-track i').style.width=(v.managed?100:Math.min(100,100*(365-v.days)/365))+'%';
   }
 }
 function setupVehiclePage(page){

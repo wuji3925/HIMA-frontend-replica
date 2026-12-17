@@ -32,11 +32,15 @@
       focus=entry.trigger;
       if(entry.node===from && from.dataset.journey && motionOK()){
         exiting=from;
+        if (from.classList.contains('j-sheet')) {
+          const panel = from.querySelector('.j-flow'), foot = from.querySelector('.j-foot');
+          from.style.setProperty('--sheet-travel', (panel.offsetHeight + (foot?.offsetHeight || 0)) + 'px');
+        }
         from.inert=true;
         from.hidden=true;
         from.classList.add('j-leaving');
         const done=()=>{if(exiting===from)finishExit()};
-        from.addEventListener('animationend',done,{once:true});
+        from.addEventListener('animationend',e=>{if(e.target===from)done()});
         setTimeout(done,260);
       }else entry.node.remove();
     }

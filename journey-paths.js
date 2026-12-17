@@ -56,7 +56,7 @@ window.installOwnerPaths = ({ add, btn, row, rows, card, tiles, foot, tabs, choi
   ) => `<div class="cp-map ${car ? 'cp-car' : ''}" aria-label="${car ? '历史停车位置' : '充电地图'}"><div class="cp-base"></div>
 ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i)).join('')}
 <div class="cp-tools">${car ? btn(svg('bolt') + '充电', 'stationMap') + btn(svg('car') + '位置', 'center') : ''}${btn('＋', 'zoom:1') + btn('−', 'zoom:-1') + btn(svg('location') + '定位', 'center')}${car ? btn(svg('sound') + '闪灯鸣笛', 'offline') : ''}</div><small>历史画面 · 非实时</small></div>`;
-  const banner = () => btn('开通即插即充，插枪即充，无需扫码　 ›', 'guideArticle', 'cp-ad');
+  const banner = () => btn('ⓘ 开通信用支付，享受先充后付体验　 去开通 ›', 'paymentSetup', 'cp-ad');
   add(
     'location',
     '位置',
@@ -115,6 +115,10 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
       btn('确定', 'applyTags', 'j-primary') +
       '</footer>',
   );
+  const stationFoot = (s) =>
+    '<footer class="j-foot capture-scan">' +
+      btn(s.ref === 610 ? 'ⓘ 开通信用支付，享受先充后付体验' : 'ⓘ 开通即插即充，插枪即充，无需扫码', s.ref === 610 ? 'paymentSetup' : 'guideArticle','capture-promo') +
+      btn('扫码充电','scan','j-primary') + '</footer>';
   const stationTabs = (id, s) =>
     tabs(
       [
@@ -148,7 +152,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
               ['收费标准', '¥' + s.price + '/度起', index ? 'tariff' : 'rateOnly'],
               ['停车费用', '以场站实际收费为准', 'parking'],
               ['营业时间', index ? '--' : '周一至周日 00:00–24:00'],
-              ['服务电话', index ? '400-699-238' : '0755-89247411', 'stop'],
+              ['服务电话', index ? '400-6699-238' : '0755-89247411', 'stop'],
             ]),
           ) +
             (index
@@ -156,15 +160,16 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
               : tiles([btn('站点图片', 'sitePhoto'), btn('扫码图示', 'parkingSteps')]) +
                 card(row('用户评价（38）', '4.8 ★★★★★','reviews'))),
         ) +
-        foot('扫码充电', 'scan')
+        stationFoot(s)
       );
     });
   }
   add(
     'stationDC',
     '站点详情',
-    (d) => selected(d).ref,
-    (d) => stationTabs('stationDC', selected(d)) + empty('直流 -/-'),
+    (d) => selected(d).ref === 610 ? 438 : 1869,
+    (d) => stationTabs('stationDC', selected(d)) +
+      empty(d.stationIndex === 0 ? '以场站实际充电枪为准' : '本站直流明细暂无样本') + stationFoot(selected(d)),
   );
   add(
     'plugs',
@@ -174,33 +179,34 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
       stationTabs('plugs', selected(d)) +
       (selected(d).ref === 610
         ? card(row('交流', '空闲 93 / 126') + '<p>样本未包含单桩明细</p>')
-        : '<h3>空闲优先</h3>' +
+        : '<h3 class=capture-priority>空闲优先</h3>' +
           [1, 2, 3, 4]
             .map((i) =>
-              btn('<span>119400'+i+'<small>交流　7 kW | 220–220 V<br>价格　¥1.50/度</small></span><b>空闲</b>','tariff','hs-plug'),
+              btn('<span>119400'+i+'<small>桩号　••••••••••••<br>交流　7 kW | 220–220 V<br>价格　¥1.50/度</small></span><b>空闲</b>','tariff','hs-plug'),
             )
             .join('')) +
-      foot('扫码充电', 'scan'),
+      stationFoot(selected(d)),
   );
+  // Captured historical rates; do not apply these to the charging simulator.
+  const tariffRows = (periods) =>
+    '<div class="capture-rate-title">慢充资费包</div>' +
+    card(periods.map(([time, total, electricity, service], i) =>
+      `<div class="capture-rate"><div>¥${total}<small>/度</small><small>电价 ¥${electricity}/度</small><small>服务费 ¥${service}/度</small></div><div>${time}${i ? '' : '<b>当前时间段</b>'}</div></div>`
+    ).join('')) + '<p> *价格仅供参考，请以实际场站收费为准</p>';
   add(
     'tariff',
     '收费标准',
     1872,
-    () =>
-      card(
-        rows([
-          ['00:00 – 23:59', '¥1.50 / 度'],
-          ['电费', '¥0.70 / 度'],
-          ['服务费', '¥0.80 / 度'],
-        ]),
-      ) + '<p>停车费另计，以场站实际收费为准</p>',
+    () => tariffRows([['00:00~23:59','1.50','0.70','0.80']]),
   );
-  add(
-    'rateOnly',
-    '收费标准',
-    610,
-    () => card(row(stations[0].name, '¥0.45 / 度起')) + '<p>没有该站的分时电价样本</p>',
-  );
+  add('rateOnly', '收费标准', 224, () => tariffRows([
+    ['00:00~08:00','0.45','0.23','0.22'],
+    ['08:00~10:00','0.98','0.73','0.25'],
+    ['10:00~12:00','1.26','1.12','0.14'],
+    ['12:00~14:00','0.98','0.73','0.25'],
+    ['14:00~19:00','1.26','1.12','0.14'],
+    ['19:00~23:59','0.98','0.73','0.25'],
+  ]));
   add(
     'parking',
     '停车费用',
@@ -270,18 +276,6 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
   );
   add('invoices', '可开票订单', 261, () => row('开票记录', '', 'invoiceHistory') + empty('暂无可开票订单'));
   add('invoiceHistory', '开票记录', 263, () => row('2026年12月') + empty('没有开票记录'));
-  add('chargeAlerts', '通知设置', 255, (d) =>
-    card(
-      rows(
-        ['充电服务提醒', '华为家充桩提醒', '负一屏充电提醒'].map((t, i) => [
-          t,
-          '<i class="hs-switch '+(d.alerts?.[i]===false?'':'enabled')+'">'+(d.alerts?.[i]===false?'关闭':'开启')+'</i>',
-          'notice:' + i,
-        ]),
-      ),
-      '充电服务',
-    ),
-  );
   add(
     'payments',
     '支付账单',
@@ -321,7 +315,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
   );
   const bills = [
     ['2026/08/23 16:58:56', '22.02', '25.44', '456'],
-    ['2026/08/07 20:43:36', '43.75', '31.68', '425'],
+    ['2026/08/07 20:43:36', '43.75', '31.68', '452'],
   ];
   add(
     'chargeOrders',
@@ -345,7 +339,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
     '订单详情',
     1457,
     () =>
-      '<h3>充电已结束</h3><p>本次消费已完成结算，感谢您的使用</p>' +
+      '<h3 class="capture-finished">充电已结束</h3><p>本次消费已完成结算，感谢您的使用</p>' +
       pair(
         card(
           rows([
@@ -383,7 +377,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
           ['已支付', '¥31.68'],
           ['订单时间', bills[1][0]],
           ['充电站', stations[0].name],
-          ['充电枪', '425号枪'],
+          ['充电枪', '452号枪'],
           ['充电度数', '43.75 度'],
         ]),
       ) + '<p>仅有订单列表样本，未采集费用分项</p>',
@@ -614,19 +608,24 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
           btn(svg(['bell', 'shield', 'car', 'comment'][i]) + '<br>' + t, i===2?'vehicleMessages':'stop'),
         ),
         4,
-      ) +row('搜索好友/群聊/会话','','messageSearch')+
+      ) + btn(svg('search'), 'messageSearch', 'capture-search').replace('<button ', '<button aria-label="搜索好友、群聊、会话" ') +
       card(
         rows([
-          ['官方运营经理', '12/12', 'conversation'],
-          ['官方产品经理', '12/10', 'stop'],
-          ['官方充电小顾问', '12/06', 'chargeGuide'],
-          ['官方资讯', '12/03', 'announcements'],
+          ['官方运营经理<br><small>零下20°C自驾1千公里真实体验</small>', '12/12', 'conversation'],
+          ['官方产品经理<br><small>不下雪，也要防结冰</small>', '12/10', 'stop'],
+          ['官方充电小顾问<br><small>掌握高效技巧！解锁8大智慧补能体验</small>', '12/06', 'chargeGuide'],
+          ['官方资讯<br><small>还记得你的第一台鸿蒙设备吗？</small>', '12/03', 'announcements'],
           ['参见', '12/01', 'stop'],
           ['官方活动福利官', '11/30', 'stop'],
         ]),
       ),
   );
   function mount(node, d, id) {
+    if (id === 'messages') {
+      const bar = node.querySelector('.replica-route-bar');
+      bar.querySelector('.capture-search')?.remove();
+      bar.append(node.querySelector('.j-flow .capture-search'));
+    }
     const search = node.querySelector('.cp-input');
     if (search) {
       search.oninput = () => {
@@ -706,7 +705,8 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
       d.expanded = active;
       drawer.dataset.expanded = String(active);
       grip.setAttribute('aria-expanded', String(active));
-      node.dataset.evidence = 'r07 · E' + (active ? '220' : '602') + '　充电地图 · r02/r03 历史截图';
+      node.dataset.evidence = 'r07 · E' + (active ? '220' : '602') + '　充电地图 · r02/r03 历史截图' +
+        (d.pin == null ? '' : ' · 单站选择为本地模拟');
     };
     if (grip) {
       let height;
@@ -774,6 +774,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
         drawer.querySelectorAll('.cp-chips button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
         const i = Number(val);
         d.pin = i;
+        d.stationIndex = i;
         drawer.querySelector('.cp-results').innerHTML = stationCard(stations[i], i);
         drawer.querySelector('.cp-results').scrollTop = 0;
         expand(false);
@@ -784,6 +785,8 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
       }
       if (key === 'center') {
         delete d.pin;
+        delete d.stationIndex;
+        expand(d.expanded || false);
         Object.assign(mapState, { x: 0, y: 0, zoom: 1 });
         if (drawer) {
           drawer.querySelector('.cp-results').innerHTML = results(d);
@@ -821,10 +824,6 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
         break;
       case 'refundTab':
         d.afterTab = Number(val);
-        break;
-      case 'notice':
-        d.alerts ??= {};
-        d.alerts[val] = d.alerts[val] === false;
         break;
       case 'tag':
         d.pending = toggle(d.pending || [], val);

@@ -44,6 +44,7 @@ window.HimaBench = (() => {
     popular: '发现 → 热门活动',
     refreshCar: '爱车 → 顶部下拉刷新',
     feedbackForm: '我的 → 意见反馈 → 维修保养',
+    feedbackSave: '我的 → 意见反馈 → 购车咨询 → 返回保存提示',
     showroom: '服务 → 智选购车',
     stationMap: '服务 → 最优站点',
     booking: '服务 → 预约服务',
@@ -91,8 +92,8 @@ window.HimaBench = (() => {
     ],
     date: [
       ['default', '15 日 · 待选', 'E1418'],
-      ['15-slot', '15 日 · 已选', 'E1419'],
-      ['16', '16 日 · 待选', 'E1500'],
+      ['15-slot', '15 日 · 已选', 'E1418'],
+      ['16', '16 日 · 待选', 'E1419'],
       ['16-slot', '16 日 · 已选', 'E1502'],
     ],
     contact: [
@@ -176,7 +177,7 @@ window.HimaBench = (() => {
       manualSearch: '搜索',
       paymentExit: '返回',
       support: '帮助',
-      stationDC: '站点详情 → 直流',
+      stationDC: '金园站 → 直流',
       plugs: '万科城站 → 交流',
       trunk: '用户手册 → 后备箱',
       window: '用户手册 → 车窗',
@@ -198,7 +199,7 @@ window.HimaBench = (() => {
       const refs = {
         discover: ['E1711', 'E71', 'E1733 / E1754'],
         select: ['E1765'],
-        car: ['E1398'],
+        car: ['E1463'],
         service: ['E1404'],
         mine: ['E5'],
       };
@@ -213,7 +214,7 @@ window.HimaBench = (() => {
       const evidence =
         id === 'arrow' ? 'DET-01_01_article' : id === 'legacy' ? '142 / 143' : ref ? 'E' + ref : null;
       for (const [stateId, label, ev] of variants[id] || [['default', '默认', evidence]]) {
-        const gap = ['scan','feedbackSave', 'stationDC', 'rateOnly', 'noHistory', 'billSummary'].includes(id)
+        const gap = ['scan', 'noHistory', 'billSummary'].includes(id) || (id === 'date' && stateId === '15-slot')
           ? ['缺截图', '缺状态']
           : (id === 'stationMap' && stateId.includes('pin')) || stateId === 'draft' || stateId === 'm9'
             ? ['缺截图']
@@ -238,6 +239,9 @@ window.HimaBench = (() => {
               : id.endsWith('Help')
                 ? '章节目录 · 未复刻完整答案'
                 : {
+                    stationDC: 'E438 金园站直流空态，其他站的同一页签仅模拟',
+                    rateOnly: 'E224 金园站历史六段慢充费率，不接实时价格',
+                    date: '按日期更新半小时时段。15 日已选仅模拟',
                     scan: 'E2477 只展示充电服务文章，扫码与选枪为本地模拟',
                     showroom: 'DOM 操作与车型海报切片',
                     stationMap: '离线示意地图与站点列表',
@@ -280,7 +284,22 @@ window.HimaBench = (() => {
                 : id === 'noticeDetail' && route.dataset.comments
                   ? 'comments'
                   : 'default');
-    return find(id, variant);
+    const record = find(id, variant);
+    if (record && (id === 'feedbackForm' || id === 'feedbackSave')) {
+      const category = d.category || '维修保养';
+      const exact = id === 'feedbackForm' || ['购车咨询','其他'].includes(category);
+      return {
+        ...record,
+        entry: '我的 → 意见反馈 → ' + category + (id === 'feedbackSave' ? ' → 返回保存提示' : ''),
+        evidenceId: 'E' + Journeys.catalog[id].ref(d),
+        ...(!exact && { observation:'相关截图，缺当前态', gaps:[...new Set([...record.gaps,'缺截图'])] }),
+      };
+    }
+    if (record && ((id === 'stationDC' && d.stationIndex === 1) || (id === 'plugs' && d.stationIndex === 0))) {
+      return { ...record, evidenceId:id === 'plugs' ? 'E610' : 'E1869', observation:'相关截图，缺当前态',
+        replica:'仅站点概况有截图，当前枪型页为本地模拟', gaps:[...new Set([...(record.gaps || []), '缺截图'])] };
+    }
+    return record;
   }
   function tree() {
     const root = $('pageTree'),

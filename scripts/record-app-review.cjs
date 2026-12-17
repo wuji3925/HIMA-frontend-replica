@@ -52,7 +52,7 @@ const routes = new Map(read('chromium', 'routes').rows.map((row) => [row.key, ro
 const coverage = [
   '# 鸿蒙智行页面与状态验收台账',
   '',
-  '[三端研发验收台](https://wuji3925.github.io/HIMA-frontend-replica/os7.html) · [检查方法和原生待验项](./ADAPTIVE.md)',
+  '[三端研发验收台](https://wuji3925.github.io/HIMA-frontend-replica/os7.html) · [检查方法和原生待验项](./ADAPTIVE.md) · [逐页复核与证据缺口](./FIDELITY_24.md)',
   '',
   data.date +
     ' · ' +

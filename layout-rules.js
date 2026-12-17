@@ -172,7 +172,7 @@
     pane: { minimum: 280, hinge: 16 },
     ios: { sideWidth: 348, sideHeight: 466, compactHeight: 624, landscapeWidth: 380 },
     showroom: { width: 640, stickyHeight: 670, ratio: [53, 100] },
-    stationMap: { width: 720, drawer: [55, 94], list: [332, 0.4, 440], short: 500, tight: 350, wideShort: 400 },
+    stationMap: { width: 720, drawer: [48, 100], list: [332, 0.4, 440], short: 500, tight: 350, wideShort: 400 },
     detail: { width: 720, max: 1024, gap: 20 },
     contact: { max: 560, keyboard: 280, reserve: 144 },
   };
@@ -335,7 +335,7 @@
           ' 或宽窗高 ≤ ' +
           t.wideShort +
           ' 进一步压缩',
-        result: dual ? '左列表，右地图' : short ? '短窗地图与精简列表' : '地图与可展开列表',
+        result: dual ? '左列表，右地图' : short ? '短窗地图与精简列表' : '主体抽屉 ' + t.drawer.join('% / ') + '%',
         why: '窄窗保留可点的站点，宽窗同时查看列表与位置',
         retain: '已选站点、筛选与抽屉状态',
         fallback: '地图不可用时优先站点列表，短窗精简工具',

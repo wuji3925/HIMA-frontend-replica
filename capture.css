@@ -1,0 +1,373 @@
+/* HIMA 3.0.4.260 r07. Values below are web measurements at 392px, not native tokens.
+   Shared between index and the live workbench. Use local containers for detail panes. */
+#screen .journey .replica-route-bar strong { font-weight:500 }
+#screen .journey .replica-route-bar [data-route-back] svg {width:27px;height:27px}
+#screen .journey .j-card {border-radius:16px}
+#screen .journey .j-row > small:only-child {max-width:100%}
+#screen .journey :is(.j-tabs,.j-grid) button {transition:background-color .16s,color .16s,box-shadow .16s}
+#screen .j-foot button:not(.j-primary) {background:color-mix(in srgb,var(--ink) 6%,var(--os-bg))}
+#screen .j-foot button:only-child {width:min(196px,80%)}
+#screen .journey:not(.j-sheet) .j-foot {padding-block:9px max(13px,var(--bottom,14px))}
+#screen:not([data-adaptive-viewport]) .journey:not(.j-sheet) .j-foot {padding-block:9px 14px}
+#screen .journey:is([data-journey=status],[data-journey=tires],[data-journey=alerts],[data-journey=air],[data-journey=seat],[data-journey=key],[data-journey=wear]) .j-tabs {
+  gap:clamp(22px,16cqw,72px);margin:0 auto 14px;
+}
+#screen .journey:is([data-journey=status],[data-journey=air],[data-journey=seat],[data-journey=tires],[data-journey=alerts]) .j-body {padding-top:0}
+#screen .journey[data-journey=status] .j-row {min-height:35px;padding:5px 0;font-size:15px}
+#screen .journey[data-journey=status] .j-row small {color:inherit}
+#screen .journey:is([data-journey=status],[data-journey=tires]) p {font-size:12px}
+#screen .journey[data-journey=tires] .j-tires {margin:68px auto 32px;min-height:350px;max-width:380px;line-height:1.32}
+#screen .journey[data-journey=tires] .j-tires div {font-size:14px;font-weight:400}
+#screen .journey[data-journey=alerts] .j-card {padding-block:17px}
+#screen .journey[data-journey=version] .j-row small {font-size:13px}
+#screen .journey[data-journey=version] .j-car {max-height:156px}
+#screen .journey[data-journey=version] .j-row {margin-bottom:14px}
+#screen .journey .j-empty {min-height:0;margin:clamp(70px,43cqw,191px) auto 4px;gap:6px;font-size:14px}
+#screen .journey .j-empty + .j-link {min-height:var(--hit)}
+#screen .journey:is([data-journey^=report],[data-journey^=stats]) {--os-bg:#151618}
+#screen .journey:is([data-journey^=report],[data-journey^=stats]) .status-bar {color:white}
+#screen .journey:is([data-journey^=report],[data-journey^=stats]) .system-network {filter:invert(1);mix-blend-mode:screen}
+#screen .journey:is([data-journey=report],[data-journey=reportMonth],[data-journey^=stats]) .j-tabs {margin:0 auto 9px;gap:0;padding:3px;background:#ffffff24}
+#screen .journey:is([data-journey=report],[data-journey=reportMonth],[data-journey^=stats]) .j-tabs button {width:64px;min-height:34px;font-size:15px}
+#screen .journey .j-period {justify-content:space-between;gap:4px}
+#screen .journey .j-period button:nth-child(2) {font-size:13px;width:auto}
+#screen .journey:is([data-journey^=report],[data-journey^=stats]) .j-empty {margin-top:120px}
+#screen .journey:is([data-journey=months],[data-journey=weeks],[data-journey=controls]) .j-flow {background:var(--os-bg)}
+#screen .journey:is([data-journey=months],[data-journey=weeks],[data-journey=controls]) .j-heading {display:block;text-align:left;padding-top:8px}
+#screen .journey:is([data-journey=months],[data-journey=weeks],[data-journey=controls]) .j-heading h3 {font-size:19px;text-align:left;margin:6px 0;font-weight:550}
+#screen .journey:is([data-journey=months],[data-journey=weeks],[data-journey=controls]) .j-heading button {position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:0;width:68px;min-height:32px;touch-action:none}
+#screen .journey:is([data-journey=months],[data-journey=weeks],[data-journey=controls]) .j-heading button:before {display:block;content:'';margin:0 auto 12px;width:34px;height:9px;background:var(--muted);opacity:.38;clip-path:polygon(0 0,50% 56%,100% 0,100% 45%,50% 100%,0 45%)}
+#screen .journey:is([data-journey=months],[data-journey=weeks]) .j-body > h3 {text-align:center;font-size:16px;margin:18px auto}
+#screen .journey:is([data-journey=months],[data-journey=weeks]) .j-grid,.capture-weekdays {gap:4px;place-items:center;grid-auto-rows:46px;text-align:center}
+.capture-weekdays {display:grid;grid-template-columns:repeat(7,1fr);color:var(--muted);font-size:14px;position:sticky;top:59px;background:var(--os-bg);z-index:1}
+#screen .journey[data-journey=weeks] .j-heading {position:sticky;top:0;background:var(--os-bg);z-index:2;min-height:60px}
+#screen .journey:is([data-journey=months],[data-journey=weeks]) .j-grid button {font-size:15px;border-radius:50%;background:transparent;width:100%;max-width:40px;min-height:40px;padding:0}
+#screen .journey:is([data-journey=months],[data-journey=weeks]) .j-grid button[aria-pressed=true] {background:var(--os-brand);color:white}
+#screen .journey[data-journey=weeks] .j-flow {height:79%}
+
+/* E1464, E1539, E2258. Make space for the recirculation/defog row and
+   keep the actual click areas attached to the seats while the illustration scales. */
+#screen [data-journey=air] .j-cabin {min-height:0;border-radius:0;gap:5px;font-size:12px;color:var(--muted);padding-top:12px;margin:0 0 -17px;padding-bottom:0}
+#screen [data-journey=air] .j-cabin strong {color:var(--ink)}
+#screen [data-journey=air] .j-cabin img {width:100%;margin-top:14px;max-height:222px;object-fit:cover;object-position:50% 45%}
+#screen [data-journey=air] .j-card {position:relative;padding:4px 12px}
+#screen [data-journey=air] .capture-air-mode {min-height:80px;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:7px;font-size:13px;line-height:1.3}
+#screen [data-journey=air] .capture-air-mode svg {width:49px;height:49px;border-radius:50%;padding:13px;background:var(--chip);stroke-width:1.45}
+#screen [data-journey=air] .capture-air-mode[aria-pressed=true] svg {background:var(--os-brand);color:white}
+#screen [data-journey=air] .capture-air-mode.hs-clean {width:25%;margin:0}
+#screen [data-journey=air] .hs-expand {margin-top:5px}
+#screen [data-journey=air] .j-grid:has(.capture-air-mode) {gap:2px}
+#screen [data-journey=air] .hs-scale {opacity:.45}
+#screen [data-journey=air] .j-grid:has([data-temp]) button {min-width:0;padding:0;overflow-wrap:normal}
+#screen [data-journey=seat] .j-seats {max-width:392px}
+#screen [data-journey=seat] .j-body p {font-size:12px}
+#screen [data-journey=battery] .j-power {padding:24px 0 16px;gap:5px;line-height:1.2;font-size:13px}
+#screen [data-journey=battery] .j-power img {max-height:200px;margin:13px 0}
+#screen [data-journey=battery] .j-power button {font-size:16px;background:color-mix(in srgb,var(--os-brand) 4%,var(--os-bg));opacity:.65}
+#screen [data-journey=battery] .j-row span small {font-size:13px;font-weight:400;text-align:left}
+#screen [data-journey=battery] .j-row span:has(svg) {padding-left:37px;position:relative}
+#screen [data-journey=battery] .j-row span svg {display:block;position:absolute;left:0;top:50%;transform:translateY(-50%);width:23px;height:23px}
+.capture-limit,.capture-scale {display:flex;align-items:center;gap:15px}
+.capture-limit {min-height:47px;border-bottom:1px solid var(--chip)}
+.capture-scale,.capture-ticks {font-size:11px;color:var(--muted)}
+.capture-scale {margin:36px 0 12px;gap:12px}
+#screen .capture-scale .j-meter {margin:0;position:relative}
+.capture-scale .j-meter:after {content:'';position:absolute;right:-8px;top:-7px;width:18px;height:18px;border-radius:50%;background:var(--os-card);box-shadow:0 1px 8px #0002}
+.capture-ticks {display:flex;justify-content:space-between;margin-inline:38% 17%}
+#screen .journey[data-journey=controls] .j-card {background:none;margin-bottom:0}
+#screen .journey[data-journey=controls] .j-card+.j-card {border-top:1px dashed var(--os-line);padding-top:13px}
+#screen .journey[data-journey=controls] .j-body>h3 {font-size:14px;margin:6px 0 12px;color:var(--muted);font-weight:400}
+#screen .journey[data-journey=controls] .j-body>h3:nth-of-type(2) {display:none}
+#screen .journey[data-journey=controls] .j-grid {row-gap:12px}
+#screen .journey[data-journey=controls] .j-grid button {position:relative;padding:0;min-height:84px;line-height:1.5}
+#screen .journey[data-journey=controls] .j-grid svg {width:54px;height:54px;padding:15px;background:var(--os-card);margin-bottom:4px}
+#screen .journey[data-journey=controls] .j-grid button:after {position:absolute;content:'−';top:1px;right:max(0px,calc(50% - 32px));font-size:17px;line-height:19px;width:19px;height:19px;border-radius:50%;color:white;background:#666}
+#screen .journey[data-journey=controls] .j-grid button[data-go^="append:"]:after {content:'+';background:var(--os-brand)}
+#screen .journey[data-journey=controls] .j-foot {background:var(--os-bg)}
+@container (min-width:720px) {
+  #screen [data-journey=air] .j-cabin {margin:0;border-radius:16px}
+  #screen [data-journey=air] .j-cabin img {object-fit:contain}
+}
+
+/* Booking, contact, maintenance. Keep the icon-sized face within a full hit area. */
+#screen .journey[data-journey=booking] .j-body {padding-top:0}
+#screen .journey[data-journey=booking] .j-card + h3 {margin-top:25px}
+#screen [data-journey=booking] .j-vehicle .j-car {width:35%}
+#screen [data-journey=booking] .j-vehicle p {text-align:left;font-size:14px;font-weight:400;margin:5px 0}
+#screen .journey[data-journey=booking] .j-grid {row-gap:0}
+#screen .journey[data-journey=booking] .j-grid button {position:relative;isolation:isolate;background:none;box-shadow:none;color:var(--ink);padding:5px 0;min-height:var(--hit)}
+#screen .journey[data-journey=booking] .j-grid button:before {content:'';position:absolute;inset:5px 0;border-radius:24px;z-index:-1;background:var(--chip)}
+#screen .journey[data-journey=booking] .j-grid button[aria-pressed=true]:before {background:color-mix(in srgb,var(--os-brand) 20%,var(--os-card))}
+#screen [data-journey=date] .j-body {padding-top:0}
+#screen [data-journey=date] .j-pair {row-gap:12px}
+#screen [data-journey=date] .j-grid button {background:none;border-radius:9px;border-color:color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:none}
+#screen [data-journey=date] .j-grid button:disabled {color:var(--muted);opacity:.82}
+#screen [data-journey=date] .j-grid button[aria-pressed=true] {border-color:var(--os-brand);color:var(--ink)}
+#screen [data-journey=date] button[data-go^="slot:"][aria-pressed=true] {color:var(--os-brand)}
+#screen [data-journey=date] button[data-go^="day:"] {margin-top:7px}
+#screen [data-journey=date] .j-grid:has([data-go^="slot:"]) {gap:8px}
+#screen .journey:is([data-journey=contact],[data-journey=drive]) .j-row>small {flex:1;max-width:none;text-align:left;padding-left:12px}
+#screen .journey:is([data-journey=contact],[data-journey=drive]) .j-row input {width:100%;color:var(--ink);font-size:15px}
+#screen [data-journey=contact] .j-row>span {min-width:70px}
+#screen [data-journey=contact] .j-row>span:before {content:'*';color:#de392e;margin-right:4px}
+#screen .journey[data-journey=contact] textarea {height:188px;max-height:clamp(72px,calc(100cqh - 176px),188px);display:block;padding-bottom:30px}
+#screen [data-journey=contact] .j-card {padding-block:5px 21px}
+#screen [data-journey=contact] .j-card h3 {margin-left:10px}
+#screen [data-journey=contact] p[data-count] {margin:-25px 12px 8px;position:relative;pointer-events:none;font-size:11px}
+#screen .journey:is([data-journey=contact],[data-journey=drive],[data-journey=swap],[data-journey=used],[data-journey=feedbackForm],[data-journey=planCar]) .j-foot {padding-block:7px}
+#screen .journey[data-journey=parts] .j-body {padding-top:0}
+#screen .journey[data-journey=parts] .j-body>.j-row {min-height:48px}
+#screen .journey[data-journey=parts] .j-parts .j-row {min-height:29px;padding:2px 0}
+#screen .journey[data-journey=parts] .j-health {margin:5px 0 4px}
+#screen .journey[data-journey=parts] .j-parts h3 {margin:5px 0 0}
+#screen .journey[data-journey=parts] .j-parts {row-gap:12px}
+#screen .journey[data-journey=parts] .j-parts .j-card {padding:13px}
+#screen .journey[data-journey=parts] .j-parts .j-card small {font-size:13px}
+#screen .journey[data-journey=drive]:has(img[alt="享界 V8"]) .replica-route-header {background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
+#screen .journey[data-journey=drive]:has(img[alt="享界 V8"]) .replica-route-bar strong {display:none}
+#screen .journey[data-journey=drive]:has(img[alt="享界 V8"]) [data-route-back] {pointer-events:auto;color:white;background:none;box-shadow:none;filter:drop-shadow(0 1px 2px #0004)}
+#screen .journey[data-journey=drive]:has(img[alt="享界 V8"]) .j-flow {top:0}
+#screen .journey[data-journey=drive]:has(img[alt="享界 V8"]) .j-body {padding-top:0}
+#screen .journey[data-journey=drive]:has(img[alt="享界 V8"]) .j-pair > div:first-child {
+  background:linear-gradient(#efbd00 10%,#ffcc04 48%,#fdeccf 88%,var(--os-bg));
+  margin:0 0 -72px;padding:var(--head) 0 75px;
+}
+#screen .journey[data-journey=drive] img {object-fit:cover;border-radius:0}
+#screen .journey[data-journey=drive] .j-row {min-height:49px}
+#screen .journey[data-journey=drive] .j-foot {display:grid;grid-template-columns:minmax(0,520px);gap:5px}
+#screen .journey[data-journey=drive] .j-foot small {font-size:11px;color:var(--muted)}
+#screen .journey[data-journey=drive] .j-foot button {width:100%;max-width:none}
+#screen .journey[data-journey=drive] .j-flow {bottom:calc(var(--avoid,0px) + var(--hit) + 40px)}
+@container (min-width:720px) {
+  #screen .journey[data-journey=drive]:has(img[alt="享界 V8"]) .j-pair > div:first-child {margin:0;padding-bottom:0}
+  #screen .journey[data-journey=drive]:has(img[alt="享界 V8"]) .j-pair > div+div {padding-top:var(--head)}
+}
+#screen [data-journey=home] .j-foot {flex-direction:column;gap:7px}
+#screen [data-journey=home] .j-foot button {width:66%;max-width:290px}
+#screen [data-journey=home] .j-body {padding-bottom:144px}
+#screen .journey:is([data-journey=home],[data-journey=install]) .j-banner {max-height:none}
+#screen .journey:is([data-journey=orders],[data-journey=brands]) .j-row {min-height:55px}
+#screen .journey[data-journey=brands] .j-row>span {display:flex;align-items:center;gap:24px}
+#screen .journey[data-journey=brands] img {width:58px;height:58px;object-fit:contain;border-radius:50%}
+#screen [data-journey=settings] .j-card {padding-block:0;margin:0;border-radius:0;background:transparent}
+#screen [data-journey=settings] .j-row {min-height:56px}
+#screen [data-journey=settings] .j-primary {background:var(--chip);color:#dc402a}
+#screen .journey:is([data-journey=security],[data-journey=key]) .j-row>span small {font-size:13px;text-align:left;line-height:1.4}
+#screen .journey[data-journey=key] .j-row>span {position:relative;padding-left:35px}
+#screen .journey[data-journey=key] .j-row>span svg {position:absolute;left:0;top:35%}
+#screen .journey[data-journey=key] .j-card {padding-block:6px}
+#screen .journey[data-journey=key] .j-banner {margin-bottom:18px}
+
+/* E224/E1872 historical time-of-use prices; E438 is the Jinyuan DC tab only. */
+.capture-rate-title {margin:4px auto 20px;width:max-content;border-bottom:2px solid;padding-bottom:6px;color:var(--os-brand)}
+.capture-rate {display:flex;gap:8px;justify-content:space-between;align-items:center;min-height:97px;padding-block:10px}
+.capture-rate + .capture-rate {border-top:1px solid var(--os-line)}
+.capture-rate small {font-size:13px;color:var(--muted)}
+.capture-rate small+small {display:block}
+.capture-rate > div+div {text-align:right;font-size:14px}
+.capture-rate b {display:block;margin-left:auto;width:max-content;border:1px solid;border-radius:6px;padding:0 4px;font-size:11px;font-weight:400;color:var(--os-brand)}
+#screen .journey:is([data-journey=tariff],[data-journey=rateOnly]) .j-card {padding-block:4px}
+#screen [data-journey=stationDC] .j-empty {margin-top:26%}
+#screen .journey:is([data-journey=station],[data-journey=stationDC],[data-journey=nearStation],[data-journey=plugs]) .j-tabs {justify-content:space-evenly;gap:8px;white-space:nowrap;flex-wrap:wrap}
+#screen .journey .capture-scan {flex-direction:column;padding-top:0}
+#screen .capture-scan .capture-promo {border-radius:0;width:100%;max-width:560px;background:var(--os-card);color:var(--ink);font-size:13px;text-align:left;padding:8px}
+#screen .capture-scan .capture-promo:after {content:'去开通 ›';float:right;color:var(--os-brand)}
+#screen .journey:has(.capture-scan) .j-body {padding-bottom:calc(172px + var(--bottom))}
+#screen .journey:is([data-journey=station],[data-journey=nearStation]) .j-card {padding-block:5px}
+#screen .journey:is([data-journey=station],[data-journey=nearStation]) .j-card h3 {font-size:19px;font-weight:550;margin:9px 0}
+#screen .journey:is([data-journey=station],[data-journey=nearStation]) .j-grid button[data-go^="tab:"] {background:none;border-radius:0}
+#screen .journey:is([data-journey=station],[data-journey=nearStation]) .j-grid button[data-go^="tab:"] + button {border-left:1px solid var(--os-line)}
+#screen .journey:is([data-journey=station],[data-journey=nearStation]) .j-row>small {text-align:left;margin-left:4px;flex:1 1 0;min-width:0}
+#screen .journey:is([data-journey=station],[data-journey=nearStation]) .j-row {font-size:14px}
+#screen .journey:is([data-journey=station],[data-journey=nearStation]) .j-row:has([class]) {gap:8px}
+#screen .journey [data-go=guideArticle].j-row {min-height:32px}
+#screen .journey [data-go=guideArticle].j-row:before {content:'◀';color:#ff9500}
+#screen .journey .capture-priority {border-radius:24px;background:color-mix(in srgb,var(--os-brand) 13%,var(--os-bg));font-size:14px;padding:6px 14px;width:max-content}
+#screen .journey .hs-plug {min-height:126px}
+#screen .journey[data-journey=payments] .j-grid {display:flex;gap:18px}
+#screen .journey[data-journey=payments] .j-grid button {background:none;box-shadow:none;border-radius:0;font-size:16px}
+#screen .journey[data-journey=payments] .j-grid [aria-pressed=true] {border-bottom:2px solid}
+#screen .journey[data-journey=bill] .capture-finished {font-size:21px;margin:24px 0 8px}
+#screen .journey[data-journey=bill] .capture-finished+p {text-align:left;font-size:14px;margin:0 0 32px}
+#screen .journey[data-journey=bill] .j-pair {row-gap:0}
+#screen .journey[data-journey=bill] .j-card {padding-block:8px}
+#screen .journey[data-journey=bill] .j-pair>div:first-child .j-row {min-height:32px}
+#screen .journey[data-journey=bill] .j-pair>div:first-child .j-row:last-child {border-top:1px solid var(--os-line);min-height:44px}
+#screen .journey[data-journey=bill] .j-foot button {background:color-mix(in srgb,var(--ink) 6%,var(--os-bg));color:var(--os-brand)}
+#screen .journey[data-journey=chargeOrders] .cp-order {font-size:15px;line-height:1.65;text-align:left;padding-bottom:10px;border-bottom:1px solid var(--os-line)}
+#screen .journey[data-journey=chargeOrders] .cp-link {margin-top:10px;padding:6px 14px;border-radius:23px;background:var(--chip)}
+#screen .journey:is([data-journey=sitePhoto],[data-journey=parkingSteps],[data-journey=film]) {--os-bg:#000;--font-primary:white;color:white}
+#screen .journey:is([data-journey=sitePhoto],[data-journey=parkingSteps],[data-journey=film]) .replica-route-header {background:#000;color:white}
+#screen .journey:is([data-journey=sitePhoto],[data-journey=parkingSteps]) .j-body {max-width:none;padding:0;display:grid;place-items:center;height:100%}
+#screen .journey:is([data-journey=sitePhoto],[data-journey=parkingSteps]) .j-banner {border-radius:0;max-height:100%;min-height:0}
+#screen .journey[data-journey=feedbackSave] {padding:var(--top,24px) max(13px,var(--right,0px)) max(16px,var(--bottom)) max(13px,var(--left,0px));background:#0003}
+#screen [data-journey=feedbackSave] .j-heading {justify-content:center}
+#screen [data-journey=feedbackSave] .j-heading h3 {font-size:15px;font-weight:400}
+#screen [data-journey=feedbackSave] .j-heading button {display:none}
+#screen [data-journey=feedbackSave] .j-body {padding-bottom:0}
+#screen [data-journey=feedbackSave] .j-foot {border-radius:0 0 24px 24px;padding-block:0 14px;gap:0}
+#screen [data-journey=feedbackSave] .j-foot button {background:none;color:var(--os-brand);border-radius:0}
+#screen [data-journey=feedbackSave] .j-foot button+button {border-left:1px solid var(--os-line)}
+#screen .journey:is([data-journey=weeks],[data-journey=months],[data-journey=controls]) :is(.j-flow,.j-foot) {translate:0 var(--sheet-drag,0);transition:translate .16s ease-out}
+#screen .journey[style*="--sheet-drag"] :is(.j-flow,.j-foot) {transition:none}
+
+/* The artwork spans the pane. Insets belong to the controls, not to the grid track. */
+@container (width < 720px) {
+  #screen .journey[data-journey=air] .j-body,
+  #screen .journey[data-journey=drive]:has(img[alt="享界 V8"]) .j-body {padding-inline:0}
+  #screen .journey[data-journey=air] .j-pair>div+div,
+  #screen .journey[data-journey=drive]:has(img[alt="享界 V8"]) .j-pair>div+div {padding-inline:var(--margin,16px)}
+}
+#screen .journey[data-journey=drive] .system-apps {mix-blend-mode:multiply}
+#screen .journey[data-journey=drive] .j-pair>div:first-child img {mask-image:linear-gradient(transparent,#000 4%,#000 88%,transparent)}
+#screen .journey[data-journey=drive] .j-foot {background:var(--os-card);border-radius:18px 18px 0 0}
+#screen [data-journey=drive] .j-pair .j-card {margin-bottom:0}
+#screen .journey [data-go] small:has(.hs-switch) {min-width:37px;flex:none}
+#screen [data-journey=battery] .j-row small:has(.hs-switch) {min-width:37px}
+#screen [data-journey=battery] .j-row>span {flex:1}
+#screen .journey:is([data-journey=station],[data-journey=nearStation]) .j-row>small:not(:empty) {min-width:min(34%,94px)}
+#screen .journey:is([data-journey=station],[data-journey=nearStation]) .j-row:has(>small:empty) small {display:none}
+#screen .journey:is([data-journey=station],[data-journey=nearStation]) .j-row:has(>small:empty) svg {margin-left:auto}
+#screen .journey .capture-scan button.capture-promo {background:var(--os-card)}
+#screen .journey[data-journey=messages] .j-grid button {padding:0;background:none;font-size:13px;--category:#3872fb}
+#screen .journey[data-journey=messages] .j-grid button:nth-child(2) {--category:#9156f7}
+#screen .journey[data-journey=messages] .j-grid button:nth-child(3) {--category:#f58a1a}
+#screen .journey[data-journey=messages] .j-grid button:nth-child(4) {--category:#22b68a}
+#screen [data-journey=messages] .j-grid svg {box-sizing:border-box;width:52px;height:52px;padding:14px;border-radius:50%;color:var(--category);background:color-mix(in srgb,currentColor 12%,var(--os-card));margin-bottom:6px}
+#screen [data-journey=messages] .j-card {margin-top:14px;padding:6px}
+#screen [data-journey=messages] .j-card .j-row {min-height:75px;gap:10px}
+#screen [data-journey=messages] .j-row>span small {font-size:12px}
+#screen [data-journey=messages] .j-row:before {content:'';width:40px;height:40px;border-radius:50%;background:var(--chip) url(./assets/journeys/announcement.webp) center/cover;flex:none}
+#screen [data-journey=messages] .j-row:nth-child(even):before {background-image:url(./assets/journeys/topic.webp)}
+#screen [data-journey=messages] .j-row>svg {display:none}
+#screen .journey .capture-search {margin-left:auto}
+#screen [data-journey=manage] .j-row small {font-size:12px}
+#screen [data-journey=manage] .j-row {min-height:102px}
+#screen .journey[data-journey=manage] .j-card:nth-child(2) {margin-top:-24px;border-radius:0 0 16px 16px}
+#screen .journey:is([data-journey=auth],[data-journey=manage]) .j-vehicle .j-car {width:42%}
+#screen .journey[data-journey=auth] .j-row {min-height:54px}
+#screen .journey:is([data-journey=home],[data-journey=install]) .j-foot {flex-direction:column;gap:8px}
+#screen .journey:is([data-journey=home],[data-journey=install]) .j-foot button {width:min(78%,292px);max-width:none}
+#screen .journey[data-journey=home] .j-foot .capture-install {font-size:14px;background:none;opacity:1;min-height:var(--hit)}
+#screen .journey[data-journey=feedbackForm] textarea {background:none;padding:0;height:105px}
+#screen .journey[data-journey=feedbackForm] .j-card {padding-block:8px}
+#screen .journey[data-journey=feedbackForm] .j-card .j-row {min-height:40px}
+#screen .journey[data-journey=feedbackForm] .j-card p {text-align:left;margin:6px 0;font-size:10px}
+#screen .journey[data-journey=feedbackForm] .j-card p[data-count] {text-align:right}
+#screen .journey .capture-attach {width:66px;height:66px;border-radius:9px;border:1px solid var(--os-line)}
+#screen .journey[data-journey=ads] .j-body>img {border-radius:0;max-height:none;margin-bottom:0}
+#screen .journey[data-journey=ads] .j-body {background:#878787;min-height:100%;padding-inline:0;max-width:none}
+#screen .journey[data-journey=ads] .j-body>.j-card {max-width:560px;margin:auto;padding-top:18px;border-radius:22px 22px 0 0}
+.capture-ads {display:flex;gap:12px;align-items:center;font-size:14px}
+.capture-ads img {width:21%;aspect-ratio:1;object-fit:cover;filter:brightness(1.8)}
+.capture-ads strong {font-size:20px;color:var(--os-brand)}
+#screen [data-journey=ads] .j-card p {text-align:left}
+#screen [data-journey=ads] .j-foot {background:var(--os-card)}
+#screen .journey[data-journey=ads] .j-row>span {display:flex;gap:8px;align-items:center;flex:1 1 0;min-width:0}
+#screen .journey[data-journey=ads] .j-card :is(.j-row,p:first-of-type) {padding:12px;background:var(--chip);border-radius:8px}
+#screen .journey[data-journey=ads] .j-card .j-grid {max-width:180px;gap:10px;margin:12px 0}
+#screen .journey[data-journey=ads] .j-grid button {border-radius:32px}
+#screen .journey[data-journey=ads] .j-row {font-size:14px}
+#screen .journey[data-journey=choose] .j-card {border:1px solid var(--os-line);padding-block:4px}
+#screen .journey[data-journey=choose] .j-card:has([aria-pressed=true]) {border-color:var(--os-brand)}
+
+/* E602, E220. Extend the map under the system area on portrait panes only. */
+#screen .journey:is([data-journey=stationMap],[data-journey=location]) {container-type:size}
+@container (width < 720px) and (height > 620px) {
+  #screen .journey:has(.cp-stage) .j-flow {top:0}
+  #screen .journey:has(.cp-stage) .j-body {padding-top:var(--head)}
+  #screen .cp-stage .cp-map {top:calc(-1 * var(--head))}
+  #screen .journey:has(.cp-stage) .replica-route-header {
+    background:linear-gradient(#fffb,transparent);pointer-events:none;color:#1b2632;
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  #screen .journey:has(.cp-stage) [data-route-back] {pointer-events:auto}
+  #screen .journey:has(.cp-stage) .replica-route-bar strong {display:none}
+  #screen .journey .cp-map:not(.cp-car) .cp-tools {top:auto;bottom:16%}
+  #screen .cp-map > small {top:calc(var(--head) - 44px);left:72px}
+  #screen .cp-list .cp-grab {margin-bottom:-10px}
+}
+#screen .journey[data-journey=brands] .j-card {padding:14px;border-radius:10px}
+#screen .journey[data-journey=brands] .j-row {min-height:82px}
+#screen .journey[data-journey=brands] .j-row img {width:72px;height:72px}
+#screen .journey[data-journey=drive] .status-bar {mix-blend-mode:multiply}
+#screen .journey[data-journey=ads] .j-card [data-go=choose] small {white-space:nowrap;flex:none}
+#screen .journey[data-journey=ads] .j-body {display:flex;flex-direction:column;padding-bottom:calc(52px + var(--bottom))}
+#screen .journey[data-journey=ads] .j-body>.j-card {margin:auto auto 0;width:100%}
+#screen .journey[data-journey=ads] .j-body>img {max-height:405px;object-fit:contain;object-position:top}
+#screen .journey[data-journey=messages] .j-row>small {white-space:nowrap;flex:none}
+#screen .journey:is([data-journey=parking],[data-journey=sorting],[data-journey=rescue]) .j-heading button {display:none}
+#screen .journey:is([data-journey=parking],[data-journey=sorting],[data-journey=rescue]) .j-foot {padding-top:0}
+#screen .journey:is([data-journey=parking],[data-journey=sorting],[data-journey=rescue]) .j-foot button {width:100%;max-width:none;background:none;color:var(--os-brand);border-top:1px solid var(--os-line);border-radius:0}
+#screen .journey:is([data-journey=parking],[data-journey=sorting],[data-journey=rescue]) .j-card {padding:0;margin:0}
+#screen .journey[data-journey=parking] .j-card {color:var(--muted);font-size:15px}
+/* E1463 (loaded Max+) vs E1398 (model loading), E1404 / E1492. */
+#screen:not([data-adaptive-viewport]) .car-model {height:196px}
+#screen .car-model>img[src$="max.webp"] {display:block;width:76.53%;height:100%;margin-inline:auto;object-fit:contain}
+#screen .car-model+.rail-indicator {display:none}
+#screen .service-content .section-title:has(+.charging-card) .more {display:none}
+#screen:not([data-adaptive-viewport]) .service-content .section-title:not(:first-child) {margin-top:24px}
+#screen .maintenance .capture-overdue {width:100%;text-align:right}
+#screen .maintenance .capture-overdue:before {content:'2 个零配件待检查或保养';float:left;color:var(--font-primary,#191b20);font-size:13px}
+#screen [data-journey=manage] .capture-auth small {display:block;color:var(--muted)}
+#screen [data-journey=manage] .capture-auth img {display:block;width:80%;max-height:138px;margin:4px auto}
+#screen [data-journey=manage] .capture-auth button {min-width:46%;border-radius:22px;background:var(--chip)}
+#screen .journey[data-journey=vehicles] .j-row:last-child {justify-content:center;color:var(--os-brand)}
+#screen .journey[data-journey=vehicles] .j-row:last-child :is(small,svg) {display:none}
+#screen .journey[data-journey=vehicles] .j-row {padding-block:3px;min-height:25px;border:none;font-size:14px}
+#screen .journey[data-journey=vehicles] button.j-row {min-height:var(--hit)}
+#screen .journey[data-journey=vehicles] .j-row:first-child {font-size:16px}
+#screen .journey .capture-visit {display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);margin:9px 0}
+#screen .journey .capture-visit svg {width:16px;height:16px}
+#screen .journey:is([data-journey=appointments],[data-journey=reports]) .j-card>.j-row {border-bottom:1px solid var(--chip);min-height:42px}
+#screen .journey:is([data-journey=home],[data-journey=install]) .replica-route-bar strong {display:none}
+#screen .journey:is([data-journey=home],[data-journey=install]) .j-body {padding:0 0 calc(175px + var(--bottom))}
+#screen .journey:is([data-journey=home],[data-journey=install]) .j-banner {border-radius:0;mask-image:linear-gradient(transparent,#000 5%,#000 83%,transparent)}
+#screen .journey:is([data-journey=home],[data-journey=install]) .j-foot button:not(.capture-install) {width:min(82%,342px);background:none;border:1px solid #8395a9;color:var(--ink);opacity:1}
+#screen .journey:is([data-journey=home],[data-journey=install]) .j-foot button.j-primary {background:linear-gradient(95deg,#8797ae,#bfc8d6);color:#fff;border:0}
+#screen .journey:is([data-journey=home],[data-journey=install]) .j-foot {background:linear-gradient(transparent,var(--os-bg) 18%)}
+#screen .journey:is([data-journey=home],[data-journey=install]) .j-foot .capture-install {font-size:13px;min-height:var(--hit)}
+#screen .journey:is([data-journey^=report],[data-journey^=stats],[data-journey=sitePhoto],[data-journey=parkingSteps],[data-journey=film]) .replica-route-bar [data-route-back] {color:white;background:none;box-shadow:none}
+
+/* E1788 / E1655: keep dismissal separate from committing a local selection. */
+#screen .journey:is([data-journey=choose],[data-journey=services]) {padding:0 14px max(14px,var(--bottom,0px))}
+#screen .journey:is([data-journey=choose],[data-journey=services]) .j-body {padding:16px 16px 0}
+#screen .journey:is([data-journey=choose],[data-journey=services]) .j-foot {border-radius:0 0 24px 24px;padding:2px 4px 12px}
+#screen .journey:is([data-journey=choose],[data-journey=services]) :is(.j-foot,.j-body) button {color:var(--os-brand);background:none;min-height:var(--hit);width:100%}
+#screen .journey[data-journey=choose] .j-card button {display:flex;text-align:left;align-items:center;gap:12px;min-height:96px;color:inherit;font-size:15px}
+#screen .journey[data-journey=choose] .j-card button img {width:33%;height:74px;object-fit:contain;flex:none}
+#screen .journey[data-journey=choose] .j-card small {display:block;margin-top:6px;color:var(--muted);font-size:13px;line-height:1.4}
+#screen .journey[data-journey=choose] .j-card em {border:1px solid currentColor;color:var(--os-brand);border-radius:4px;font:normal 10px system-ui;margin-left:3px}
+#screen .journey[data-journey=services] .capture-consent {font-size:16px;line-height:1.24;margin:10px}
+#screen .journey[data-journey=services] .j-body>button {min-height:53px}
+#screen .journey[data-journey=estimate] .j-heading {justify-content:flex-end}
+#screen .journey[data-journey=estimate] .j-heading h3 {display:none}
+#screen .journey[data-journey=estimate] .j-heading button {color:inherit;font-size:0}
+#screen .journey[data-journey=estimate] .j-heading button:after {content:'×';font-size:26px}
+#screen .journey[data-journey=estimate] .capture-finance-model {text-align:center;margin:16px auto 80px;font-size:20px}
+#screen .journey[data-journey=estimate] .j-body>h3 {font-size:24px;border-bottom:1px solid #8884;padding-bottom:24px}
+#screen .journey[data-journey=estimate] .j-card {padding:0}
+#screen .journey[data-journey=estimate] .j-row {border:none;color:#aaa}
+#screen .journey[data-journey=estimate] .j-row small {color:white;text-align:right;font-size:15px}
+#screen .journey[data-journey=estimate] .j-row:last-child {margin-block:42px 16px}
+#screen .journey[data-journey=estimate] .j-row:last-child small {font-size:24px}
+#screen .journey[data-journey=chargeAlerts] .j-row {min-height:max(52px,var(--hit))}
+#screen .journey[data-journey=chargeAlerts] h3 {margin:18px 0 10px}
+#screen .journey[data-journey=ads] .j-body {padding-top:0}
+#screen:not([data-adaptive-viewport]) .journey[data-journey=ads] .j-body {padding-bottom:66px}
+#screen .journey[data-journey=ads] .j-flow {top:var(--top,36px);padding-top:0}
+#screen .journey[data-journey=ads] .replica-route-header {background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
+#screen .journey[data-journey=ads] .replica-route-bar {font-size:0;color:transparent;background:none}
+#screen .journey[data-journey=ads] .replica-route-bar strong {visibility:hidden}
+#screen .journey[data-journey=ads] .replica-route-bar button {pointer-events:auto;background:#16253866;color:white;border-radius:50%}
+/* Cut the Android screenshot controls out of the poster. Only the live back control remains. */
+#screen .journey[data-journey=ads] {background:#455364}
+#screen .journey[data-journey=ads] .j-body {background:linear-gradient(to top,var(--os-card) 90px,#878787 90px,#878787 50%,#455364 94%)}
+#screen .journey[data-journey=ads] .j-body>img {clip-path:polygon(19% 0,81% 0,81% 18%,100% 18%,100% 100%,0 100%,0 18%,19% 18%)}
+
+/* E1633 */
+#screen .journey[data-journey=feedback] .j-grid {gap:12px}
+#screen .journey[data-journey=feedback] .j-grid button {display:flex;align-items:center;gap:8px;padding:10px 12px;min-height:72px;font-size:15px}
+#screen .journey[data-journey=feedback] .j-grid i {background:url(./assets/journeys/feedback.webp) var(--offset) 0/1100% 100%;width:32px;height:32px;flex:none;border-radius:50%}
+#screen .journey[data-journey=feedback] .j-grid small {display:block;font-size:11px;color:var(--muted);margin-top:3px}
+#screen .journey[data-journey=feedback] .j-body>.j-row {background:none;padding:4px 0;min-height:43px}

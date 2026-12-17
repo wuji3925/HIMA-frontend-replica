@@ -149,11 +149,98 @@
     // Match page-specific controls before the common row, sheet, image and form fallbacks.
     for (const [key, selector, title, role, how, why, accept] of [
       [
+        'subscriptionCar',
+        '[data-journey=choose] .j-card,[data-journey=choose] button,[data-journey=choose] .j-foot',
+        '订阅适用车辆','sheet',
+        'E1788 车型纵排，默认标签与选中描边分开，底部取消与确定等宽。',
+        '订阅对象独立于当前车，切换预览不应提交选择。车辆标识脱敏。',
+        '选择另一辆车并切换系统，取消后原车不变。重新选择并确定才更新父页。',
+      ],
+      [
+        'notificationSection',
+        '[data-journey=chargeAlerts] .j-card,[data-journey=chargeAlerts] button,[data-journey=notifications] button',
+        '通知分组','list',
+        'E255 从充电服务定位到通知设置的中段，E2410 从设置打开顶部。窄窗纵向滚动。',
+        '保留上下相邻消息组，避免同组开关在不同入口有不同结构。',
+        '切换提醒并旋转，保持开关状态。滚动可达车辆消息及私信，网页不改系统授权。',
+      ],
+      [
+        'estimateDetail',
+        '[data-journey=estimate] .j-row,[data-journey=estimate] .j-body',
+        '金融试算详情','sheet',
+        'E1834 车型置顶，金额右对齐，月供单独放大。短窗允许滚动。',
+        '保持车型与历史试算结果的对应关系。Web 不计算新报价。',
+        '切换机型核对月供和近似年化利率。关闭后首付比例不变。',
+      ],
+      [
+        'timeRate',
+        '.capture-rate,.capture-rate-title,.capture-rate b',
+        '分时收费标准',
+        'list',
+        'E224 金园六段，E1872 万科城一段。每段左侧总价、电价和服务费，右侧时间及历史标签。',
+        '同一充电站可能有不同费率。当前时间段沿用截屏时刻，不代表实时价格。',
+        '确认 08:00 分界及金额加总，返回再换站点，核对分段数量',
+      ],
+      [
+        'chargeSummary',
+        '.capture-limit,.capture-scale,.capture-ticks,[data-journey=battery] .j-power',
+        '电量与充电上限',
+        'bar',
+        'E1469 / E1533 电量和上限分别取值。分段刻度保留 50% 和 100%，窄窗说明换行。',
+        '未连接状态不可被读成正在充电',
+        '切换 M8 和 M6，核对百分比、预约结束条件与插枪提示。刻度不发送车控。',
+      ],
+      [
+        'trialPoster',
+        '[data-journey=drive] .j-banner,[data-journey=drive] .j-pair,[data-journey=drive] .j-foot',
+        '试驾海报与表单',
+        'form',
+        'E1841 的 V8 海报延伸至顶部，车辆与门店叠在下沿。主体宽达到 ' + HimaLayout.limits.detail.width + ' 后并排。',
+        '保留主图与当前车型的关联，非样本车型不借用 V8 配图',
+        '切换车型、输入手机再开关键盘，预约按钮应完整可见',
+      ],
+      [
+        'maintenanceType',
+        '[data-journey=booking] .j-grid,[data-journey=booking] [data-go^="kind:"]',
+        '维保预约类型',
+        'choice',
+        'E1409–E1412 三列胶囊，选中以淡蓝底区分。整格响应，窄窗允许名称换行。',
+        '颜色变化不改变文字位置，切换选项不提交预约',
+        '选择美容，打开门店再返回，保持第四项选中',
+      ],
+      [
+        'marque',
+        '[data-journey=brands] .j-row,[data-journey=brands] img',
+        '车辆品牌标志',
+        'image',
+        'E1652 圆形标志置前，名称居中段，状态靠尾。标志宽 72，保持 1:1。',
+        '品牌与具体车型分开识别',
+        '按智界、享界、尊界、尚界、问界顺序检查五个标志',
+      ],
+      [
+        'stationAction',
+        '.capture-scan,.capture-promo,.capture-priority,[data-journey=stationDC] .j-empty',
+        '枪型及底部入口',
+        'control',
+        'E438 的直流空态只对应金园。E1875 万科城交流保留枪号和空闲文字，底部扫码入口独立。',
+        '单站价格、状态与补能操作需保持同一上下文',
+        '直流空态切回概况，交流列表可滚至末项。扫码和计费只做本地演示',
+      ],
+      [
+        'chargerPoster',
+        '[data-journey=home] .j-banner,[data-journey=install] .j-banner,[data-journey=home] .j-foot,[data-journey=install] .j-foot',
+        '家充桩介绍与安装步骤',
+        'image',
+        'E1806 / E1807 海报按比例展示，操作栏独立贴底。窄窗保留安装步骤的纵向阅读顺序。',
+        '安装流程入口为网页补充，截图无法证明切换手势或时长',
+        '点击查看安装流程后返回。横屏滚动核对第三步不被底栏遮挡，不触发真实购买。',
+      ],
+      [
         'shortcuts',
         '[data-reorder],[data-go^="append:"]',
         '自定义快捷控制',
         'grid',
-        '每排四项，长按移动或 Alt 加方向键，点减号移除',
+        'E1477 每排四项，长按拖动或 Alt 加方向键。灰减号移除，蓝加号补回',
         '让编辑与车控命令分开',
         '调整顺序后取消不变，保存后重新打开核对顺序',
       ],
@@ -162,9 +249,9 @@
         '[data-journey=air] .j-grid button,.hs-expand,.hs-clean,.hs-scale',
         '温控与更多功能',
         'control',
-        '温度中心值突出，常用功能四列，更多在同页展开',
+        'E1464 温度中心值突出，四列圆形快捷键，E2258 更多在同页展开',
         '避免切换车型时错认当前读数',
-        '切换 M6 再展开空气净化，操作仅提示离线',
+        '切换 M6 展开空气净化，离线提示未执行，体验状态仅改变本地记录',
       ],
       [
         'power',
@@ -213,10 +300,10 @@
       ],
       [
         'feedback',
-        '[data-journey=feedbackForm] textarea,[data-journey=feedbackForm] .j-row,[data-journey=feedbackSave] .j-body',
+        '[data-journey=feedback] .j-grid button,[data-journey=feedbackForm] textarea,[data-journey=feedbackForm] .j-row,[data-journey=feedbackSave] .j-body',
         '反馈输入与保存提示',
         'form',
-        '描述限制 500 字，键盘和系统栏取较大避让值，退出显示保存选项',
+        'E1633 双列 11 类，按类别隔离草稿。描述限 500 字，避让键盘和系统栏。E508、E552 对应购车咨询、其他的保存提示',
         '避免误退出后丢失长文本',
         '输入后旋转，点标题返回并保存，再进入核对内容。丢弃后清空，不上传日志',
       ],
@@ -315,7 +402,7 @@
         '[data-journey=weeks] .j-grid button,[data-journey=months] .j-grid button',
         '统计周期',
         'date',
-        '周视图七列，月份六列，窄窗按容器等分',
+        'E1513 周历固定星期行并对齐七列，E1521 月份六列。下拖把手可关闭',
         '日历需保持日期对应星期',
         '返回核对周期，禁用日期不可点，过小热区待实机检查',
       ],
@@ -444,7 +531,7 @@
       '.cp-grab,.cp-drawer,.cp-list',
       '站点列表抽屉',
       'sheet',
-      '常规窄窗拖动把手或点击切换 ' + HimaLayout.limits.stationMap.drawer.join('% / ') + '% 高度',
+      'E602 / E220。常规窄窗按标题下方主体高度计算，拖动或点按把手切换 ' + HimaLayout.limits.stationMap.drawer.join('% / ') + '% 高度',
       '单手保留地图上下文，宽屏不遮挡地图',
       '折叠前后的筛选与地图偏移保留。列表滚到顶部才能向下收回',
     );
@@ -499,7 +586,7 @@
       '.j-sheet .j-body,.j-heading',
       '底部选择面板',
       'sheet',
-      '贴底、限宽 560，内容过长在面板内滚动',
+      '贴底、限宽 560，内容和底栏同程入场。网页动效 280ms，减少动态时取消过渡。',
       '保持选择与原任务的上下文',
       '关闭回到原位置，不清空未提交的输入',
     );
@@ -537,7 +624,7 @@
       '[data-go^="slot:"],[data-go^="day:"]',
       '日期与时段',
       'choice',
-      '日期五格、时段两列，横向间距 9。可用宽 ≥ 720 时日期与时段分栏。',
+      'E1418 / E1419 日期五格，时段两列、间距 8。主体宽 ≥ ' + HimaLayout.limits.detail.width + ' 时分栏。',
       '让选择日期与剩余时段可同时对照',
       '切日期清除旧时段，已满禁用，回退保留选择。仅复现采集日期',
     );
@@ -546,7 +633,7 @@
       '.journey input,.journey textarea',
       '预约信息',
       'form',
-      '联系人和手机分行，说明框 100 字。限宽表单随窗口收窄。',
+      'E1504 联系人和手机分行，红星表示必填。描述限 100 字，常规高度 188，键盘弹出可压缩。',
       '保持输入顺序，避免展开时跨栏跳焦',
       '校验空姓名与手机号，不向服务器发送，不在标注导出中记录输入',
     );
@@ -601,7 +688,7 @@
       '.j-foot,.j-foot button',
       '流程操作栏',
       'control',
-      '底部独立避让，每项最大宽 204，双按钮间距 12。',
+      '底部独立避让。默认单按钮宽度不超过 196，双按钮各不超过 204，间距 12。',
       '保持主操作稳定，避免随内容滚走',
       '滚动到底可见末项，未实测提交仅本地提示',
       'touch',
@@ -611,7 +698,7 @@
       '.journey .j-banner,.journey .j-car',
       '真机素材',
       'image',
-      '按源图比例完整显示，避免固定宽高造成裁切。',
+      '等比展示真机切片。家充桩图保留安装步骤，按钮独立布局。',
       '保留车型、内饰和配置差异',
       '切车型后底图与车型名称匹配',
     );
@@ -621,9 +708,12 @@
       '局部网格',
       'grid',
       (el) =>
-        el.closest('.j-grid')
-          ? '局部 ' + el.closest('.j-grid').style.getPropertyValue('--n') + ' 等列，间距 9。'
-          : '容器 ≥ 720 用两栏，沟槽 20，最大宽 1024。其余单列。',
+        {
+          const g = el.closest('.j-grid,.j-parts,.j-pair'), style = getComputedStyle(g);
+          const tracks = style.gridTemplateColumns;
+          return (tracks === 'none' ? '按内容排列' : '当前 ' + tracks.split(' ').length + ' 列，实际列宽 ' + tracks) +
+            '，列距 ' + style.columnGap + '，行距 ' + style.rowGap + '。测量层为组件容器，已扣除内边距。';
+        },
       '项目组独立于系统基准栅格',
       '改变尺寸后保留选择，检查文字与热区',
     );
@@ -1299,7 +1389,7 @@
       '.maintenance,.progress-track',
       '维保进度',
       'bar',
-      '分别显示行驶里程和保养余量，进度条下方提供预约入口',
+      'E1404 / E1405 蓝条约 77%，网页用已用天数 281 / 365 推算。E1492 逾期显示红条，保留预约入口',
       '避免剩余天数在半栏丢失',
       '同时显示里程与天数',
     );

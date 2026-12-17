@@ -684,10 +684,10 @@
 .cp-drawer {
   position: absolute;
   inset: auto 0 0;
-  max-height: 95%;
+  max-height: 100%;
   min-height: min(42%, 265px);
   /* @pilot half */
-  height: 55%;
+  height: 48%;
   display: flex;
   flex-direction: column;
   transition: height 0.29s cubic-bezier(0.2, 0.78, 0.24, 1);
@@ -695,7 +695,7 @@
 }
 .cp-drawer[data-expanded='true'] {
   /* @pilot expanded */
-  height: 94%;
+  height: 100%;
 }
 .cp-ad {
   background: #39393e;
@@ -1018,7 +1018,7 @@
 }
 @keyframes cp-sheet {
   from {
-    transform: translateY(100%);
+    transform: translateY(var(--sheet-travel,100%));
   }
   to {
     transform: translateY(0);
@@ -1048,7 +1048,7 @@
   animation: cp-sheet 0.28s cubic-bezier(0.22, 0.8, 0.21, 1);
 }
 #screen .journey.j-sheet:not(.j-resumed) .j-foot {
-  animation: cp-sheet 0.26s ease-out;
+  animation: cp-sheet 0.28s cubic-bezier(0.22, 0.8, 0.21, 1);
 }
 #screen .journey.j-resumed {
   animation: none;
@@ -1093,7 +1093,7 @@
 /* @pilot tall */
 @container (width < 720px) and (height > 500px) {
   .cp-map:not(.cp-car) {
-    bottom: 47%;
+    bottom: 42%;
   }
   .cp-map:not(.cp-car) .cp-base {
     background-position: 50% 35%;
@@ -1344,9 +1344,6 @@
 #screen .journey[data-journey=moreGoods] .j-card{padding:6px}
 #screen .journey[data-journey=moreGoods] img{margin:0 0 8px}
 #screen .journey[data-journey=feedback] button{background:var(--os-card);padding:18px 6px;text-align:left}
-[data-journey=feedback] .j-grid button:before{content:'';display:inline-block;width:18px;height:18px;border-radius:50%;margin:0 8px;background:#6ebcff;vertical-align:middle}
-[data-journey=feedback] .j-grid button:nth-child(3n):before{background:#ff7966}
-[data-journey=feedback] .j-grid button:nth-child(3n+1):before{background:#ffb845}
 #screen .journey[data-journey=controls] .j-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 #screen .journey[data-journey=controls] .j-grid button{background:none;font-size:12px}
 #screen .journey[data-journey=controls] .j-grid svg{width:42px;height:42px;padding:10px;border-radius:50%;background:var(--chip)}

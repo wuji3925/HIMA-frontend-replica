@@ -624,11 +624,12 @@
         el.closest('[data-journey]')?.dataset.evidence ||
         {
           'car.switch': 'r06 · E1386 / E1396　当前车辆在首位，默认标记独立。',
+          'car.hero': 'r06 · E1463 车辆资源加载后展示。E1398 没有车图，仅用于检查未加载状态。',
           'car.status': 'r06 · E1463　车辆离线，页面保留历史状态。',
           'discover.brand': 'r06 · E1733　广场六张图卡分两行，每行三项。',
           'shop.home': 'r06 · E1765　手机首屏直接展示活动商品。展开态头图为项目扩展。',
           'service.maintenance': 'r06 · E1404　已行驶里程、保养余量、进度条与预约入口。',
-          'service.booking': 'r06 · E1407–E1413　按项目预约。E1418 / E1502 时段，E1504 联系人。',
+          'service.booking': 'r06 · E1407–E1413　按项目预约。E1418 / E1419 切换日期，E1502 已选时段，E1504 联系人。',
           'mine.quick': 'r01 · E5　车辆和订单快捷入口并列。',
         }[id] ||
         null,
