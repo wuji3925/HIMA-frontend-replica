@@ -62,6 +62,8 @@
 2. 对单个图框，设源图尺寸为 W₀、H₀，容器宽高为 w、h。完整显示取 min(w/W₀, h/H₀)，满铺取 max(w/W₀, h/H₀)。满铺后从源图反推可见矩形。所有窗口可见矩形的交集就是当前对齐方式下的共同可见区。
 3. 逐个位置检查是否存在能容纳保护矩形的对齐范围。先移焦点，无法同时保留时点击「仅调整有冲突的组件」，只让有冲突的位置完整显示。留白交给组件底色。即使面积裁损很小，挡住车标或必要文案也判为失败。
 4. 下载 JSON 或 Markdown。将素材 ID、图片版本、原始像素、保护矩形、各位置对齐点、缩放策略和最低分辨率交给研发。圆角、文字叠层、颜色和实际解码清晰度仍要看图。导入图在浏览器内处理，预览链接不含原图或本地路径。
+5. 使用项目示例时可点「复制试排链接」。[打开已框选的轮播、活动卡和方卡](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?page=discover&os=harmony&model=xt&pose=0&art=discover&artSet=bundle&artItem=0&artUse=discover,event,product&artFit=cover&artBox=4,10,92,88&artOpt=1)，核对图序、三个位置、倍率、主体框、对齐点和逐项调整。链接按当前示例目录定位，素材换版后请重新核对。使用本地图片时仅导出数值，图片单独交付。
+6. 切换图片期间清空上一张的裁切数据，暂停导出。加载失败可重试或更换本地图片。网页测试覆盖延迟响应、切换中断和模拟 503，公网测试另用线上图片验证分享和回读。
 
 ![一张母图在三个组件中的取舍](./docs/artwork.jpg)
 
@@ -126,7 +128,7 @@ export ROOT=http://127.0.0.1:4174/ BASE=http://127.0.0.1:4174/os7.html OUT=outpu
 node --test tests/*.test.cjs
 for ENGINE in chromium webkit; do
   export ENGINE
-  for suite in workbench original d19 story short-pane fold-stage guide owner owner-entries owner-depth owner-motion owner-layouts capture business business-layout replica-entry journeys acceptance ledger artwork-matrix; do
+  for suite in workbench original d19 story short-pane fold-stage guide artwork-link owner owner-entries owner-depth owner-motion owner-layouts capture business business-layout replica-entry journeys acceptance ledger artwork-matrix; do
     node "tests/$suite.browser.cjs"
   done
   OUT="$OUT/matrix-$ENGINE" EDGES=1 node tests/window-matrix.browser.cjs

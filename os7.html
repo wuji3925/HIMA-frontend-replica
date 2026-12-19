@@ -21,7 +21,7 @@
     <link rel="stylesheet" href="./business.css?v=fusion23" />
     <link rel="stylesheet" href="./capture.css?v=fold25r2" />
     <link rel="stylesheet" href="./studio.css?v=fold25r2" />
-    <link rel="stylesheet" href="./media-guide.css?v=fold25r2" />
+    <link rel="stylesheet" href="./media-guide.css?v=fold25r3" />
   </head>
   <body class="os7-preview" data-theme="light" data-light="balanced" data-motion="full">
     <header class="studio-bar ui">
@@ -295,6 +295,10 @@
           <p id="artStrategy"></p>
           <div id="artMeta"></div>
           <div id="artCurrent"></div>
+          <div id="artPending" hidden>
+            <span role="status"></span>
+            <button id="artReload" type="button" hidden>重新加载</button>
+          </div>
           <section id="artTest">
             <div class="art-tools">
               <select id="artSet" aria-label="对比窗口">
@@ -352,8 +356,10 @@
             </div>
             <div class="art-tools art-local">
               <button id="tryFile">试用本地图片</button>
+              <button id="artShare" type="button">复制试排链接</button>
               <input id="artFile" type="file" accept="image/jpeg,image/png,image/webp" hidden />
-              <small id="artLocalInfo">只在当前页面预览，关闭后清除</small>
+              <small id="artLocalInfo" role="status">本地图片仅在当前页面预览</small>
+              <input id="artManualLink" type="text" hidden readonly aria-label="请手动复制试排链接"/>
             </div>
           </section>
           <p id="artFallback"></p>
@@ -375,7 +381,7 @@
     <script src="./artwork-sizes.js?v=fold25r2"></script>
     <script src="./media-rules.js?v=fold25r2"></script>
     <script src="./component-rules.js?v=fold25r2"></script>
-    <script src="./workbench.js?v=fold25r2"></script>
+    <script src="./workbench.js?v=fold25r3"></script>
     <script src="./fold-stage.js?v=fold25r2"></script>
     <script src="./journey-paths.js?v=fold25r2"></script>
     <script src="./original.js?v=fold25r2"></script>
@@ -388,6 +394,6 @@
     <script src="./replica.js?v=fold25r2"></script>
     <script src="./shop-catalog.js?v=fold25r2"></script>
     <script src="./journeys.js?v=fold25r2"></script>
-    <script src="./media-guide.js?v=fold25r2"></script>
+    <script src="./media-guide.js?v=fold25r3"></script>
   </body>
 </html>

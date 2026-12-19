@@ -553,13 +553,14 @@
     else if (layer?.querySelector('.resource-sheet')) closeLayer();
   };
   $('copyLink').title = '分享当前页面、状态、窗口与对照模式。草稿使用演示值，不分享填写内容或滚动位置';
-  $('copyLink').onclick = () => {
+  function shareURL() {
     const url = new URL(location.href);
     for (const [key,val] of Object.entries(cfg)) url.searchParams.set(key,val);
     url.searchParams.delete('view');
     if (window.HimaBusiness) HimaBusiness.share(url);
-    copy(url.href);
-  };
+    return url;
+  }
+  $('copyLink').onclick = () => copy(shareURL().href);
   window.addEventListener(
     'keydown',
     (e) => {
@@ -1055,6 +1056,7 @@
     syncURL,
     fit,
     selectProfile,
+    shareURL,
     notice,
     cfg,
     resetSelection: () => choose(null),

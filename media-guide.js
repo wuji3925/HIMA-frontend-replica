@@ -5,12 +5,16 @@
   const {art, sizeText, project, shared, current, summary} = HimaArt;
   const sizes=window.HimaArtSizes;
   const names = {harmony:'HarmonyOS 7', ios:'iOS', android:'Android'};
-  const dialog = $('mediaGuide'), source = $('artSource').querySelector('img');
+  const dialog = $('mediaGuide');
+  let source = $('artSource').querySelector('img');
   const node = (tag, text) => {const el=document.createElement(tag);el.textContent=text;return el;};
   let selected, fit, local, sourceName, active, measureFrame, proof, example, report;
   const subjectFields = [...$('subjectFields').querySelectorAll('input')];
   let selecting = false, stroke, auditFrames=[];
-  const initialSet = new URL(location.href).searchParams.get('artSet');
+  const initial = new URL(location.href).searchParams;
+  const initialSet = initial.get('artSet');
+  let restore = initial.has('art') ? initial : null;
+  const matchesEntry=()=>restore && 'art.'+restore.get('art')===selected.id;
   function refresh() {
     if (measureFrame) return;
     measureFrame = requestAnimationFrame(()=>{
@@ -44,7 +48,7 @@
     if (local) URL.revokeObjectURL(local);
     local = null;
     $('artFile').value = '';
-    $('artLocalInfo').textContent = '只在当前页面预览，关闭后清除';
+    $('artLocalInfo').textContent = '本地图片仅在当前页面预览';
   }
   function show(rule) {
     clearLocal();
@@ -84,7 +88,9 @@
       budget.className='art-inventory';
       currentView.append(label,selector,node('small',''),budget);
       const banner = document.querySelector('#screen .banner-carousel');
-      const index = rule.id === 'art.discover' && matches[+banner?.dataset.slide] ? +banner.dataset.slide : 0;
+      const chosen = matchesEntry() && restore.has('artItem') ? +restore.get('artItem') : -1;
+      const index = matches[chosen] ? chosen :
+        rule.id === 'art.discover' && matches[+banner?.dataset.slide] ? +banner.dataset.slide : 0;
       selector.value = index;
       selector.onchange = () => {
         clearLocal();
@@ -135,33 +141,68 @@
     if (selected.count && url) load(url);
     else {
       sourceName=null;
+      restore=null;
       source.onload=source.onerror=null;
+      loadState('none');
+      syncTrial();
       source.removeAttribute('src');
       $('artPreviews').replaceChildren();
     }
+  }
+  function loadState(state) {
+    const busy=state==='loading', failed=state==='error';
+    const pending=$('artPending');
+    pending.hidden=!(busy||failed);
+    pending.dataset.kind=state;
+    pending.querySelector('span').textContent=failed?'示例图加载失败。可重试或使用本地图片。':busy?'正在读取新图片…':'';
+    $('artReload').hidden=!failed;
+    $('artTest').setAttribute('aria-busy',String(busy));
+    $('artTest').toggleAttribute('data-failed',failed);
+    $('artExportMarkdown').disabled=$('artExportJSON').disabled=busy;
+    $('artShare').hidden=state!=='ready'||!!local;
+    $('artManualLink').hidden=true;
+    $('artManualLink').value='';
   }
   function load(url) {
     setDrawing(false);
     subjectFields.forEach((field,i)=>field.value=i<2?20:60);
     proof=null;
     $('artOptimize').setAttribute('aria-pressed','false');
+    $('artAuditList').replaceChildren();
+    $('artPreviews').replaceChildren();
+    loadState('loading');
     sourceName=url;
-    source.onload = () => {
-      if (sourceName!==url || !source.naturalWidth) return;
+    clearTimeout(linkTimer);
+    // A new element per load avoids reporting the old naturalWidth while a
+    // slower replacement is downloading. A cancelled request cannot render.
+    source.onload=source.onerror=null;
+    const image=new Image();
+    image.alt=source.alt; image.draggable=false;
+    source.replaceWith(image);
+    source=image;
+    image.onload = () => {
+      if (source!==image || !image.naturalWidth || !dialog.open) return;
+      const params=matchesEntry()&&!local ? restore : null;
+      restore=null;
+      if (params) readTrial(params);
+      loadState('ready');
       buildComparison();
+      if (params?.get('artOpt')==='1' && selecting && $('artSet').value==='bundle')
+        $('artOptimize').setAttribute('aria-pressed','true');
       resizeSource();
       render();
     };
-    source.onerror=()=>{
-      $('artLocalInfo').textContent='图片无法解码，请换一张 JPEG、PNG 或 WebP。';
+    image.onerror=()=>{
+      if (image!==source || !dialog.open) return;
       if (local) {
-        URL.revokeObjectURL(local);
-        local=null;
+        clearLocal();
+        $('artLocalInfo').textContent='本地图片无法解码，已切回项目示例。';
         load(example?.asset||selected.sample);
-      }
+      } else loadState('error');
     };
-    source.src=url;
+    image.src=url;
   }
+  $('artReload').onclick=()=>load(example?.asset||selected.sample);
   // Placement scope is independent of the file being tested. All previews use
   // exactly the same source and the same protected rectangle, including imports.
   const bundleRoot=$('artBundle').querySelector('.art-targets');
@@ -416,7 +457,7 @@
   }
   function render() {
     const w=source.naturalWidth,h=source.naturalHeight;
-    if (!w || !h || !dialog.open) return;
+    if (!w || !h || !source.complete || !dialog.open) return;
     const automatic=$('artSet').value==='bundle' && selecting && $('artOptimize').getAttribute('aria-pressed')==='true';
     $('artFit').setAttribute('aria-pressed',!automatic && fit==='contain');
     $('artCrop').setAttribute('aria-pressed',!automatic && fit==='cover');
@@ -444,9 +485,79 @@
     Object.assign($('artSource').querySelector('b').style,{left:100*pos[0]+'%',top:100*pos[1]+'%'});
     $('artSafety').textContent='共同可见 '+union.percent+'%　·　'+w+' × '+h+' px';
     $('artRect').textContent='左 '+Math.round(x)+'，上 '+Math.round(y)+'，宽 '+Math.round(rw)+'，高 '+Math.round(rh)+' px';
+    $('artManualLink').hidden=true;
+    $('artManualLink').value='';
+    if (!local && $('artLocalInfo').textContent!=='本地图片无法解码，已切回项目示例。')
+      $('artLocalInfo').textContent='本地图片仅在当前页面预览';
+    clearTimeout(linkTimer);
+    if (!local) linkTimer=setTimeout(syncTrial,160);
     proof={rule:selected.id,reuse:bundle?.reuse,source:local?'本地试图 · 不含原图或文件名':'项目示例',fit,alignment:pos,frames:measured,
       plan:planFor(measured,w,h),shared:union,set:$('artSet').value,scope:$('artSampleNote').textContent+' 关键内容应落入共同可见区域。'};
   }
+  // Share only public catalog IDs, the current example index and crop geometry.
+  // Arbitrary source URLs and file contents cannot enter the trial via a link.
+  const trialKeys=['art','artSet','artItem','artUse','artFit','artScale','artPoint','artBox','artOpt'];
+  function readTrial(p) {
+    if (['cover','contain'].includes(p.get('artFit'))) fit=p.get('artFit');
+    if (['1','2','3'].includes(p.get('artScale'))) $('artScale').value=p.get('artScale');
+    const numbers=(key,n)=>{
+      const raw=p.get(key)?.split(',');
+      return raw?.length===n && raw.every(s=>/^\d{1,3}$/.test(s) && +s<=100) ? raw.map(Number) : null;
+    };
+    const point=numbers('artPoint',2), box=numbers('artBox',4);
+    if (point) [$('alignX').value,$('alignY').value]=point;
+    if (box && box[2] && box[3] && box[0]+box[2]<=100 && box[1]+box[3]<=100) {
+      subjectFields.forEach((field,i)=>field.value=box[i]);
+      setDrawing(true);
+    }
+    const ids=p.get('artUse')?.split(',').map(s=>'art.'+s);
+    if ($('artSet').value==='bundle' && ids?.length===3 && new Set(ids).size===3 &&
+        ids.every(id=>destinations.some(a=>a.id===id))) {
+      choices.forEach((choice,i)=>choice.value=ids[i]);
+      configureBundle();
+    }
+  }
+  function trialURL(url) {
+    const p=url.searchParams;
+    trialKeys.forEach(key=>p.delete(key));
+    if (!dialog.open || !selected) return url;
+    p.set('art',selected.id.slice(4));
+    if (!proof || local) return url;
+    p.set('artSet',proof.set);
+    const item=$('artCurrent').querySelector('select');
+    if (item?.options.length>1) p.set('artItem',item.value);
+    if (proof.set==='bundle') p.set('artUse',choices.map(c=>c.value.slice(4)).join(','));
+    p.set('artFit',fit);
+    p.set('artScale',$('artScale').value);
+    p.set('artPoint',[$('alignX').value,$('alignY').value].join(','));
+    if (proof.plan?.subject) {
+      const w=source.naturalWidth,h=source.naturalHeight;
+      p.set('artBox',proof.plan.subject.map((n,i)=>Math.round(n*100/(i%2?h:w))).join(','));
+    }
+    if (proof.reuse?.applied) p.set('artOpt','1');
+    return url;
+  }
+  let linkTimer;
+  function syncTrial() {
+    clearTimeout(linkTimer);
+    const url=trialURL(new URL(location.href));
+    if (url.href!==location.href) history.replaceState(history.state,'',url);
+  }
+  $('artShare').onclick=async()=>{
+    if (!proof || local) return;
+    syncTrial();
+    const link=trialURL(BenchHost.shareURL()).href;
+    try {
+      await navigator.clipboard.writeText(link);
+      $('artLocalInfo').textContent='已复制试排链接，包含示例图选择与裁切参数。';
+    } catch {
+      const field=$('artManualLink');
+      field.value=link;
+      field.hidden=false;
+      field.select();
+      $('artLocalInfo').textContent='请手动复制下方链接。';
+    }
+  };
   function open(id) {
     active=current();
     report=HimaArt.handoff();
@@ -551,6 +662,7 @@
       $('artLocalInfo').textContent='请选择 JPEG、PNG 或 WebP。';return;
     }
     clearLocal();
+    restore=null;
     local=URL.createObjectURL(file);
     $('artLocalInfo').textContent='本地试图中 · 文件只在此页内解码';
     load(local);
@@ -563,16 +675,14 @@
     source.removeAttribute('src');
     $('artPreviews').replaceChildren();
     clearLocal();
-    report=proof=null;
+    restore=report=proof=null;
+    syncTrial();
   });
   window.HimaArtGuide={refresh,open};
   refresh();
   const entry = new URL(location.href).searchParams.get('art');
   if (entry && art.some(r=>r.id==='art.'+entry)) {
     window.addEventListener('load',()=>requestAnimationFrame(()=>{if (!dialog.open) open('art.'+entry);}),{once:true});
-    dialog.addEventListener('close',()=>{
-      const link=new URL(location.href);link.searchParams.delete('art');link.searchParams.delete('artSet');
-      history.replaceState(history.state,'',link);
-    },{once:true});
+
   }
 })();

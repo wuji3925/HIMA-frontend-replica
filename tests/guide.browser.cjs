@@ -33,7 +33,8 @@ fs.mkdirSync(out,{recursive:true});
   };
   const photo=async id=>page.screenshot({path:out+'/'+engine+'-'+id+'.png',clip:await page.locator('#mediaGuide').boundingBox()});
   const guideReady=()=>page.waitForFunction(()=>document.querySelector('#mediaGuide').open &&
-    document.querySelector('#artSource img').naturalWidth && document.querySelectorAll('#artPreviews img').length>0);
+    document.querySelector('#artSource img').naturalWidth && document.querySelectorAll('#artPreviews img').length>0 &&
+    document.querySelector('#artTest').getAttribute('aria-busy')==='false');
   try{
     await load('page=discover&model=xt&os=harmony&art=discover');
     await guideReady();
@@ -125,7 +126,9 @@ fs.mkdirSync(out,{recursive:true});
     assert.equal(await page.locator('#alignX').inputValue(),'0');
     await page.setInputFiles('#artFile',{name:'sample-do-not-export.webp',mimeType:'image/webp',
       buffer:fs.readFileSync(path.join(__dirname,'..','assets/d19/wenjie.webp'))});
-    await page.waitForFunction(()=>document.querySelector('#artSource img').naturalWidth===342);
+    await guideReady();
+    assert.equal(await page.locator('#artSource img').evaluate(n=>n.naturalWidth),342);
+    assert.ok(await page.locator('#artShare').isHidden());
     const json=await save('artExportJSON','local-art.json');
     assert(!json.includes('sample-do-not-export')&&!json.includes('blob:'));
     const report=JSON.parse(json);
@@ -144,7 +147,10 @@ fs.mkdirSync(out,{recursive:true});
     await page.fill('#artSearch','');
     for (const key of Object.keys(recorded.rules)) {
       await click('#artList [data-art="'+key+'"]');
-      await page.waitForFunction(()=>document.querySelector('#artSource img').complete);
+      await guideReady();
+      assert.equal(await page.locator('#artList [aria-pressed=true]').getAttribute('data-art'),key);
+      assert.ok(await page.locator('#artPreviews img').evaluateAll(imgs=>
+        imgs.every(i=>i.src===document.querySelector('#artSource img').src)),key);
       await noOverflow();
       const rows=await page.locator('#artPreviews figure').count();
       assert.equal(rows,3,key);

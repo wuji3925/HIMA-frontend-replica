@@ -13,7 +13,7 @@
 #studio #materialForSelection {border:none;color:#164eab;background:#eef4ff;font-size:12px;
  width:100%;text-align:left;white-space:pre-line;line-height:1.8;margin:6px 0;padding:10px}
 #mediaGuide {
-  width:min(1020px,96vw);height:min(1240px,94dvh);padding:0;border:0;border-radius:22px;
+  width:min(1020px,96vw);height:min(1524px,94dvh);padding:0;border:0;border-radius:22px;
   color:#152440;background:#fff;box-shadow:0 24px 90px #071c3752;overflow:hidden;
   --accent:#195fdd;--line:#e0e7f0;margin:auto;font-size:13px
 }
@@ -77,7 +77,13 @@
 #mediaGuide .art-sliders input {accent-color:var(--accent);padding:0;flex:1;width:42px;border:0}
 .art-sliders output {min-width:33px}
 #mediaGuide #artReset {background:none;color:var(--accent);border:0;font-size:12px;padding:6px}
-#mediaGuide .art-local {justify-content:start;gap:10px}
+#mediaGuide .art-local {justify-content:start;gap:10px;flex-wrap:wrap}
+#mediaGuide #artManualLink {flex:1 0 100%;min-width:0;font:12px/1.5 monospace}
+#artPending {display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;
+  padding:24px 12px;border-radius:12px;font-size:13px;background:#f3f6fc;color:#445677;margin-top:12px}
+#artPending[data-kind="error"] {background:#fff6e9;color:#794920}
+#artTest[aria-busy=true]>:not(.art-local),#artTest[data-failed]>:not(.art-local) {display:none}
+#mediaGuide #artShare {background:#e2edff;color:var(--accent);border:0}
 #mediaGuide .art-local button {padding:5px 8px;font-size:12px}
 #mediaGuide #artFallback {margin:14px 0 19px}
 #artClients {margin:8px 0 12px}

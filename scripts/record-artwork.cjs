@@ -83,6 +83,8 @@ const contents=[
   '',
   '比例、像素、通栏上限和降级方式为 HIMA 项目建议。像素指母图宽高，逻辑单位指布局尺寸。示例截图切片只用于对照。正式交付应使用原始设计文件。运营无需按平台或屏幕分别制作同一幅图。',
   '',
+  '[打开已框选的轮播、活动卡和方卡](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?page=discover&os=harmony&model=xt&pose=0&art=discover&artSet=bundle&artItem=0&artUse=discover,event,product&artFit=cover&artBox=4,10,92,88&artOpt=1)。项目示例可复制试排链接，链接保留图序与裁切参数。本地图片在浏览器内处理，仅能导出数值。',
+  '',
   '## 每类组件需要几张',
   '',
   '点击组件名称进入指南。切换到「一图多用」，把同一张图代入三个实测位置。点「框选主体」后框住车身、标题和权益，优先调整对齐点。无法保留主体时只给冲突项留边，逐一检查叠加控件、圆角、深色和大字。需要强制铺满的车型海报，只有保不住主体时才考虑多 1 张横稿。',

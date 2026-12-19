@@ -21,7 +21,7 @@ const root = process.env.ROOT || 'http://127.0.0.1:4174/';
     await p.waitForTimeout(500);
     await p.screenshot({path:'docs/fold-stage.jpg',quality:91});
     await p.mouse.up();
-    await p.setViewportSize({width:1520,height:1430});
+    await p.setViewportSize({width:1520,height:1650});
     await p.goto(root+'os7.html?page=discover&os=harmony&model=xt&art=discover&artSet=bundle');
     await p.waitForFunction(()=>document.querySelector('#mediaGuide').open && document.querySelector('#artSource img').naturalWidth);
     await p.click('#artCrop');
@@ -32,6 +32,9 @@ const root = process.env.ROOT || 'http://127.0.0.1:4174/';
     await p.locator('#mediaGuide').evaluate(d=>d.querySelectorAll('*').forEach(e=>{if(e.scrollTop)e.scrollTop=0;}));
     await p.mouse.move(0,0);
     await p.waitForTimeout(300);
+    for (const id of ['#artDetail','#artList']) {
+      assert.ok(await p.locator(id).evaluate(el=>el.scrollHeight<=el.clientHeight),id+' clipped in the handoff image');
+    }
     await p.locator('#mediaGuide').screenshot({path:'docs/artwork.jpg',quality:91});
     assert.deepEqual(issues,[]);
   } finally { await browser.close(); }
