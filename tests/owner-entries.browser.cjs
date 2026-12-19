@@ -91,6 +91,7 @@ async function check(browser, file) {
       ['.car-caption', 'adsInfo'],
       ['.car-more img:first-child', 'showroom'],
       ['.car-more img:last-child', 'stationMap'],
+      ['.car-more .invite-card', 'invite'],
     ])
       await visit(s, id);
     for (const el of await page.locator('.control-rail button:not([hidden]),.climate button').all()) {

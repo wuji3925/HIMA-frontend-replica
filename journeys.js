@@ -76,12 +76,11 @@
   add(
     'alerts',
     '车辆状态',
-    (d) => (d.v.managed ? 1371 : 1400),
-    ({ v }) =>
-      statusTabs('alerts') +
-      (v.managed
-        ? card('<span class="warn">◆</span>　左前/右前/左后/右后胎压异常', '状态提醒')
-        : empty('该车没有对应的提醒样本')),
+    ({v}) => v.managed ? 'D19-E616' : v.default ? 'D19-E625' : 'D19-E639',
+    ({ v }) => statusTabs('alerts') + card(
+      (v.managed ? ['左前/右前/左后/右后胎压异常'] :
+        v.default ? ['车门未锁','右后车窗未关','左前胎压异常'] : ['右前车门未关'])
+        .map(label => '<div class="hs-alert">' + label + '</div>').join(''), '状态提醒'),
   );
   for (const [id, title] of [
     ['report', '行车报告'],
@@ -222,7 +221,7 @@
     (d) => (d.v.managed ? 1533 : 1469),
     ({ v }) =>
       pair(
-        `<div class="j-power"><strong>${v.charge ?? 0}<small>%</small></strong>未充电<br>请插入充电枪${art(v.managed ? 'power6' : 'power', '电池位置')}${btn('开始充电', 'offline')}</div>`,
+        `<div class="j-power"><strong>${v.charge ?? '--'}<small>%</small></strong>未充电<br>请插入充电枪${art(v.managed ? 'power6' : 'power', '电池位置')}${btn('开始充电', 'offline')}</div>`,
         card('<div class="capture-limit">' + svg('batteryLimit') + '充电上限' + (v.managed ? 0 : 100) + '%</div>' +
           '<div class="capture-scale">50%' + meter(100) + '100%</div><div class="capture-ticks"><span>日常</span><span>长途</span></div>') +
           card(
@@ -321,22 +320,13 @@
   add(
     'controls',
     '自定义控制',
-    1477,
+    d=>d.v.managed?'D19-E1000':1477,
     (d) =>
       card(
         tiles(
           d.rail.map((s, i) =>
             btn(
-              svg(
-                {
-                  ...extraControls,
-                  车锁: 'lock',
-                  后备箱: 'trunk',
-                  车窗: 'window',
-                  闪灯鸣笛: 'sound',
-                  前备箱: 'trunk',
-                }[s],
-              ) +
+              svg(railSymbol(s,d.v)) +
                 '<br>' +
                 s,
               'remove:' + i,
@@ -348,7 +338,7 @@
       ) +
       card(
         tiles(
-          d.all.filter((s) => !d.rail.includes(s)).map((s) => btn(svg(extraControls[s] || 'car') + '<br>' + s, 'append:' + s)),
+          d.all.filter((s) => !d.rail.includes(s)).map((s) => btn(svg(railSymbol(s,d.v)) + '<br>' + s, 'append:' + s)),
           3,
         ),
         '更多控制',
@@ -473,20 +463,31 @@
     1807,
     () => art('install', '下单购买、安装电表、带桩上门安装') + '<footer class="j-foot">' + btn('立即购买','stop','j-primary') + btn('扫码添加','stop') + '</footer>',
   );
-  const models = ['享界 V8', '智界 R7 2027款', '智界 R7 2026款'];
+  const models = himaTrialModels;
+  const posters = { 0:['drive','D19-E17'], 1:['drive-r7','D19-E21'], 3:['drive-new-m7','D19-E870'], 6:['drive-m6','D19-E875'] };
+  const poster = name => {
+    const i = models.indexOf(name);
+    if (!posters[i]) return card('<h3>' + name + '</h3>' +
+      ([2,7].includes(i) ? art('trial' + i, name) : '') + '<p>当前车型海报待采集</p>');
+    const switcher = [0,1,6].includes(i) ? '<div class="hs-poster-offer">' +
+      btn('一键预约', 'trialForm') + btn('获取最新购车优惠', 'notSampled') + '</div>' : '';
+    return '<div class="trial-art" data-model="' + i + '">' + art(posters[i][0], name) + switcher + '</div>';
+  };
   add(
     'drive',
     '预约试驾',
-    1841,
+    (d) => posters[models.indexOf(d.model)]?.[1] || 'D19-E17（仅表单，当前车型海报待采集）',
     (d) =>
       pair(
-        d.model === models[0] ? art('drive', '享界 V8') : card('<h3>' + d.model + '</h3>'),
-        card(
+        poster(d.model),
+        '<h2 class="trial-title">预约试驾</h2>' + card(
           row('车型', d.model, 'models') +
             row('门店', d.driveStore, 'nearby') +
             row('电话', input('手机', '请输入手机号', 'tel')),
         ),
-      ) + '<footer class="j-foot"><small>完成预约登记，抢先获取新车资讯</small>' + btn('一键预约', 'check', 'j-primary') + '</footer>',
+      ) + '<footer class="j-foot"><small>' + (d.model.startsWith('问界') ?
+        '提交申请后，将有专人联系确认试驾时间' : '完成预约登记，抢先获取新车资讯') +
+        '</small>' + btn('一键预约', 'check', 'j-primary') + '</footer>',
   );
   add('orders', '我的订单', 1437, () =>
     rows([
@@ -789,17 +790,25 @@
   const paths = installOwnerPaths({ add, btn, row, rows, card, tiles, foot, tabs, choice, art, empty, pair });
   const scenes = installOwnerScenes({ add, btn, card, tiles, row, rows, foot, choice, art, pair, shop, models });
   HimaOriginal.register(add);
+  add('shopCatalog','全部分类',HimaShopCatalog.evidence,HimaShopCatalog.render);
   Object.defineProperty(catalog, 'excerpt', { enumerable: false });
   const extraControls = {
     充电口: 'bolt',
     远程启动: 'power',
     近车启动: 'key',
-    遮阳帘: 'window',
+    遮阳帘: 'solarShade',
     立即备车: 'car',
-    空调: 'gear',
-    闪灯: 'bolt',
+    空调: 'fanWheel',
+    闪灯: 'markerLights',
     泊车代驾辅助: 'park',
   };
+  // D19-E1000..1004 and E1477 show different sets. Store edits per vehicle
+  // for this page session. A saved layout must never issue a vehicle command.
+  const railEdits = new WeakMap();
+  const railSymbol = (label,v) => ({
+    ...extraControls,车锁:v.managed?'lockClosed':'lock',后备箱:'trunk',车窗:'window',
+    闪灯鸣笛:'sound',前备箱:'trunk',远程启动:v.managed?'carStart':'power',近车启动:v.managed?'carStart':'key',
+  }[label] || 'car');
   const railItems = () => {
     const rail = screen.querySelector('.control-rail');
     if (rail && !rail.dataset.extra) {
@@ -818,13 +827,45 @@
             '</span></button>',
         );
     }
-    return [...screen.querySelectorAll('.control-rail .control')];
+    return rail ? [...rail.querySelectorAll('.control:not([data-edit-controls])')] : [];
   };
+  function controlsFor(v) {
+    const all=['车锁','后备箱','车窗','闪灯鸣笛',...(v.managed?[]:['前备箱']),...Object.keys(extraControls)]
+      .filter(label=>!v.managed||label!=='充电口');
+    const rail=railEdits.get(v) || all.filter(label=>!['空调','闪灯','泊车代驾辅助'].includes(label));
+    return {all,rail:rail.slice()};
+  }
+  function paintRail(v) {
+    const items=railItems(),root=items[0]?.parentElement;
+    if (!root || !v) return;
+    const {rail}=controlsFor(v);
+    const key=rail.join('/');
+    if (root.dataset.vehicle===OwnerRoutes.carId(v) && root.dataset.order===key) return;
+    root.dataset.order=key;
+    const arranged=items.map(btn=>[btn,rail.indexOf(btn.ariaLabel)])
+      .sort((a,b)=>(a[1]<0?Infinity:a[1])-(b[1]<0?Infinity:b[1]));
+    // Keep the DOM in visual order for keyboard and switch access.
+    for (const [el,index] of arranged) {
+      el.hidden=index<0;
+      el.style.order='';
+      const icon=railSymbol(el.ariaLabel,v);
+      if(el.dataset.symbol!==icon) {
+        el.querySelector('b').innerHTML=svg(icon);
+        el.dataset.symbol=icon;
+      }
+      root.append(el);
+    }
+    const edit=root.querySelector('[data-edit-controls]');
+    if(!v.managed) edit?.remove();
+    else if (edit) root.append(edit);
+    else root.insertAdjacentHTML('beforeend','<button class="control" data-edit-controls aria-label="更多" aria-haspopup="dialog"><b>'+svg('optionsGrid')+'</b><span>更多</span></button>');
+    if(root.dataset.vehicle!==OwnerRoutes.carId(v)) root.scrollLeft=0;
+    root.dataset.vehicle=OwnerRoutes.carId(v);
+  }
   // The standalone replica can mount its vehicle tab lazily. Populate its rail when it appears.
   new MutationObserver(railItems).observe(host, { childList: true, subtree: true });
-  railItems();
+  paintRail(garage[0]);
   function defaults(initial) {
-    const all = railItems().sort((a, b) => Number(a.style.order) - Number(b.style.order));
     return {
       v: [
         'report',
@@ -852,13 +893,12 @@
       kind: 0,
       period: 0,
       store: shop,
-      driveStore: '华为旗舰店 · 深圳华为坂田G区',
+      driveStore: '华为深圳天安云谷店',
       model: models[0],
       filter: '全部类型',
       plan: 1,
       privacy: 0,
-      all: all.map((b) => b.ariaLabel),
-      rail: all.filter((b) => !b.hidden).map((b) => b.ariaLabel),
+      ...controlsFor(garage[0]),
     };
   }
   function open(initial, context) {
@@ -866,6 +906,7 @@
     const d = context || defaults(initial);
     let id = initial;
     if (initial === 'choose') d.candidate = d.target || d.v;
+    if (initial === 'controls') Object.assign(d,controlsFor(d.v));
     const sheet = [
       ...paths.sheets,
       ...scenes.sheets,
@@ -884,6 +925,7 @@
     const node = HimaRoutes.preview(catalog[id].title, '');
     node.classList.add('journey');
     node.journeyState = d;
+    if (id==='controls') node.dataset.vehicle=OwnerRoutes.carId(d.v);
     if (sheet) {
       node.classList.add('j-sheet');
       node.addEventListener('click', (e) => {
@@ -897,16 +939,11 @@
       const saved = [...node.querySelectorAll('input')].map((e) => [e.value, e.checked]);
       const switched = node.dataset.journey && node.dataset.journey !== id;
       node.dataset.journey = id;
-      node.dataset.evidence =
-        'r07 · E' +
-        (typeof item.ref === 'function' ? item.ref(d) : item.ref) +
-        '　' +
-        item.title +
-        ((typeof item.ref === 'function' ? item.ref(d) : item.ref) < 1365
-          ? ' · r02/r03 历史截图'
-          : ' · r06 操作记录') +
+      const ref = typeof item.ref === 'function' ? item.ref(d) : item.ref;
+      node.dataset.evidence = (typeof ref === 'string' && ref.startsWith('D19-')
+        ? ref + '　' + item.title + ' · 12 月 19 日截图'
+        : 'r07 · E' + ref + '　' + item.title + (ref < 1365 ? ' · r02/r03 历史截图' : ' · r06 操作记录')) +
         ([
-          'billSummary',
           'noHistory',
           'mallDetail',
           'rateOnly',
@@ -959,7 +996,18 @@
       if (id === 'stationDC' && d.stationIndex === 1) node.dataset.evidence = 'E1869 万科城站概况 · 直流空态无对应截图';
       if (id === 'date' && d.day === 15 && d.slot) node.dataset.evidence = 'E1418 仅有未选时段 · 选中效果为本地模拟';
       const [body, footer] = item.render(d).split('<footer');
-      const heading = sheet
+      const heading = id === 'nearby'
+        ? '<div class="j-heading hs-store-head">' +
+          btn(svg('chevron'), 'back', 'hs-return').replace('<button ', '<button aria-label="返回" ') +
+          '<h3>' + (d.provinces ? '所有门店' : '附近门店') + '</h3>' +
+          (d.provinces ? '' : btn('所有门店' + svg('chevron'), 'allStores')) + '</div>'
+        : id === 'models'
+        ? '<div class="j-heading hs-head"><button type="button" class="hs-grip"></button>' +
+          btn(svg('chevron'), 'back', 'hs-return').replace('<button ', '<button aria-label="返回" ') +
+          '<h3>' + item.title + '</h3></div>'
+        : ['storeBrand','storeType'].includes(id)
+        ? '<div class="j-heading"><h3>' + item.title + '</h3></div>'
+        : sheet
         ? '<div class="j-heading"><h3>' + item.title + '</h3>' + (['rescue','sorting','parking','feedbackSave','services','choose'].includes(id) ? '' : btn('关闭', 'back')) + '</div>'
         : '';
       node.insertAdjacentHTML(
@@ -1007,6 +1055,7 @@
         grip.onpointerup = grip.onpointercancel = release;
         grip.onclick = (e) => { if (e.detail) e.stopPropagation(); };
       }
+      if (id==='shopCatalog') HimaShopCatalog.mount(node, d, draw);
       paths.mount(node, d, id);
       scenes.mount(node, d, id);
       HimaOriginal.mount(node, d, id);
@@ -1095,7 +1144,8 @@
       if (
         e.pointerType !== 'mouse' ||
         e.button !== 0 ||
-        e.target.closest('.cp-map,.cp-grab,.j-heading,input,textarea,select,[data-reorder]')
+        e.target.closest('.cp-map,.cp-grab,.j-heading,input,textarea,select,[data-reorder]') ||
+        (id === 'models' && !e.target.closest('.hs-series'))
       )
         return;
       const sc = e.target.closest('.cp-results,.cp-chips,.o-tabs,.hs-series,.j-flow');
@@ -1166,6 +1216,15 @@
           return history.back();
         case 'stay':
           return;
+        case 'trialForm': {
+          const flow = node.querySelector('.j-flow');
+          const input = flow.querySelector('[type=tel]');
+          input?.focus({preventScroll:true});
+          if (input && node.querySelector('.trial-title').offsetHeight === 0)
+            flow.scrollTo({top:flow.scrollHeight,behavior:document.body.dataset.motion === 'reduce' ||
+              matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth'});
+          return;
+        }
 
         case 'show':
           if (id === 'legacy' && i !== 3) return open('showroom', { ...d, show: i });
@@ -1205,7 +1264,7 @@
           if (action === 'model') d.model = models[i];
           else if (action === 'confirmCar') d.target = d.candidate;
           else if (['drive', 'nearby'].includes(parent.dataset.journey))
-            d.driveStore = b.querySelector('span').textContent;
+            d.driveStore = id === 'nearby' || aitoStores(d) ? trialStores[i] : b.querySelector('span').textContent;
           else if (i === 0) d.store = shop;
           else return notify('该体验中心没有维保排期样本');
           if (parent.dataset.journey === 'nearby' && screen.querySelector('[data-journey=drive]')) {
@@ -1236,11 +1295,8 @@
           d.rail.push(val);
           break;
         case 'save':
-          for (const el of railItems()) {
-            const pos = d.rail.indexOf(el.ariaLabel);
-            el.hidden = pos < 0;
-            el.style.order = pos;
-          }
+          railEdits.set(d.v,d.rail.slice());
+          paintRail(d.v);
           return history.back();
         case 'check': {
           const name = node.querySelector('input[type=text]'),
@@ -1253,6 +1309,7 @@
             phone.focus();
             return notify('请输入正确的手机号');
           }
+          node.querySelector('.j-message')?.remove();
           if (window.HimaIntegration) return HimaReplica.actions.reserve(d, id, kinds[d.kind]);
           return notify('本地校验通过，未提交预约');
         }
@@ -1336,15 +1393,16 @@
     '.store,.section-title:has(+ .store) .more': 'stores',
     '.charge-pill': 'stationMap',
     '.car-caption': 'adsInfo',
-    '.car-more img:first-child': 'showroom',
-    '.car-more img:nth-child(2)': 'stationMap',
+    '.car-more > img:first-child': 'showroom',
+    '.car-more .invite-card': 'invite',
+    '.car-more > img:last-child': 'stationMap',
     '.collection-actions button:first-child': 'drive',
     '.collection-actions button:last-child': 'showroom',
-    '.activity:first-child button': 'event',
+    '.activity:nth-child(2) button': 'event',
     '.topic-list button:first-child': 'topic',
   };
   const statics =
-    '.profile-top,.plaza-image,.charging-card>img,.car-more img,.door-pill,.range,.info-stack section,.climate header span,.maintenance>div:first-child,.car-caption,.store strong';
+    '.profile-top,.plaza-image,.charging-card>img,.car-more>img,.door-pill,.range,.info-stack section,.climate header span,.maintenance>div:first-child,.car-caption,.store strong';
   function bind() {
     host.querySelectorAll(statics).forEach((el) => {
       if (el.getAttribute('role') !== 'link') {
@@ -1384,7 +1442,7 @@
   host.addEventListener('pointerdown', (e) => {
     startX = e.clientX;
     startY = e.clientY;
-    const target = e.target.closest('.control-rail .control');
+    const target = e.target.closest('.control-rail .control:not([data-edit-controls])');
     if (target)
       timer = setTimeout(() => {
         // The sheet takes over pointerup. End both scroll gestures before making the page inert.
@@ -1411,6 +1469,11 @@
           '.settings-item,.service-grid button,.charging-actions button,.shortcuts button,.quick-action,.brand-cards button',
         );
       const name = button?.querySelector('strong,span')?.firstChild?.textContent || button?.textContent.trim();
+      if (el.closest('[data-edit-controls]')) {
+        e.stopImmediatePropagation();
+        open('controls');
+        return;
+      }
       const offline = el.closest('.climate button,.control-rail .control');
       const id =
         el.closest('.mine-page') && name === '预约试驾'
@@ -1441,7 +1504,7 @@
     reportMonth: 'M6 行车月报',
     stats: 'M6 充电周报',
     statsMonth: 'M6 充电月报',
-    alerts: 'M6 状态提醒',
+    alerts: '状态提醒',
     contact: '预约联系人',
     seat: '座椅',
     tires: '胎压',
@@ -1451,6 +1514,7 @@
     appointments: '我的预约',
     nearStation: '金园站详情',
     station: '万科城站详情',
+    storage: '记录仪存储空间',
     arrow: '动态箭头寻车',
     noticeDetail: '积分公告与评论',
     post: '话题正文',
@@ -1461,7 +1525,7 @@
     compare: '参数对比',
     drive: '预约试驾表单',
   };
-  window.Journeys = { open, catalog, defaults, labelsById };
+  window.Journeys = { open, catalog, defaults, labelsById, paintRail };
   if (window.HimaBench) {
     HimaBench.start();
     return;
@@ -1494,9 +1558,11 @@
         if (match) node.querySelector('[data-go="locate:' + match[1] + '"]').click();
         if (params.get('stateId')?.endsWith('list')) node.querySelector('.cp-grab').click();
       }
-      if (sample === 'comments') {
+      if (sample === 'comments' || (sample==='storage' && variant==='discussion')) {
         Promise.all([...node.querySelectorAll('img')].map((img) => img.decode().catch(() => {}))).then(() => {
-          if (node.isConnected && !node.hidden) node.querySelector('[data-comments]').click();
+          if (!node.isConnected || node.hidden) return;
+          if (sample==='storage') node.openCapturedDiscussion?.();
+          else node.querySelector('[data-comments]').click();
         });
       }
     });

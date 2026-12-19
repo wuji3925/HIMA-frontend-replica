@@ -1,6 +1,6 @@
 // Layout and copy from DET-01 and r07. Only illustrations and media come from image crops.
 window.HimaOriginal = (() => {
-  const src = (name) => './assets/original/' + name + '.webp';
+  const src = (name) => String(name).startsWith('storage-') ? d19(name) : './assets/original/' + name + '.webp';
   const image = (name, alt = '') => '<img src="' + src(name) + '" alt="' + alt + '" draggable="false">';
   const button = (go, content, cls = '') =>
     '<button class="' + cls + '" data-go="' + go + '">' + content + '</button>';
@@ -31,7 +31,27 @@ window.HimaOriginal = (() => {
     ['依韵', 'R7', '收天麦K哥', '15:42', '广东', 0],
     ['小夏', 'M9', '还没付款积分没了', '15:22', '山东', 4],
   ];
+  // D19-E216..218 show two threads. Keep the counts from that capture,
+  // and expose only the replies present in the reference.
+  function storageComments() {
+    const nested = (photo,name,tag,text,time) =>
+      '<div class="o-thread">' + (photo?image('storage-'+photo):'<i aria-hidden="true"></i>') +
+      '<div><div>'+name+' '+badge(tag)+'</div><p>'+text+'</p><small>'+time+'</small></div></div>';
+    const top = (photo,name,likes,copy,content,time,replies,total) =>
+      '<div class="o-reply">'+image('storage-'+photo)+'<div><div class="o-by">'+name+badge('M7')+
+      '<button data-like aria-label="点赞评论" aria-pressed="false">'+svg('thumb')+'<span>'+likes+'</span></button></div>'+
+      '<p>'+copy+'</p>'+content+'<small>'+time+'</small>'+replies+
+      button('stop','查看全部'+total+'条回复','o-all-replies')+'</div></div>';
+    return '<section class="o-comments"><h2>评论（261）</h2>' +
+      top('ml','ML',7,'直接买高性能固态u盘 300来块钱','','19分钟前　江苏',
+        nested('reply','刘体育','M7','回复 <em>ML</em>：谢谢你了！固态u盘品牌是什么？内存是多少的？','20分钟前　江苏'),19) +
+      top('rex','Rex',5,'10多年前电脑拆下来的机械硬盘，嘎嘎好用。',image('storage-drive','U盘数据管理'),'昨天 16:01　云南',
+        nested(null,'车友','M8','确定能用U盘吗？','2小时前　广东')+
+        nested('rex','Rex','M7','回复 <em>ProundofChina</em>：如何利用闲置的机械硬盘或者固态硬盘（条件允许就固态吧…','8小时前　云南'),27)+
+      '</section>';
+  }
   function comments(key) {
+    if (key === 'storage') return storageComments();
     let rows = '';
     if (key === 'noticeDetail')
       rows = sampleComments
@@ -60,6 +80,25 @@ window.HimaOriginal = (() => {
     return '<section class="o-comments"><h2>评论</h2>' + rows + '</section>';
   }
   const articles = {
+    storage: {
+      ref:'D19-E214', hero:'storage-cover',
+      title:'行车记录仪录像总被覆盖？存储空间现在可以自己分配了',
+      summary:'国庆OTA上线的这个功能，可能你还没用上',
+      by:['官方产品经理','storage-author'], counts:[102,214,261],
+      body:()=>'<div class="o-copy">'+
+        '<p>之前不少车友反馈：<strong>行车记录仪视频没几天就被覆盖，想看视频时却找不到了。</strong></p>'+
+        '<p>这个问题在国庆OTA中已经有了解决办法。具备哨兵模式功能的问界、享界、尚界、尊界全系车型及智界V9，现在都支持<strong>自定义哨兵存储空间</strong>，可以在总存储容量的4%～42%之间自由滑动分配，<strong>剩下的空间留给行车记录仪。</strong></p>'+
+        '<p>💡<strong>设置路径：</strong> 行车记录仪&gt;设置&gt;哨兵录像&gt;哨兵储存空间上限</p>'+
+        '<p>按你的用车习惯，可以这样调：</p>'+
+        '<p><strong>1️⃣ 通勤多、常跑长途：把滑块往左拉</strong><br>哨兵空间调小，给行车记录仪留出更多容量，长途路上的画面能保存得更完整。</p>'+
+        image('storage-setting','哨兵储存空间上限 · 向左调小')+
+        '<p><strong>2️⃣ 常停商超地库、路边长停：把滑块往右拉</strong><br>哨兵空间调大，停车期间的录像能保留更久，不容易被新视频覆盖。</p>'+
+        '<div class="o-storage-figure">'+image('storage-alternate','哨兵储存空间上限 · 向右调大')+image('storage-controls')+'</div>'+
+        '<small>备注：<br>1. 具体可用绝对容量随所插存储卡/U盘规格不同而有所差异。<br>2. 调整存储空间比例时，建议提前备份重要视频，避免因分区重新分配导致旧记录被覆盖。<br>3. 本文配图为车机界面功能示意，具体设置路径及界面显示请以实车版本为准。<br>4. 图中部分内容含AI辅助生成。</small>'+
+        '<h3>欢迎在评论区晒出你的“分配比例”！</h3>'+image('storage-feedback','感谢车友们的宝贵反馈')+
+        button('stop','【延伸阅读】OTA之后，行车记录仪变清晰了','o-read-more')+
+        '<div><span class="o-tag">#我的存储空间我做主</span></div><small class="o-time">12/16 17:01　广东　3.9w 次浏览</small></div>',
+    },
     arrow: {
       ref: 0,
       hero: 'arrow',
@@ -151,8 +190,8 @@ window.HimaOriginal = (() => {
       (summary ? '<div class="o-deck">' + summary + '</div>' : '') +
       (by ? author(...by) : '<div class="o-author">' + escape(d.excerpt.user) + '</div>') +
       body(d) +
-      comments(key) +
-      '</section></div><footer class="o-footer"><div class="replica-article-actions"><button class="replica-write">写评论...</button>' +
+      (['storage','noticeDetail'].includes(key) ? '</section>' + comments(key) : comments(key) + '</section>') +
+      '</div><footer class="o-footer"><div class="replica-article-actions"><button class="replica-write">写评论...</button>' +
       actions +
       '</div></footer>'
     );
@@ -163,7 +202,7 @@ window.HimaOriginal = (() => {
     const update = () =>
       node.classList.toggle(
         'o-overlay',
-        !!cover && sc.scrollTop < cover.offsetHeight - node.querySelector('header').offsetHeight - 12,
+        !node.hasAttribute('data-reader-inset') && !!cover && sc.scrollTop < cover.offsetHeight - node.querySelector('header').offsetHeight - 12,
       );
     sc.onscroll = update;
     update();
@@ -180,8 +219,98 @@ window.HimaOriginal = (() => {
           }
         }),
     );
+    const tracked = ['storage','noticeDetail'].includes(node.dataset.journey);
+    const markComments = on => {
+      if (!tracked || node.hidden || !node.isConnected || Boolean(node.dataset.comments)===on) return;
+      if (on) node.dataset.comments='true';
+      else delete node.dataset.comments;
+      if (window.HimaBench?.ready && !window.HimaFold?.preparing && !HimaBench.snapshot()?.locked)
+        HimaBench.explain(node,BenchHost.layout(),BenchHost.cfg,BenchHost.registry());
+    };
+    if (tracked) {
+      const comments = sc.querySelector('.o-comments');
+      comments.setAttribute('aria-label','文章评论');
+      comments.tabIndex = -1;
+      const split = () => node.hasAttribute('data-split-reader');
+      const header = node.querySelector('header');
+      const top = (el,view) => {
+        const r = view.getBoundingClientRect();
+        return r.width ? (el.getBoundingClientRect().top-r.top)*view.clientWidth/r.width : 0;
+      };
+      let lastArticle, lastReplies, timer;
+      // Use a visible paragraph or reply, not an old scroll percentage. The
+      // two panels have quite different lengths when the phone unfolds.
+      function save(view,selector,inset) {
+        const item = [...sc.querySelectorAll(selector)].find(el => {
+          const y=top(el,view);
+          return el.offsetWidth && y+el.offsetHeight>inset && y<view.clientHeight;
+        });
+        if (item) return {item,offset:top(item,view)-inset};
+      }
+      node.saveReaderPosition = () => {
+        if (!sc.clientWidth) return;
+        if (split() || !node.dataset.comments)
+          lastArticle = sc.scrollTop < 1 ? null : save(sc,'.o-cover,.o-paper h1,.o-copy > *, .o-paper > p',header.offsetHeight);
+        if (split() || node.dataset.comments)
+          lastReplies = save(split()?comments:sc,'.o-comments h2,.o-comments > .o-reply,.o-comments > [data-local-comment]',split()?0:header.offsetHeight);
+      };
+      function restore(view,position,inset) {
+        if (position?.item.isConnected)
+          view.scrollTop += top(position.item,view)-position.offset-inset;
+      }
+      node.setReaderSplit = (on,resize=false) => {
+        const inset = on || sc.clientWidth > (cover?.offsetWidth || sc.clientWidth) + 1;
+        if (split()===on && !resize && node.hasAttribute('data-reader-inset')===inset) return;
+        node.toggleAttribute('data-reader-inset',inset);
+        clearTimeout(timer);
+        node.toggleAttribute('data-split-reader',on);
+        comments.tabIndex = on ? 0 : -1;
+        if (on || !node.dataset.comments) {
+          if (lastArticle) restore(sc,lastArticle,header.offsetHeight);
+          else sc.scrollTop=0;
+        }
+        if (on) restore(comments,lastReplies,0);
+        else if (node.dataset.comments) {
+          if (lastReplies) restore(sc,lastReplies,header.offsetHeight);
+          else sc.scrollTop += top(comments,sc)-header.offsetHeight;
+        }
+        update();
+      };
+      // This saved state is the first nested discussion in D19-E217.
+      // Tapping the footer still starts at the comment heading.
+      node.openCapturedDiscussion = () => {
+        if (!node.isConnected || node.hidden) return;
+        markComments(true);
+        const reply=comments.querySelector('.o-reply > div > small');
+        if (!reply) return;
+        const view=split()?comments:sc;
+        view.scrollTop+=top(reply,view)-(split()?12:header.offsetHeight+2);
+        node.saveReaderPosition();
+        update();
+      };
+      const choose = e => {
+        if (split()) markComments(comments.contains(e.target));
+      };
+      for(const event of ['pointerdown','focusin','wheel'])
+        sc.addEventListener(event,choose,{passive:true});
+      sc.addEventListener('scroll',()=>{
+        clearTimeout(timer);
+        timer=setTimeout(()=>{
+          if(split() || node.hidden || !node.isConnected || !sc.clientHeight || window.HimaFold?.preparing) return;
+          const r=sc.getBoundingClientRect(), heading=sc.querySelector('.o-comments').getBoundingClientRect();
+          markComments(sc.scrollTop>1 && heading.top<=r.y+r.height*.55);
+        },160);
+      },{passive:true});
+    }
     node.querySelector('[data-comments]').onclick = () => {
-      const section = sc.querySelector('.o-reply') || sc.querySelector('.o-comments');
+      markComments(true);
+      if (node.hasAttribute('data-split-reader')) {
+        const replies = sc.querySelector('.o-comments');
+        replies.scrollTop=0;
+        replies.focus({preventScroll:true});
+        return;
+      }
+      const section = (node.dataset.journey!=='storage' && sc.querySelector('.o-reply')) || sc.querySelector('.o-comments');
       const y = section.getBoundingClientRect().top - sc.getBoundingClientRect().top;
       sc.scrollBy({
         top:
@@ -565,13 +694,14 @@ window.HimaOriginal = (() => {
       : id === 'announcements'
         ? 1721
         : articles[id]?.hero;
-    if (sky && sky !== 1744) node.style.setProperty('--status-art', 'url(' + src('status-' + sky) + ')');
+    if (sky && sky !== 1744 && id!=='storage') node.style.setProperty('--status-art', 'url(' + src('status-' + sky) + ')');
     if (articles[id] || id === 'announcements' || isShow || id === 'm8Detail') {
       if (!head.querySelector('[aria-label=分享]')) head.insertAdjacentHTML('beforeend', share);
     } else if (['edition', 'config'].includes(id) && !head.querySelector('[aria-label=关闭]'))
       head.insertAdjacentHTML('beforeend', '<button aria-label="关闭" data-go="back">×</button>');
     if (id === 'config' || id === 'price')
       node.dataset.evidence = 'r07 · E1986 / 1988 / 1991 / 1993 / 1997 / 2002　M8 部分外观、轮毂和价格明细';
+    if (id === 'storage') node.dataset.evidence='D19-E213 → E214–216 正文 → E217–218 评论节选，未收录的回复不展开';
     if (id === 'arrow') node.dataset.evidence = 'DET-01_01_article · 详情首屏及 UI 层级，未采集评论正文';
     if (id === 'excerpt') node.dataset.evidence = '仅有发现页卡片，未采集文章详情';
     if (id === 'noticeDetail') node.dataset.evidence = 'r07 · E1723 / E1724 / E1726　积分公告、图文节选与评论';

@@ -1,6 +1,7 @@
 // Publish only verified page/state keys. Local screenshots, forms and device traces stay outside Pages.
 const fs = require('node:fs'),
   assert = require('node:assert/strict');
+const windows = require('../tests/review-windows.cjs');
 const dir = process.env.OUT || 'output/playwright/owner20';
 const read = (engine, name) => JSON.parse(fs.readFileSync(dir + '/' + engine + '-' + name + '.json', 'utf8'));
 const engines = ['chromium', 'webkit'];
@@ -34,7 +35,7 @@ for (const engine of engines) {
         group.some((r) => r.model === 'fold7' && r.fold === 'book'),
     );
     assert(group.some((r) => r.big) && group.some((r) => r.split === 2));
-    assert.equal(group.length, 29, key);
+    assert.equal(group.length, windows.length, key);
   }
   count[engine] = rows.length;
 }
@@ -52,7 +53,7 @@ const routes = new Map(read('chromium', 'routes').rows.map((row) => [row.key, ro
 const coverage = [
   '# 鸿蒙智行页面与状态验收台账',
   '',
-  '[三端研发验收台](https://wuji3925.github.io/HIMA-frontend-replica/os7.html) · [检查方法和原生待验项](./ADAPTIVE.md) · [逐页复核与证据缺口](./FIDELITY_24.md)',
+  '[三端研发验收台](https://wuji3925.github.io/HIMA-frontend-replica/os7.html) · [检查方法和原生待验项](./ADAPTIVE.md) · [12 月 19 日对照与配图规则](./FOLD_ADAPTATION.md) · [上版复核](./FIDELITY_24.md)',
   '',
   data.date +
     ' · ' +
@@ -61,7 +62,7 @@ const coverage = [
     keys.length +
     ' 个可定位状态。点击名称打开适配预览，点击「复刻」打开原版。',
   '',
-  'Chromium、WebKit 已分别检查每个状态的路由和 29 组网页窗口。鸿蒙、iOS、Android 的适配均为项目建议，三端原生均未验。缺状态表示仍需核实其他状态，缺流程表示尚无完整的入口证据。相关截图仅作相邻状态参考。',
+  'Chromium、WebKit 已分别检查每个状态的路由和 ' + windows.length + ' 组网页窗口。鸿蒙、iOS、Android 的适配均为项目建议，三端原生均未验。缺状态表示仍需核实其他状态，缺流程表示尚无完整的入口证据。相关截图仅作相邻状态参考。',
   '',
 ];
 const prefix = 'https://wuji3925.github.io/HIMA-frontend-replica/';

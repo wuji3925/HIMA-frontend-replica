@@ -15,6 +15,8 @@ window.HimaDelivery = (() => {
       navigation: HimaLayout.sources.iosTabs,
       typography: 'https://developer.apple.com/design/human-interface-guidelines/typography',
       safe: 'https://developer.apple.com/documentation/uikit/uiview/safeareainsets',
+      transparency: 'https://developer.apple.com/documentation/swiftui/environmentvalues/accessibilityreducetransparency',
+      glass: 'https://developer.apple.com/videos/play/wwdc2025/219/',
       motion: 'https://developer.apple.com/documentation/swiftui/environmentvalues/accessibilityreducemotion',
     },
     android: {
@@ -38,7 +40,7 @@ window.HimaDelivery = (() => {
   };
   const checks = {
     harmony: '核对 SDK 版本、系统能力与实际避让区。检查标题返回栈、底部页签切换、面板关闭及材质关闭后的可读性。',
-    ios: '读取 safeAreaInsets，切换 Dynamic Type、减少动态效果及键盘。复核返回手势、焦点、选中项和正文换行。',
+    ios: '读取 safeAreaInsets，切换 Dynamic Type、减少动态效果及键盘。导航和操作层优先系统 Liquid Glass，accessibilityReduceTransparency 开启时自绘表面使用实底。复核返回手势、焦点、选中项和正文换行。',
     android:
       '按实际应用窗口获取 WindowSizeClass，分别检查 WindowInsets.systemBars / ime、FoldingFeature 遮挡与分隔、预测返回取消及完成。',
   };
@@ -87,6 +89,7 @@ window.HimaDelivery = (() => {
         title: r.title,
         role: r.role,
         active,
+        artwork: [...new Set(matches.map(m => m.artwork?.id).filter(Boolean))],
         basis: '组件映射、业务断点与交互为项目建议，官方链接用于核对平台能力',
         evidence: active ? snapshot.evidence : null,
         trigger: r.selector + (scoped ? ' · ' + layout.condition : ''),
@@ -116,7 +119,7 @@ window.HimaDelivery = (() => {
         steps: ['打开对应组件，记录应用窗口、分区和可见范围', r.accept, '切换姿态并返回，核对遮挡和状态保留'],
       };
     });
-    return { scope: page || snapshot.page, rules, officialReferences: platforms, nativePending: checks, other };
+    return { scope: page || snapshot.page, artwork: HimaArt.handoff(), rules, officialReferences: platforms, nativePending: checks, other };
   }
   function markdown(d) {
     const link = (url) =>
@@ -127,6 +130,7 @@ window.HimaDelivery = (() => {
       d.preview + '。本文件描述目标适配，原版为对照。',
       d.platform + ' · ' + d.model + ' · ' + d.unit + ' · ' + d.nav,
       '证据 ' + d.evidence + '。' + (d.record?.entry || '入口待核') + '。' + (d.record?.gaps.join(' / ') || ''),
+      '材质 ' + d.material + ' · ' + d.light + '。透明度偏好 ' + d.transparency + '，动态效果 ' + d.motion + '。',
       '## 测量输入',
       ...['appWindow', 'systemInsets', 'foldFeatures', 'activePane', 'contentBounds', 'platform', 'paneClass'].map(
         (k) => '- ' + k + '  ' + JSON.stringify(L[k]),
@@ -145,6 +149,7 @@ window.HimaDelivery = (() => {
             ...(d.changes || []).map((c) => '- ' + c.name + '  ' + c.from.join(' / ') + ' → ' + c.to.join(' / ')),
           ]
         : []),
+      ...HimaArt.markdown(d.artwork),
       '## 原生待验与补充路径',
       ...Object.entries({ ...checks, ...other }).map(([k, v]) => '- ' + k + ' · ' + v),
       '## 官方资料（平台能力依据，不规定 HIMA 断点）',
@@ -157,6 +162,7 @@ window.HimaDelivery = (() => {
         '触发  `' + r.trigger + '`',
         '口径  ' + r.measurement + ' ' + r.bounds.map((b) => b.width + ' × ' + b.height).join(' / '),
         '项目策略  ' + r.result,
+        r.artwork?.length ? '配图规则  ' + r.artwork.join(' / ') : '',
         '原因  ' + r.why,
         ...Object.entries(r.api).map(([k, v]) => '- ' + k + ' · ' + v),
         r.support ? r.support.capability + r.support.material : '',

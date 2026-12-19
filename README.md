@@ -4,6 +4,16 @@
 
 在验收台的复刻页面直接操作，切换「原版 / 目标适配」或设备后可继续同一任务。试试从服务页点「去预约」，选择项目和排期，在联系人页切端填写，再去我的订单查看或取消。所有交易、车控和预约仅在本机演示。[验收路径及证据边界](./ADAPTIVE.md) · [页面台账](./APP_COVERAGE.md)
 
+## 2026-12-20 三端布局与配图
+
+[折叠与三端实现](./FOLD_ADAPTATION.md) · [26 类组件配图清单](./ARTWORK.md) · [试排一张图](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?page=discover&os=harmony&model=xt&art=discover&artSet=bundle) · [M6 快捷控制](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?page=car&vehicle=m6&model=xt&pose=2) · [充电补能分类](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?page=select&sample=shopCatalog&stateId=energy&os=android&model=fold7)
+
+拖动画布下方滑杆预览折叠、展开，在同一页面切换系统。点击尺寸旁的放大按钮体验操作，按 Esc 返回。打开组件配图指南，可把同一张图投到三个组件，逐窗口检查裁切和出图像素。三端适配均为网页原型，原生材质、真实折叠铰链和手势时间线需在设备上复验。
+
+![验收台 · 折叠交互](./docs/fold-stage.jpg)
+
+## 发布与历史
+
 GitHub Pages 自动发布推送到 `main` 的提交。各入口共用仓库根目录，新增依赖和素材随页面一并提交。
 
 2026-11-25 爱车首页已按账号、实名车辆和购车订单切换。可打开独立示例，比较不同订单的排序、选中和重进恢复。[体验车辆与购车订单切换](replica.html?page=car&scenario=garage&route=garage-list)

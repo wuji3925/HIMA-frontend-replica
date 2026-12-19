@@ -19,6 +19,14 @@
     {id:'seat',title:'鸿蒙智行儿童安全座椅',price:2899,thumb:media('seat-thumb'),gallery:[media('seat-thumb')],category:'儿童呵护',skus:['默认款'],fit:'以商品适配范围为准'},
     {id:'cooler',title:'便携移动冰箱',price:908,thumb:media('cooler-thumb'),gallery:[media('cooler-thumb')],category:'户外出行',skus:['默认款'],fit:'全系车型'},
   ];
+  for (const featured of [...featuredProducts,...shelfProducts]) {
+    const id=featured.id==='charging-gun'?'gun':featured.id;
+    const existing=products.find(p=>p.id===id);
+    if(existing) {
+      existing.thumb=featured.thumb;
+      if(featured.gallery) { existing.gallery=featured.gallery; existing.skus=[featured.sku]; }
+    } else products.push({...featured,id,fit:featured.fit||'以当前规格为准',price:Number(featured.price),skus:[featured.sku]});
+  }
   if (bench) {
     products.push({...products.find(x=>x.id==='ads'),id:'ads-year',price:4999,skus:['按年']});
     const extra=HimaMedia.byId('sunshade');

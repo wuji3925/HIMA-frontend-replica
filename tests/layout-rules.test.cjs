@@ -16,6 +16,11 @@ for (const [w, h, mode] of [
 ]) {
   assert.equal(layout(w, h).mode, mode);
 }
+for (const width of [599,600,601]) for (const height of [319,320,321]) {
+  const pane = layout(width,height);
+  assert.equal(pane.shortPane, width < 600 && height < 320);
+  if (pane.shortPane) assert.equal(pane.products,1);
+}
 assert.equal(layout(600, 520, { safe: true }).mode, 3);
 assert.equal(layout(711, 798).feed, 3);
 assert.equal(layout(1107, 776, { split: 2 }).mode, 2);

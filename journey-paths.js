@@ -334,54 +334,42 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
         )
         .join('') + '<p>— 没有更多订单了 —</p>',
   );
-  add(
-    'bill',
-    '订单详情',
-    1457,
-    () =>
-      '<h3 class="capture-finished">充电已结束</h3><p>本次消费已完成结算，感谢您的使用</p>' +
-      pair(
-        card(
-          rows([
-            ['充电', '¥25.44'],
-            ['电费', '¥21.45'],
-            ['充电服务费', '¥3.99'],
-            ['总费用', '¥25.44'],
-          ]),
-          '费用信息',
-        ),
-        card(
-          rows([
-            ['订单编号', '0853••••6684'],
-            ['充电站', stations[0].name],
-            ['充电桩', 'CN4403••••2011'],
-            ['充电方式', '扫码充电'],
-            ['车牌号', '粤B•••••'],
-            ['开始时间', '2026/08/23 16:59:02'],
-            ['结束时间', '2026/08/23 20:13:37'],
-            ['充电时长', '03:14:35'],
-            ['充电度数', '22.02 度'],
-          ]),
-          '订单信息',
-        ),
-      ) +
-      foot('申请发票', 'invoices'),
-  );
-  add(
-    'billSummary',
-    '充电订单摘要',
-    1455,
-    () =>
-      card(
-        rows([
-          ['已支付', '¥31.68'],
-          ['订单时间', bills[1][0]],
-          ['充电站', stations[0].name],
-          ['充电枪', '452号枪'],
-          ['充电度数', '43.75 度'],
-        ]),
-      ) + '<p>仅有订单列表样本，未采集费用分项</p>',
-  );
+  // HIMA-20261219 r04. Keep the historical second-order URL stable.
+  const receipts = [
+    ['21.45', '3.99', '6684', 'A011', '16:59:02', '2026/08/23', '20:13:37', '03:14:35', '20:13:53'],
+    ['21.38', '10.30', '6388', 'A00D', '20:43:42', '2026/08/08', '03:04:46', '06:21:04', '03:05:05'],
+  ];
+  function receipt(i) {
+    const [date, kwh, total] = bills[i];
+    const [power, service, order, pile, start, endDay, endTime, duration, paid] = receipts[i];
+    return '<h3 class="capture-finished">充电已结束</h3><p>本次消费已完成结算，感谢您的使用</p>' +
+      '<div class="cp-receipt"><section>' +
+      card(rows([
+        ['充电', '¥' + total],
+        ['电费', '¥' + power],
+        ['充电服务费', '¥' + service],
+        ['总费用', '¥' + total],
+      ]), '费用信息') + '</section><section>' +
+      card(rows([
+        ['订单编号', '0585••••' + order],
+        ['充电站', stations[0].name],
+        ['充电桩', 'CN4403••••' + pile],
+        ['充电方式', '扫码充电'],
+        ['车牌号', '粤B•••••'],
+        ['开始时间', date.slice(0, 10) + ' ' + start],
+        ['结束时间', endDay + ' ' + endTime],
+        ['充电时长', duration],
+        ['充电度数', kwh + '度'],
+        ['结束原因', '电池已充电至设置的SOC上限，车辆主动停止'],
+      ]), '订单信息') + '</section><section>' +
+      card(rows([
+        ['支付方式', '芝麻信用分'],
+        ['消费金额', '¥' + total],
+        ['支付时间', endDay + ' ' + paid],
+      ]), '支付信息') + '</section></div>' + foot('申请发票', 'invoices');
+  }
+  add('bill', '订单详情', 'D19-E777 / D19-E778', () => receipt(0));
+  add('billSummary', '订单详情', 'D19-E780 / D19-E781', () => receipt(1));
   const itemLine = (asset, name, value) =>
     `<div class="cp-item">${art(asset, name)}<div>${name}<p>${value}</p></div></div>`;
   add(

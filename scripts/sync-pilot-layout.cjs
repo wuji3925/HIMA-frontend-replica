@@ -1,14 +1,16 @@
 // Keep CSS usable in the standalone replica without loading the workbench scripts.
 const {
-  limits: { stationMap: m, showroom: s, contact: f, detail: d },
+  limits: { cards, stationMap: m, showroom: s, contact: f, detail: d },
 } = require('../layout-rules.js');
 const fs = require('node:fs'),
   path = require('node:path');
 const [min, ratio, max] = m.list;
 const rules = {
+  shelf: '@container shelf (min-width:'+(cards.shelf*2+cards.shelfGap)+'px) and (min-height:'+cards.shelfHeight+'px) {',
   detail: '@container (min-width:' + d.width + 'px) {',
   detailMax: 'max-width: ' + d.max + 'px;',
   detailGap: 'gap: ' + d.gap + 'px;',
+  trial: '@container trial (min-width:' + s.width + 'px) {',
   dual: '@container (min-width:' + s.width + 'px) {',
   scroll: '@container (min-width:' + s.width + 'px) and (height < ' + s.stickyHeight + 'px) {',
   compact: '@container (width < ' + s.width + 'px) and (min-aspect-ratio: ' + s.ratio.join('/') + ') {',
@@ -25,7 +27,7 @@ const rules = {
   form: 'max-width: ' + f.max + 'px;',
 };
 const seen = new Set();
-for (const file of ['journeys.css', 'original.css']) {
+for (const file of ['journeys.css', 'original.css', 'capture.css']) {
   const filename = path.join(__dirname, '..', file);
   const css = fs.readFileSync(filename, 'utf8');
   const next = css.replace(/(\/\* @pilot (\w+) \*\/\n[ \t]*).+/g, (_, prefix, key) => {

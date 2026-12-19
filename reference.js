@@ -8,15 +8,30 @@ const screenScale = () => adaptiveViewport
   : phone.clientWidth / W;
 const pages = new Map();
 const names = { discover:'发现', select:'精选', car:'爱车', service:'服务', mine:'我的' };
-const channels = { discover:['推荐','动态','广场','尊界典藏'], select:['推荐','双12','今日上新','V8专属'] };
+const channels = { discover:['推荐','动态','广场','尊界典藏'], select:['推荐','双12','今日上新','M7专属'] };
+// Current D19 discovery has three visible tabs. Preserve the older campaign
+// on direct links and in the ledger without adding it to the observed tab row.
+const lastChannel = id => id === 'discover' && state.channel.discover !== 3 ? 2 : 3;
 const params = new URLSearchParams(location.search);
 const state = { main: names[params.get('page')] ? params.get('page') : 'discover', channel:{discover:0,select:0}, carReady:adaptiveViewport, downloading:false };
 if (channels[state.main]) state.channel[state.main] = Math.max(0,Math.min(3,Number(params.get('channel')) || 0));
 let blockedClick = 0, layer, modalTrigger, toastTimer;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const asset = name => `./assets/reference/${name}.jpg`;
+// D19 sources are exact, subject-matched crops. Legacy names still map to
+// the same business objects; there is no cross-model fallback artwork.
+const d19 = name => './assets/d19/'+name+'.webp';
+const newFrames = {'discover-banner':'storage','discover-banner-2':'anniversary',
+  'brand-0':'wenjie','brand-1':'zhijie','brand-2':'xiangjie','brand-3':'zunjie','brand-4':'shangjie','brand-5':'guide',
+  store:'store'};
+const asset = name => newFrames[name] ? d19(newFrames[name]) : './assets/reference/'+name+'.jpg';
 function svg(name) {
   const p = {
+    lockClosed:'<rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/>',
+    optionsGrid:'<rect x="3" y="3" width="7" height="7" rx="2.5"/><rect x="14" y="3" width="7" height="7" rx="2.5"/><rect x="3" y="14" width="7" height="7" rx="2.5"/><rect x="14" y="14" width="7" height="7" rx="2.5"/>',
+    solarShade:'<rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M5.5 7v10m3-10v10m3.5-10v10m3.5-10v10m3-10v10"/>',
+    fanWheel:'<path d="M12 10q-3-8 2-8t0 8m0 2q8-3 8 2t-8 0m-2 0q3 8-2 8t0-8m0-2q-8 3-8-2t8 0"/><circle cx="12" cy="12" r="2"/>',
+    markerLights:'<circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
+    carStart:'<path d="M3 15V7a4 4 0 0 1 4-4h8m3 2 3 4v4m-4-2-1-3H8l-2 5-2 2v5h2v-1h12v1h2v-5l-2-2-1-2M7 16h2m6 0h2m-10-3h10M9 20h6"/>',
     recirculate:'<path d="M6 17H4a2 2 0 0 1-2-2v-4l2-2 2-4h12l2 4 2 2v4a2 2 0 0 1-2 2h-1M8 13c4-5 11-1 8 2H9m2-2-2 2 2 2"/>',
     defog:'<path d="M7 18 2 8Q12 2 22 8l-5 10zM9 15v-4m3 4V8m3 7v-4M11 9l1-1 1 1"/>',
     rapidCool:'<path d="M5 13V5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0M7 9v8m10-5V3m-4 2 8 5m0-5-8 5"/><circle cx="7" cy="17" r="1.2"/>',
@@ -57,7 +72,7 @@ const img = (name,alt='',cls='') => `<img class="${cls}" src="${asset(name)}" al
 function search() { return `<button class="search-field" aria-label="搜索">${svg('search')}</button>`; }
 function sectionTitle(title) { return `<div class="section-title"><span>${title}</span><button class="more" data-category>${'更多'} ${svg('chevron')}</button></div>`; }
 function brands(first='全部') { return `<div class="brand-filter"><div class="brand-options" data-horizontal>${[first,'V800','G9','RX','S800','H5','M6','M8','M9'].map((name,i)=>`<button class="brand${i===0?' active':''}" aria-pressed="${i===0}">${name}</button>`).join('')}</div><div class="filter-tools">${tool('sort','内容排序')}${tool('grid','切换列表布局','data-layout')}</div></div>`; }
-function carousel() { return `<div class="banner-carousel" data-horizontal><div class="banner-track">${['discover-banner','discover-banner-2'].map(n=>img(n,'鸿蒙智行活动')).join('')}</div></div>`; }
+function carousel() { return `<div class="banner-carousel" data-horizontal><div class="banner-track">${['discover-banner','discover-banner-2'].map((n,i)=>img(n,i?'智同道合，一路同行':'存储空间现在可以自己分配了')).join('')}</div></div>`; }
 function quickActions() {
   const labels=['立即购车','官方公告','热门活动','智能助手','体验中心','升级尝鲜'];
   return `<div class="quick-rail" data-horizontal>${labels.map((label,i)=>{
@@ -74,18 +89,62 @@ const feedData = [
 ];
 function feedCard(item,index) { const [photo,title,user,count]=item; return `<article class="feed-card" data-brand="${index%3}" ${photo==='notice'?'data-article-id="notice"':''}>${photo==='notice'?'<img src="./assets/original/thumb.webp" alt="2026年积分到期提醒">':img(photo,title)}<div class="feed-body"><p>${title}</p><div class="feed-meta"><span><i class="mini-avatar"></i>${user}<b>${photo==='feed-launch'||photo==='notice'?'官方':'M6'}</b></span><button class="like" aria-label="点赞" aria-pressed="false">${svg('thumb')}<span>${count}</span></button></div></div></article>`; }
 function topicsCard() { return `<article class="topics-card"><strong>推荐话题 <small>更多 ›</small></strong>${['我与鸿蒙智行…','暑期出行日记','爱车的七夕仪式感','我的爱车最懂我','灵感智旅还能这么…'].map((t,i)=>`<p># ${t}<small>${i+1}.2w次参与</small></p>`).join('')}<button data-topics>↻ 我也发一条</button></article>`; }
-function feed() { return `<div class="feed-grid"><div class="feed-column">${feedCard(feedData[0],0)}${feedCard(feedData[2],2)}${feedCard(feedData[4],1)}${feedCard(['notice','2026年积分到期提醒','官方资讯','251'],0)}</div><div class="feed-column">${feedCard(feedData[1],1)}${feedCard(feedData[3],0)}${topicsCard()}${feedCard(feedData[2],2)}</div></div>`; }
-function recommend() { return `<div class="recommend-content"><div class="discover-promo">${search()}${carousel()}${quickActions()}</div>${brands()}${feed()}</div>`; }
+function feed(lead=false) { return `<div class="feed-grid">${lead?featuredStory():''}<div class="feed-column">${feedCard(feedData[0],0)}${feedCard(feedData[2],2)}${feedCard(feedData[4],1)}${feedCard(['notice','2026年积分到期提醒','官方资讯','251'],0)}</div><div class="feed-column">${feedCard(feedData[1],1)}${feedCard(feedData[3],0)}${topicsCard()}${feedCard(feedData[2],2)}</div></div>`; }
+function featuredStory() {
+  if (!screen.hasAttribute('data-knowledge-feed')) return '';
+  return '<article class="d19-lead" data-brand="0" data-evidence="D19-E213">' +
+    '<div class="d19-by"><img src="'+d19('storage-author')+'" alt="官方产品经理"><span>官方产品经理</span>'+
+      '<i>官方</i><button class="follow" aria-pressed="true">已关注</button></div>'+
+    '<button class="d19-open" data-article-id="storage">'+
+      '<span>行车记录仪录像总被覆盖？存储空间现在可以自己分配了</span>'+
+      '<small>国庆OTA上线的这个功能，可能你还没用上</small>'+
+      '<em>#我的存储空间我做主</em><img src="'+d19('storage')+'" alt="存储空间现在可以自己分配了"></button></article>';
+}
+function recommend() { return `<div class="recommend-content"><div class="discover-promo">${search()}${carousel()}${quickActions()}</div>${brands()}${feed(true)}</div>`; }
 function post(name,copy,index) { return `<article class="post"><div class="post-author"><span class="avatar-placeholder">${svg('people')}</span><strong>${name}</strong><button class="follow" aria-pressed="false">关注</button></div><p class="post-copy">${copy}</p><span class="post-topic">#${index?'智界R7':'爱车随手拍'}</span><div class="post-gallery${index?' single':''}">${Array.from({length:index?1:3},()=>'<span class="media-placeholder"></span>').join('')}</div><div class="post-footer"><span>刚刚</span><div><span>${svg('eye')}浏览</span><button class="like" aria-pressed="false">${svg('thumb')}赞</button><button class="save" aria-pressed="false">${svg('star')}收藏</button><button>${svg('comment')}评论</button></div></div></article>`; }
 function moments() { return `${brands('最新')}<div class="posts">${post('Vivi','偶然在路上遇见温柔落日，停下脚步，拍下问界M7的侧影。漫天霞光倾泻而下，给车身镀上一层暖金色光晕，柔和的光影勾勒出舒展流畅的车身线条，沉稳大气的…',0)}${post('雾中期盼','【求助】27 款智界 R7 到底上不上 L3？准车主纠结到失眠<br>最近准备冲 27 款 R7，续航升级、HUD 补齐、座椅…',1)}${post('官方资讯','敢这？？<br>预订智界RX → 链接',1)}</div>`; }
-function plaza() { return `<div class="plaza-content">${search()}<div class="brand-cards">${['智界','享界','尊界','尚界','问界','购车攻略'].map((n,i)=>`<button>${img(`brand-${[1,2,3,4,0,5][i]}`,n)}<span>${n}</span></button>`).join('')}</div>${sectionTitle('热门活动')}<div class="activities">${['双12年终回馈','华为家充桩，居家便捷充电','金秋焕新'].map((t,i)=>`<article class="activity">${i?img(`activity-${i}`,t):'<img src="./assets/journeys/event.webp" alt="双12年终回馈">'}<div><p>${t}</p><small>${['12月03日','08月24日','08月27日'][i]}</small><footer><span>◉◉ ${[3306,3574,1268][i]}人报名</span><button>立即报名</button></footer></div></article>`).join('')}</div>${sectionTitle('热门话题')}<div class="topic-list">${['我和智界三周年的故事','小艺真香时刻','爱车随手拍','华为Mate XT2','华为家充桩','我的V8提车日记'].map((t,i)=>`<button># ${t}<small>${i+1}.0w次参与</small></button>`).join('')}</div>${sectionTitle('视频图集')}${img('feed-m8','车主图集','plaza-image')}</div>`; }
+function plaza() { return `<div class="plaza-content">${search()}<div class="brand-cards">${['智界','享界','尊界','尚界','问界','购车攻略'].map((n,i)=>`<button>${img(`brand-${[1,2,3,4,0,5][i]}`,n)}<span>${n}</span></button>`).join('')}</div>${sectionTitle('热门活动')}<div class="activities">${['尚界 Z7｜永远对下一公里充满好奇','双12年终回馈','金秋焕新'].map((t,i)=>`<article class="activity">${i < 2 ? '<img src="' + d19(i ? "activity-dec" : "activity-z7") + '" alt="' + t + '">' : img("activity-2", t)}<div><p>${t}</p><small>${['11月30日','12月03日','08月27日'][i]}</small><footer><span>◉◉ ${[833,5481,1268][i]}人报名</span><button>立即报名</button></footer></div></article>`).join('')}</div>${sectionTitle('热门话题')}<div class="topic-list">${['我和智界三周年的故事','小艺真香时刻','爱车随手拍','华为Mate XT2','华为家充桩','我的V8提车日记'].map((t,i)=>`<button># ${t}<small>${i+1}.0w次参与</small></button>`).join('')}</div>${sectionTitle('视频图集')}${img('feed-m8','车主图集','plaza-image')}</div>`; }
 function collection() { return `<div class="collection-content"><div class="collection-intro"><p>尊界 S800 <em>Grand Design</em></p><h2>典 藏 大 观</h2><p>立即定购 享多重购车权益</p><button>立即定购 ›</button></div>${img('collection-car','尊界S800','collection-car')}<section class="collection-spec"><h2>参数配置</h2><div><strong>尊界 S800 Grand Design 典藏大观</strong><p>¥ 138.8万起</p><p>· 臻奢设计主题<br>· 全新一代超级途灵平台<br>· 全新一代全车身融合感知系统</p></div></section><section class="collection-story"><h2>见证不凡之旅</h2>${img('collection-car','尊界典藏')}<h2>以匠心，敬不凡</h2><p>每一处细节，皆为典藏。</p></section></div><div class="collection-actions"><button>预约试驾</button><button>立即定购</button></div>`; }
 function productRail() { return `<div class="product-rail" data-horizontal>${['product-m7','product-m8','product-m9','product-m7'].map((n,i)=>`<button aria-label="M${i+7}专属">${img(n,'车型专属')}</button>`).join('')}</div>`; }
-function products(promo=false) { const list=[['product-etc1','隐藏式内置ETC V9/Z7…','499'],['product-etc2','隐藏式内置ETC M9/M…','499'],['product-charger','华为家充桩 7kW','3800'],['product-ads','ADS 高阶功能包', '720']]; if(promo)list.unshift(...list.splice(2)); return `<div class="products">${list.map(([photo,title,price])=>`<article class="product">${img(photo,title)}<p>${title}</p><span>¥${price}</span></article>`).join('')}</div>`; }
+// The four D19-E192 cards share their identity with search, gallery and local checkout.
+const featuredProducts = [
+  {id:'charger', title:'华为家充桩 7kW', price:'3800', thumb:d19('wallbox')},
+  {id:'tent', title:'电动车顶帐篷 适配G9', price:'19800', originalPrice:'29800', thumb:d19('tent'),
+    gallery:[d19('tent')], category:'户外出行', sku:'G9 适配款', fit:'G9', provenance:'D19-E192，只有商品卡，详情为项目模拟'},
+  {id:'mate-x8', title:'HUAWEI Mate X8', price:'13999', thumb:d19('mate-x8'),
+    detailTitle:'【鸿蒙智行专享】HUAWEI Mate X8 12GB+512GB 雪域白',
+    gallery:[d19('mate-x8-open'),d19('mate-x8-side')], category:'数码智能', sku:'雪域白 12GB+512GB',
+    service:'官方正品', points:'125,991', benefits:['每日10:08限时购买', '车主专享', '12/03–12/31 满额赢好礼', '麒麟9050 Pro'],
+    services:['官方正品','7天无理由退货','满48元包邮','退换货上门取件'], terms:'D19-E196', provenance:'D19-E192–D19-E199'},
+  {id:'charging-gun', title:'充放电一体枪', price:'1280', thumb:d19('power'),
+    gallery:[d19('gun-product'),d19('gun-charge'),d19('gun-camp')], category:'充电补能',
+    sceneTitles:['户外用电 应急补能','便携充电 随时补能','户外取电 用电无忧'],
+    sceneNotes:['充电取电自由切换，解锁便携出行用电体验','支持 10/16A 电流，三脚插头插入插座，自动开启充电模式','插头连接取电插排，切换取电模式，支持 3500W 功率'],
+    benefits:['12/03–12/31 满额赢好礼'], more:'D19-E202', terms:'D19-E204',
+    sku:'标准版',service:'下单享包邮',fit:'全系车型',points:'11,520',services:['下单享包邮','第三方商家提供商品、发货开票及售后服务'],provenance:'D19-E201–E206'},
+];
+// Different catalogue variants can share a display name. Keep separate product IDs across preview, detail and order.
+const shelfProducts = [
+  {id:'gun10',title:'充放电一体枪 适配全系',detailTitle:'充放电一体枪 10米套装 适配全系',
+    price:'1399',originalPrice:'1580',thumb:d19('shop-gun10'),gallery:[d19('shop-gun10-detail'),d19('shop-gun10-cable')],
+    category:'充电补能',sku:'10米套装',fit:'全系车型',points:'12,591',
+    benefits:['12/03–12/31 限时直降181元','新国标3C认证'],service:'下单享包邮',
+    services:['下单享包邮','由第三方商家提供商品、发货开票及售后服务'],provenance:'D19-E931–D19-E935',terms:'D19-E934'},
+  {id:'music-year',title:'网易云音乐会员',detailTitle:'网易云音乐黑胶VIP会员 年卡',price:'216',points:'1,944',
+    category:'软件服务',digital:true,thumb:d19('shop-music'),gallery:[d19('shop-music-detail')],
+    service:'由华为终端有限公司提供商品、开票等服务',sku:'黑胶VIP会员 年卡',fit:'全系车型',
+    benefits:['12/03–12/31 满额赢好礼','海量曲库','无损音质','车机手机畅听'],provenance:'D19-E919–D19-E924'},
+];
+function products(promo=false) {
+  if (promo) return '<div class="products" data-evidence="D19-E192">' + featuredProducts.map(item =>
+    '<article class="product" data-product-id="' + item.id + '"><img alt="' + item.title +
+    '" src="' + item.thumb + '"><p>' + item.title + '</p><span>¥' + item.price +
+    (item.originalPrice ? '<s>¥' + item.originalPrice + '</s>' : '') + '</span></article>').join('') + '</div>';
+  const list=[['product-etc1','隐藏式内置ETC V9/Z7…','499'],['product-etc2','隐藏式内置ETC M9/M…','499'],['product-charger','华为家充桩 7kW','3800'],['product-ads','ADS 高阶功能包', '720']]; return `<div class="products">${list.map(([photo,title,price])=>`<article class="product">${img(photo,title)}<p>${title}</p><span>¥${price}</span></article>`).join('')}</div>`; }
 function shop(index=0) { return index===0 ? `<div class="shop-content"><div class="shop-banner">${img('select-banner','开新日，多款新品上架')}</div>${productRail()}<div class="shop-section">${sectionTitle('双12')}${products(true)}${sectionTitle('今日上新')}${products()}</div></div>` : `<div class="shop-section">${sectionTitle(channels.select[index])}${products()}${products()}</div>`; }
 function settings(items) { return `<div class="settings-list">${items.map(([label,ico,sub='',end=''])=>`<button class="settings-item">${svg(ico)}<span>${label}${sub?`<small>${sub}</small>`:''}</span>${end?`<em>${end}</em>`:''}${svg('chevron')}</button>`).join('')}</div>`; }
-function car() { return `<div class="car-content"><div class="car-top"><span class="door-pill"><i></i>车门未关</span><button class="charge-pill">${svg('bolt')}充电服务 ${svg('chevron')}</button></div><div class="range"><strong>303</strong><span><small>SUM</small>km</span><p>电量 57%</p><i><b></b></i></div><div class="car-model">${img('car-model','问界M8纯电Max+')}<div class="car-placeholder"><svg viewBox="0 0 360 160"><path d="m35 90 47-13 47-49h111l48 48 37 22-6 28H36Z"/><path d="m90 76 46-41h98l34 40Z"/><circle cx="91" cy="119" r="25"/><circle cx="271" cy="119" r="25"/></svg><button data-download>下载车辆资源</button></div></div><div class="rail-indicator"><i></i></div><div class="car-caption">车辆不在线 更新于 03/24 18:53 <small>♧ NFC</small><br>ADS 高阶功能包（未生效） ${svg('info')}</div><div class="control-rail" data-horizontal>${[['车锁','lock'],['后备箱','trunk'],['车窗','window'],['闪灯鸣笛','sound'],['前备箱','trunk']].map(([label,ico],i)=>`<button class="control${i===0?' selected':''}" aria-label="${label}"><b>${svg(ico)}</b><span>${label}</span></button>`).join('')}</div><div class="rail-indicator control-indicator"><i></i></div><div class="info-grid"><section class="climate"><header><b class="fan">✤</b><span>空调</span><button aria-label="空调开关">${svg('power')}</button></header><div class="temperature"><button aria-label="降低温度">−</button><strong>20.5</strong><button aria-label="升高温度">＋</button></div><small>车内温度: 23.3°C</small></section><div class="info-stack"><section><header><b class="pin">${svg('pin')}</b>位置</header><small>1064km · 停泊中</small></section><section><header><b class="bolt">${svg('bolt')}</b>电量</header><small>57% · 未充电</small></section></div></div>${settings([['数字车钥匙','key','未开通'],['遥控泊车','park'],['泊车代驾辅助','park'],['哨兵模式','shield','未开启'],['智慧场景','cube'],['一键备车','car'],['冷暖箱','book'],['车辆状态','wheel']])}<div class="car-more">${img('product-m9','了解新车')}${img('product-charger','立即充电')}</div></div>`; }
-function service() { return `<div class="service-content">${sectionTitle('充电服务')}<div class="charging-card">${img('service-banner','App所有充电站均可积分充电')}<div class="charging-actions">${[['scan','扫码充电'],['location','最优站点'],['people','我的充电']].map(([ico,n])=>`<button>${svg(ico)}<span>${n}</span></button>`).join('')}</div></div>${sectionTitle('维保服务')}<section class="maintenance"><div><strong>已行驶里程</strong><small class="odo">1,200 km</small></div><div><strong>距离下次保养</strong><small class="due">剩余 18,800 km / 240 天</small></div><div class="progress-track"><i></i></div><button class="book-service">去预约</button></section>${sectionTitle('服务门店')}<article class="store">${img('store','华为旗舰店')}<div><strong>华为旗舰店 · 深圳华为坂田G区</strong><p>广东省深圳市龙岗区隆平路与冲之大道交汇处华为坂田基地G区9栋</p><button aria-label="门店导航">${svg('location')}<small>0.44km</small></button></div></article>${sectionTitle('更多服务')}<div class="service-grid">${[['book','ETC服务'],['clock','预约服务'],['pin','道路救援'],['shield','车险'],['wheel','预约试驾'],['cube','体验中心'],['car','智选购车'],['grid','金融试算器'],['charger','我的家充桩'],['car','置换服务'],['car','尊出行'],['grid','软件'],['book','车主指南']].map(([ico,n],i)=>`<button style="--service-color:${[1,5].includes(i)?'#ffad1b':i>5?'#51c7b6':'#43b6dd'}">${svg(ico)}<span>${n}</span></button>`).join('')}</div></div>`; }
+function car() { return `<div class="car-content"><div class="car-top"><span class="door-pill"><i></i>车门未关</span><button class="charge-pill">${svg('bolt')}充电服务 ${svg('chevron')}</button></div><div class="range"><strong>303</strong><span><small>SUM</small>km</span><p>电量 57%</p><i><b></b></i></div><div class="car-model">${img('car-model','问界M8纯电Max+')}<div class="car-placeholder"><svg viewBox="0 0 360 160"><path d="m35 90 47-13 47-49h111l48 48 37 22-6 28H36Z"/><path d="m90 76 46-41h98l34 40Z"/><circle cx="91" cy="119" r="25"/><circle cx="271" cy="119" r="25"/></svg><button data-download>下载车辆资源</button></div></div><div class="rail-indicator"><i></i></div><div class="car-caption">车辆不在线 更新于 03/24 18:53 <small>♧ NFC</small><br>ADS 高阶功能包（未生效） ${svg('info')}</div><div class="control-rail" data-horizontal>${[['车锁','lock'],['后备箱','trunk'],['车窗','window'],['闪灯鸣笛','sound'],['前备箱','trunk']].map(([label,ico],i)=>`<button class="control${i===0?' selected':''}" aria-label="${label}"><b>${svg(ico)}</b><span>${label}</span></button>`).join('')}</div><div class="rail-indicator control-indicator"><i></i></div><div class="info-grid"><section class="climate"><header><b class="fan">✤</b><span>空调</span><button aria-label="空调开关">${svg('power')}</button></header><div class="temperature"><button aria-label="降低温度">−</button><strong>20.5</strong><button aria-label="升高温度">＋</button></div><small>车内温度: 23.3°C</small></section><div class="info-stack"><section><header><b class="pin">${svg('pin')}</b>位置</header><small>1064km · 停泊中</small></section><section><header><b class="bolt">${svg('bolt')}</b>电量</header><small>57% · 未充电</small></section></div></div>${settings([['数字车钥匙','key','未开通'],['遥控泊车','park'],['泊车代驾辅助','park'],['哨兵模式','shield','未开启'],['智慧场景','cube'],['一键备车','car'],['冷暖箱','book'],['车辆状态','wheel']])}<div class="car-more"><img src="./assets/d19/new-car.webp" alt="了解新车"><button type="button" class="invite-card" aria-label="邀请好友"><img src="./assets/d19/invite.webp" alt=""><span hidden>邀请好友</span></button><img src="./assets/d19/charge.webp" alt="立即充电"></div></div>`; }
+function service() { return `<div class="service-content">${sectionTitle('充电服务')}<div class="charging-card">${img('service-banner','App所有充电站均可积分充电')}<div class="charging-actions">${[['scan','扫码充电'],['location','最优站点'],['people','我的充电']].map(([ico,n])=>`<button>${svg(ico)}<span>${n}</span></button>`).join('')}</div></div>${sectionTitle('维保服务')}<section class="maintenance"><div><strong>已行驶里程</strong><small class="odo">1,200 km</small></div><div><strong>距离下次保养</strong><small class="due">剩余 18,800 km / 240 天</small></div><div class="progress-track"><i></i></div><button class="book-service">去预约</button></section>${sectionTitle('服务门店')}<article class="store">${img('store','华为深圳天安云谷店')}<div><strong>华为深圳天安云谷店</strong><p>深圳市龙岗区坂田街道雪岗路天安云谷产业园2期4栋119-1、120</p><button aria-label="门店导航">${svg('location')}<small>1.01km</small></button></div></article>${sectionTitle('更多服务')}<div class="service-grid">${[['book','ETC服务'],['clock','预约服务'],['pin','道路救援'],['shield','车险'],['wheel','预约试驾'],['cube','体验中心'],['car','智选购车'],['grid','金融试算器'],['charger','我的家充桩'],['car','置换服务'],['car','尊出行'],['grid','软件'],['book','车主指南']].map(([ico,n],i)=>`<button style="--service-color:${[1,5].includes(i)?'#ffad1b':i>5?'#51c7b6':'#43b6dd'}">${svg(ico)}<span>${n}</span></button>`).join('')}</div></div>`; }
 function mine() { return `<div class="mine-content"><section class="profile"><div class="profile-top">${img('profile-avatar','头像')}<div><strong>耄耋寻欢</strong><p><b>M6</b> <b>M7</b> <span>🏅</span></p></div>${svg('chevron')}</div><div class="stats">${[['7','发布'],['28','收藏'],['41','关注'],['17','粉丝']].map(([n,t])=>`<button><strong>${n}</strong><span>${t}</span></button>`).join('')}</div></section><div class="shortcuts"><button><strong>我的车辆</strong><small>问界M8纯电Ultra</small><i>${navIcon('car')}</i></button><button><strong>我的订单</strong><small>精选/充电/购车等</small><i>${svg('book')}</i></button></div>${settings([['浏览记录','clock'],['邀请好友','people'],['我的积分','coins','','0'],['我的家充桩','charger'],['我的活动','bookmark']])}${settings([['预约试驾','wheel'],['新手考试','edit'],['车屏互联','screens'],['车主权益','diamond'],['车主指南','book']])}${settings([['设置','gear'],['服务热线','phone'],['意见反馈','edit'],['帮助中心','help'],['关于我们','info']])}</div>`; }
 
 const host = document.createElement('div'); host.className='page-host';
@@ -96,7 +155,7 @@ screen.append(host,nav);
 // All vehicle values here are fictional. Never send a command or persist a selection.
 const garage=[
   {model:'问界M8纯电Max+',range:303,charge:57,temp:20.5,odo:1060,days:84,image:'./assets/journeys/max.webp'},
-  {model:'问界M8纯电Ultra',range:420,charge:78,temp:25,odo:124,days:90,image:'./assets/journeys/ultra.webp',default:true},
+  {model:'问界M8纯电Ultra',range:null,charge:null,temp:25,odo:124,days:90,image:'./assets/journeys/ultra.webp',default:true},
   {model:'问界M6增程Ultra',managed:true,image:'./assets/journeys/m6.webp',range:null,charge:null,temp:25,odo:0,days:0}
 ];
 function paintVehicle(){
@@ -112,18 +171,29 @@ function paintVehicle(){
     list.querySelectorAll('[data-managed]').forEach(el=>el.hidden=!v.managed);
     car.querySelector('.garage-trigger').textContent=v.model+' ▾';
     car.querySelector('.range strong').textContent=v.range??'--';
-    car.querySelector('.range p').textContent='电量 '+(v.charge??'--')+'%';
+    car.dataset.powertrain=v.managed?'erev':'ev';
+    const range=car.querySelector('.range');
+    if(!range.querySelector('.range-fuel')) range.insertAdjacentHTML('beforeend','<div class="range-fuel">燃油 --<i></i></div>');
+    range.querySelector('.range-fuel').hidden=!v.managed;
+    range.querySelector('small').textContent=v.managed?'--':v.default?'CLTC':'SUM';
+    range.querySelector('p').textContent=v.charge==null?'电量 --':'电量 '+(v.charge??'--')+'%';
     car.querySelector('.range i b').style.width=(v.charge||0)+'%';
     car.querySelector('.info-stack section:last-child small').textContent=(v.charge??'--')+'% · '+(v.managed?'未知':'未充电');
     car.querySelector('.temperature strong').textContent=v.temp.toFixed(1);
     const photo=car.querySelector('.car-model>img');
-    photo.dataset.legacyMedia='garage';photo.src=v.image;photo.alt=v.model;
-    car.querySelector('.climate>small').textContent=v.managed?'车内温度: --':'车内温度: 23.3°C';
-    car.querySelector('.info-stack section:first-child small').textContent=v.managed?'-- · 停泊中':'1064km · 停泊中';
+    photo.dataset.legacyMedia='garage';photo.src=d19(v.managed ? 'm6' : v.default ? 'm8-ultra-offline' : 'm8-max');
+    photo.alt=v.default ? v.model+' · 离线画面未显示车辆' : v.model;
+    car.dataset.scenery='horizon';
+    car.dataset.vehicle=v.managed?'m6':v.default?'ultra':'max';
+    car.querySelector('.compact-alert').innerHTML='<i></i>'+(v.default?'3项':'1项');
+    car.querySelector('.climate>small').textContent=v.managed?'车内温度: 0°C':v.default?'车内温度: 20.0°C':'车内温度: 23.3°C';
+    car.querySelector('.info-stack section:first-child small').textContent=v.managed?'-- · 停泊中':v.default?'1076km · 停泊中':'1064km · 停泊中';
     for(const item of car.querySelectorAll('.settings-item:not([data-managed])')) item.hidden=v.managed&&item.textContent.includes('智慧场景');
-    car.querySelector('.car-caption').firstChild.textContent='车辆不在线 · 示例 '+(v.managed?'02/04 10:32':v.default?'09/23 16:20':'03/24 18:53')+' ';
-    car.querySelector('.door-pill').innerHTML='<i></i>'+(v.managed?'胎压异常':v.default?'车窗未关':'车门未关');
-    car.querySelectorAll('.control')[2].classList.toggle('selected',!!v.default);
+    car.querySelector('.car-caption').firstChild.textContent='车辆不在线 · 示例 '+(v.managed?'02/04 10:32':v.default?'09/23 16:52':'03/24 18:53')+' ';
+    car.querySelector('.door-pill').innerHTML='<i></i>'+(v.managed?'胎压异常':v.default?'车门未锁等3项提醒':'车门未关');
+    car.querySelector('.control[aria-label=车窗]')?.classList.toggle('selected',!!v.default);
+    car.querySelector('.control[aria-label=车锁]')?.classList.toggle('selected',!v.managed);
+    window.Journeys?.paintRail?.(v);
   }
   window.HimaIntegration?.syncHome();
   if(service){
@@ -183,7 +253,7 @@ function createPage(id) {
     const row=button.closest('.brand-filter'); row.querySelectorAll('.brand').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});
     button.scrollIntoView({behavior:reducedMotion?'instant':'smooth',block:'nearest',inline:'nearest'});
     const panel=row.os7Panel||button.closest('.tab-panel'); const index=[...button.parentElement.children].indexOf(button);
-    panel.querySelectorAll('.feed-card').forEach(card=>card.hidden=index!==0&&Number(card.dataset.brand)!==(index-1)%3);
+    panel.querySelectorAll('.feed-card,.d19-lead').forEach(card=>card.hidden=index!==0&&Number(card.dataset.brand)!==(index-1)%3);
   }));
   page.querySelectorAll('[data-layout]').forEach(button=>button.addEventListener('click',()=>{
     const panel=button.closest('.brand-filter').os7Panel||button.closest('.tab-panel'); const single=panel.classList.toggle('single-layout'); button.innerHTML=svg(single?'single':'grid'); button.setAttribute('aria-pressed',String(single));
@@ -218,9 +288,9 @@ function switchMain(id) {
 function updateGuide() {
   const c=channels[state.main], i=state.channel[state.main]||0;
   document.querySelector('#pageTitle').textContent=names[state.main]+(c?` · ${c[i]}`:'');
-  document.querySelector('#pageStep').textContent=c?`频道 ${i+1} / ${c.length}`:'上下滑动浏览';
+  document.querySelector('#pageStep').textContent=c?`频道 ${i+1} / ${lastChannel(state.main)+1}`:'上下滑动浏览';
   document.querySelector('#previousButton').disabled=!c||i===0;
-  document.querySelector('#nextButton').disabled=!c||i===3;
+  document.querySelector('#nextButton').disabled=!c||i===lastChannel(state.main);
   if(window.HimaBench?.ready)return;
   const url=new URL(location.href);url.searchParams.set('page',state.main);url.searchParams.delete('step');
   if(c)url.searchParams.set('channel',i);else url.searchParams.delete('channel');
@@ -234,7 +304,8 @@ function setupChannels(page,id) {
     : `${-index*W+offset}px`;
   const visited=new Set([state.channel[id]]);
   const setIndex=(next,load=true,interaction='tap',releaseSpeed=0)=>{
-    const index=Math.max(0,Math.min(3,next)); const changed=index!==state.channel[id]; state.channel[id]=index;
+    const max=interaction==='archive'||interaction==='instant'?3:lastChannel(id);
+    const index=Math.max(0,Math.min(max,next)); const changed=index!==state.channel[id]; state.channel[id]=index;
     const swipeDuration=Math.max(150,Math.min(260,240-Math.abs(releaseSpeed)*70));
     if(page.os7Motion) page.os7Motion.to(-index*W, interaction, releaseSpeed);
     else {
@@ -242,7 +313,7 @@ function setupChannels(page,id) {
       track.style.transitionTimingFunction='cubic-bezier(.2,.78,.2,1)';
       track.style.transform=`translate3d(${offsetFor(index)},0,0)`;
     }
-    page.querySelectorAll('.channel-tab').forEach((tab,i)=>{tab.classList.toggle('active',i===index);tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1;});
+    page.querySelectorAll('.channel-tab').forEach((tab,i)=>{tab.hidden=i>lastChannel(id);tab.classList.toggle('active',i===index);tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1;});
     page.querySelectorAll('.tab-panel').forEach((panel,i)=>panel.inert=i!==index);
     const toolbar=page.querySelector('.collection-actions');if(toolbar)toolbar.hidden=index!==3;
     if(changed&&load&&!visited.has(index)&&!page.os7Motion) {
@@ -276,7 +347,7 @@ function setupChannels(page,id) {
     if(drag.axis!=='x')return;
     event.preventDefault();viewport.setPointerCapture(event.pointerId);blockedClick=now+350;
     drag.speed=(x-drag.last)/Math.max(8,now-drag.time);drag.last=x;drag.time=now;drag.dx=dx;
-    const index=state.channel[id],edge=index===0&&dx>0||index===3&&dx<0;
+    const index=state.channel[id],edge=index===0&&dx>0||index===lastChannel(id)&&dx<0;
     const width=channelWidth();
     const offset=edge?Math.sign(dx)*width*.16*(1-Math.exp(-Math.abs(dx)/width)):Math.max(-width,Math.min(width,dx));
     if(page.os7Motion) page.os7Motion.drag(drag.start+offset);
@@ -346,6 +417,73 @@ function setupScroller(scroller,page,id) {
 }
 function setupHorizontal(element) {
   if(element.classList.contains('banner-carousel'))return;
+  if(element.classList.contains('control-rail') && !document.querySelector('.demo-shell .rx-journeys')) {
+    const indicator=element.parentElement.querySelector('.control-indicator');
+    if (indicator) {
+      const update=()=>{
+        if(!element.clientWidth) return;
+        const extra=element.scrollWidth-element.clientWidth;
+        const count=extra<=1?1:Math.ceil((element.scrollWidth-1)/element.clientWidth);
+        const progress=extra>0?Math.max(0,Math.min(1,element.scrollLeft/extra)):0;
+        indicator.dataset.pages=String(count);
+        indicator.setAttribute('aria-hidden','true');
+        indicator.style.setProperty('--segments',count);
+        indicator.style.setProperty('--rail-progress',progress);
+      };
+      element.addEventListener('scroll',update,{passive:true});
+      new ResizeObserver(update).observe(element);
+      new MutationObserver(update).observe(element,{childList:true});
+      update();
+    }
+    // D19-E997..1004 establish direction and end points. Project tuning only:
+    // native touch scrolling plus mouse flick and bounded settling.
+    let press;
+    element.addEventListener('pointerdown',event=>{
+      if(event.pointerType!=='mouse'||event.button!==0)return;
+      const x=event.clientX;
+      press={id:event.pointerId,x,y:event.clientY,left:element.scrollLeft,last:x,time:event.timeStamp,velocity:0};
+    });
+    element.addEventListener('pointermove',event=>{
+      if(!press || press.id!==event.pointerId)return;
+      const dx=event.clientX-press.x, dy=event.clientY-press.y;
+      if(!press.active) {
+        if(Math.abs(dx)<7)return;
+        if(Math.abs(dy)>Math.abs(dx)){press=null;return;}
+        if(element.scrollWidth<=element.clientWidth+1)return;
+        press.active=true;
+        element.setPointerCapture(event.pointerId);
+      }
+      event.preventDefault();
+      blockedClick=performance.now()+350;
+      const scale=screenScale()||1;
+      const dt=event.timeStamp-press.time;
+      if(dt>0)press.velocity=(press.last-event.clientX)/scale/dt;
+      press.last=event.clientX;press.time=event.timeStamp;
+      element.scrollLeft=press.left-dx/scale;
+    });
+    element.addEventListener('pointerup',event=>{
+      if(press?.id!==event.pointerId)return;
+      if(press.active) {
+        const delta=element.scrollLeft-press.left;
+        const direction=Math.sign(delta);
+        const max=element.scrollWidth-element.clientWidth;
+        const fling=event.timeStamp-press.time<105 && Math.abs(press.velocity)>.42;
+        const distance=fling||Math.abs(delta)>element.clientWidth*.32 ?
+          Math.max(Math.abs(delta),element.clientWidth*.94):Math.abs(delta);
+        let next=Math.max(0,Math.min(max,press.left+direction*distance));
+        if(max-next<element.clientWidth*.25) next=max;
+        else if(next<element.clientWidth*.25) next=0;
+        const reduce=document.body.dataset.motion==='reduce'||matchMedia('(prefers-reduced-motion:reduce)').matches;
+        element.scrollTo({left:next,behavior:reduce?'instant':'smooth'});
+        blockedClick=performance.now()+260;
+      }
+      press=null;
+    });
+    const cancel=()=>{press=null;};
+    element.addEventListener('lostpointercapture',cancel);
+    element.addEventListener('pointercancel',cancel);
+    return;
+  }
   let drag;
   element.addEventListener('pointerdown',event=>{if(event.pointerType==='mouse'&&event.button===0)drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:element.scrollLeft};});
   element.addEventListener('pointermove',event=>{if(!drag||event.pointerId!==drag.id)return;const dx=event.clientX-drag.x;if(Math.abs(dx)<7||Math.abs(event.clientY-drag.y)>Math.abs(dx))return;element.setPointerCapture(event.pointerId);event.preventDefault();blockedClick=performance.now()+350;element.scrollLeft=drag.left-dx/(screenScale());});
@@ -356,12 +494,12 @@ function setupBanner(banner) {
   const offsetFor=(offset=0)=>adaptiveViewport
     ? `calc(${-index*100}% + ${offset}px)`
     : `${-index*359+offset}px`;
-  function settle(next){index=Math.max(0,Math.min(1,next));track.style.transitionDuration=reducedMotion?'0ms':'280ms';track.style.transform=`translateX(${offsetFor()})`;}
+  function settle(next){index=Math.max(0,Math.min(1,next));banner.dataset.slide=index;track.style.transitionDuration=reducedMotion?'0ms':'280ms';track.style.transform=`translateX(${offsetFor()})`;}
   banner.addEventListener('pointerdown',event=>{if(event.button>0)return;drag={id:event.pointerId,x:event.clientX,y:event.clientY,dx:0};lastInteraction=performance.now();});
   banner.addEventListener('pointermove',event=>{if(!drag||drag.id!==event.pointerId)return;const dx=(event.clientX-drag.x)/(screenScale());if(Math.abs(dx)<7||Math.abs(event.clientY-drag.y)>Math.abs(dx))return;event.preventDefault();banner.setPointerCapture(event.pointerId);blockedClick=performance.now()+350;drag.dx=dx;track.style.transitionDuration='0ms';track.style.transform=`translateX(${offsetFor(dx*.8)})`;});
   function end(event){if(!drag)return;const dx=drag.dx;drag=null;settle(event.type==='pointercancel'?index:index+(Math.abs(dx)>50?(dx<0?1:-1):0));}
   banner.addEventListener('pointerup',end);banner.addEventListener('pointercancel',end);
-  if(!reducedMotion)setInterval(()=>{if(!drag&&performance.now()-lastInteraction>6500&&!document.hidden&&state.main==='discover'&&state.channel.discover===0)settle(1-index);},6500);
+  if(!reducedMotion)setInterval(()=>{if(!drag&&!window.HimaBench?.snapshot().locked && !window.BenchHost?.cfg.inspect && !document.querySelector('#foldGhost, #mediaGuide[open]') &&performance.now()-lastInteraction>6500&&!document.hidden&&state.main==='discover'&&state.channel.discover===0)settle(1-index);},6500);
 }
 function showToast(text){clearTimeout(toastTimer);const toast=document.querySelector('#toast');toast.textContent=text;toast.classList.add('visible');toastTimer=setTimeout(()=>toast.classList.remove('visible'),1600);}
 function closeLayer(){if(!layer)return;layer.remove();layer=null;host.inert=false;nav.inert=false;modalTrigger?.focus({preventScroll:true});modalTrigger=null;}
@@ -374,6 +512,7 @@ function showDownload(){
   layer.querySelector('[data-later]').focus({preventScroll:true});
 }
 function openCategory(){
+  if (window.Journeys && window.HimaShopCatalog) return Journeys.open('shopCatalog');
   closeLayer();modalTrigger=document.activeElement;layer=document.createElement('section');layer.className='category-page';layer.setAttribute('aria-label','全部分类');
   const categories=['新车必备','今日上新','软件服务','充电补能','车内舒适','数码智能','户外出行','影音娱乐','生活周边','儿童呵护','M7专属','M8专属'];
   layer.innerHTML=`<header>${status()}<div class="category-title">${tool('back','返回','data-back')}<strong>全部分类</strong>${tool('search','搜索')}</div></header><div class="category-body"><nav>${categories.map((name,i)=>`<button class="${i===0?'active':''}">${name}</button>`).join('')}</nav><div class="category-results"><h2>新车必备 <small>软件服务</small></h2>${products()}${products()}</div></div>`;

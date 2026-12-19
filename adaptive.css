@@ -124,14 +124,15 @@
   display: none;
 }
 #frame[data-rail='true'] #screen > .bottom-nav {
-  inset: var(--top) auto var(--bottom) -74px;
-  width: 64px;
-  height: min(376px, 85%);
+  inset: 0 auto 0 calc(-1 * var(--rail-width));
+  width: var(--rail-width);
+  height: 100%;
   display: grid;
   grid-template-columns: 1fr;
-  grid-template-rows: repeat(5, 1fr);
-  padding: 6px;
-  border-radius: 30px;
+  grid-template-rows: repeat(5, minmax(var(--hit), 72px));
+  align-content:start;justify-items:center;
+  padding:calc(var(--top) + 14px) 0 var(--bottom);
+  border-radius:0;
 }
 #frame[data-rail='true'] #screen > .page-host .scroll-content {
   padding-bottom: calc(24px + var(--bottom));
@@ -192,12 +193,16 @@
   inset-inline: 0;
 }
 #screen .banner-carousel {
+  position:relative;min-height:0;
   width: calc(100% - 2 * var(--pad));
   margin-inline: auto;
   height: auto;
   aspect-ratio: 16/9;
   max-width: var(--banner);
 }
+/* All slides share one fixed ratio. Prevent a taller secondary image from
+   changing the flex track's intrinsic height in WebKit. */
+#screen .banner-track {position:absolute;inset:0}
 #screen .banner-track,
 #screen .banner-track img {
   width: 100%;
@@ -384,11 +389,19 @@
 #frame[data-short='true'] .quick-rail {
   width: 100%;
 }
-#frame[data-wide='true'] .replica-product-body {
+#frame:is([data-wide='true'],[data-short='true']) #screen .replica-product-body {
   display: grid;
+  top:var(--head);
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  padding-top: var(--head);
+  padding-top: 0;
+}
+#frame[data-short=true] #screen .replica-product-body {
+  bottom:calc(var(--bottom) + var(--hit) + 12px)
+}
+#frame[data-short=true] #screen .replica-product-body + .replica-purchase {
+  padding-block:6px calc(var(--bottom) + 6px);
+  height:calc(var(--bottom) + var(--hit) + 12px)
 }
 #frame[data-wide='true'] .replica-article-scroll {
   max-width: 700px;
@@ -536,14 +549,8 @@
 [data-os-preview='android'] #screen .header-tools button {
   box-shadow: none;
 }
-#frame[data-rail='true'] #screen .bottom-nav {
-  left: -74px;
-  right: auto;
-  bottom: var(--bottom);
-  padding: 6px;
-}
 #frame[data-rail='true'] #screen .bottom-nav button {
-  width: 52px;
+  width: 100%;min-height:var(--hit);gap:4px
 }
 #frame[data-short='true'] .replica-purchase {
   height: 64px;
@@ -555,7 +562,7 @@
 }
 /* Wide detail pages take back the rail when primary navigation is unavailable. */
 #frame[data-rail='true'] #screen > :is(.os7-overlay, .modal-layer) {
-  left: -80px;
+  left: calc(-1 * var(--rail-width));
 }
 #frame[data-rail='true'] #screen:has(.os7-overlay) > .bottom-nav {
   visibility: hidden;
@@ -564,7 +571,7 @@
   display: none;
 }
 #frame[data-rail='true'] #screen:before {
-  margin-left: -40px;
+  margin-left: calc(-.5 * var(--rail-width));
 }
 #screen .replica-route-bar > button {
   min-width: var(--hit);
@@ -577,7 +584,8 @@
 }
 #screen .car-more img {
   height: auto;
-  aspect-ratio: 1;
+  aspect-ratio: auto;
+  align-self: start;
   object-fit: contain;
 }
 #screen .car-placeholder img {
@@ -905,7 +913,7 @@
 #screen .replica-gallery-dots {
   inset: auto 0 12px;
 }
-#frame[data-wide='true'] .gallery-frame {
+#frame:is([data-wide='true'],[data-short='true']) .gallery-frame {
   position: sticky;
   top: 0;
   align-self: start;
@@ -913,18 +921,18 @@
 #frame[data-wide='true'] .replica-gallery {
   max-height: calc(var(--height) - var(--head) - 106px);
 }
-#frame[data-wide='true'] .replica-product-info {
+#frame:is([data-wide='true'],[data-short='true']) .replica-product-info {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 #screen .replica-product-description {
   padding-inline: 0;
 }
-#frame[data-wide='true'] .replica-product-body + .replica-purchase {
+#frame:is([data-wide='true'],[data-short='true']) .replica-product-body + .replica-purchase {
   left: 50%;
   padding-inline: 16px;
 }
-#frame[data-wide='true'] .replica-purchase button {
+#frame:is([data-wide='true'],[data-short='true']) .replica-purchase button {
   width: 100%;
   max-width: 360px;
 }
@@ -1125,6 +1133,7 @@
 }
 #frame[data-wide='true'] .replica-spec {
   inset-block: var(--top) var(--bottom);
+  max-height: calc(100% - var(--top) - var(--bottom) - 8px);
   margin-block: auto;
   border-radius: 28px;
   height: fit-content;
@@ -1244,8 +1253,16 @@
 #frame[data-short='true'] .collection-actions {
   margin-top: 8px;
 }
-#frame[data-short='true'] .replica-gallery {
-  max-height: calc(var(--height) - var(--bottom) - 80px);
+/* A 1:1 gallery cannot be wider than its usable height. This includes book/tabletop
+   panes. Percentage image padding then has a bounded vertical footprint. */
+#frame #screen .replica-gallery {max-width:540px;margin-inline:auto}
+#frame[data-wide='true'] #screen .replica-gallery {
+  max-width:min(540px,calc(var(--height) - var(--head) - 106px));
+}
+#frame[data-short='true'] #screen .replica-gallery {
+  --gallery-space:calc(var(--height) - var(--head) - var(--bottom) - var(--hit) - 24px);
+  max-width:max(96px,var(--gallery-space));
+  max-height:max(96px,var(--gallery-space));
 }
 #frame[data-short='true'] .car-content .primary-pane {
   display: grid;
@@ -1651,19 +1668,19 @@
   --axis-glass: var(--os-card);
 }
 #frame:is([data-axis='left'], [data-axis='right']) #screen .page-host[inert] .header-tools,
-#frame:is([data-axis='left'], [data-axis='right']) #screen:has(.replica-route) .category-title button {
+#frame:is([data-axis='left'], [data-axis='right']) #screen:has(.replica-route) .category-page:not(.journey) .category-title button {
   visibility: hidden;
 }
 #frame[data-axis='right'] #screen .category-page {
   right: calc(-1 * var(--axis-width));
 }
-#frame[data-axis='right'] #screen .category-page > :is(header, .category-body) {
+#frame[data-axis='right'] #screen .category-page > :is(header, .category-body, .j-flow) {
   right: var(--axis-width);
 }
 #frame[data-axis='left'] #screen .category-page {
   left: calc(-1 * var(--axis-width));
 }
-#frame[data-axis='left'] #screen .category-page > :is(header, .category-body) {
+#frame[data-axis='left'] #screen .category-page > :is(header, .category-body, .j-flow) {
   left: var(--axis-width);
 }
 #frame:is([data-axis='left'], [data-axis='right']) #screen .category-page > header {
@@ -1793,7 +1810,6 @@
 }
 #frame[data-wide='true'] #screen .product-rail > button {width:100%;max-width:none}
 #frame[data-wide='true'] #screen .shop-banner img {display:block;width:auto;max-width:100%;margin:auto}
-#frame[data-wide='true'] #screen .car-more img {aspect-ratio:auto;align-self:start}
 #frame[data-wide='true'] #screen .brand-filter {padding-inline:var(--pad)}
 #frame[data-wide='false'] #screen .select-page .shop-content :is(.shop-banner,.product-rail){display:none}
 #frame[data-wide='false'] #screen .shop-content .shop-section {padding-top:12px}
@@ -1808,7 +1824,269 @@
 [data-theme='light'] #frame[data-wide='false'] #screen .car-ready .car-content {
   background:linear-gradient(180deg,#e1eaf5, #f5f6f8 220px,var(--os-bg) 475px)
 }
-[data-theme='light'] #frame[data-wide='false'] #screen .car-model>img {mix-blend-mode:multiply}
+/* The D19 crops include the sky and road. Keep their original luminance. */
+[data-theme='light'] #frame[data-wide='false'] #screen .car-ready:not([data-scenery=horizon]) .car-model>img {mix-blend-mode:multiply}
 #frame[data-wide='true'] #screen .car-page .owner-list {margin-left:var(--pad);width:min(480px,calc(50% - var(--pad) - var(--page-gap)/2))}
 #frame[data-wide='true'] #screen .vehicle-option {min-height:104px}
 #frame[data-wide='true'] #screen .owner-panel {padding-bottom:calc(92px + var(--bottom))}
+
+/* D19-E220 / E968. Full artwork inside the left slot. Grid gutters belong to the parent. */
+#frame[data-wide=true] #screen .discover-promo {
+  padding-inline:var(--pad);column-gap:var(--page-gap);
+  grid-template-columns:min(58%,var(--banner)) minmax(0,1fr);align-items:center;
+}
+#frame[data-wide=true] #screen .banner-carousel {width:100%;max-width:none;border-radius:18px}
+#frame[data-wide=true] #screen .quick-rail {
+  padding:0 4%;gap:clamp(8px,var(--page-gap),18px);width:100%;max-width:none;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-self:center
+}
+#frame[data-wide=true] #screen .quick-action {
+  width:100%;min-width:0;max-width:clamp(56px,calc(var(--width)*.085),90px);transform:none;
+}
+#frame[data-wide=true] #screen .quick-action img {width:100%;aspect-ratio:1;height:auto;border-radius:14%;object-fit:contain}
+#frame[data-wide=true] #screen .quick-action span {margin-top:6px;font-size:13px}
+#frame[data-wide=false] #screen .quick-action {flex:1 0 80px;max-width:88px}
+#frame #screen .brand-cards button img[src*="/d19/"] {width:100%;aspect-ratio:3/4;height:auto;max-height:none}
+#frame[data-wide=true] #screen .brand-cards {
+  gap:var(--page-gap);margin:6px 0 0;max-width:1024px;justify-self:center;width:100%;
+}
+#frame #screen .charging-card>img,#frame #screen .store>img {display:block;max-height:none;object-fit:contain;aspect-ratio:auto}
+#frame[data-short=true] #screen :is(.charging-card,.store)>img {max-height:152px}
+#frame[data-wide=true] #screen :is(.car-content,.service-content,.mine-content) {gap:var(--page-gap);max-width:1280px;margin-inline:auto}
+#frame[data-wide=true] #screen .service-content .pane {gap:14px}
+#frame[data-wide=true] #screen .service-content .section-title:not(:first-child) {margin-top:8px}
+#frame[data-wide=true] #screen .service-grid {padding:14px 6px;row-gap:16px}
+#frame[data-wide=true] #screen .service-grid button {min-height:58px}
+#frame[data-wide=true] #screen .service-grid button svg {width:28px;height:28px}
+#frame[data-wide=true] #screen .car-content .primary-pane {background:var(--os-card);border-radius:22px;overflow:hidden;gap:0}
+#frame[data-wide=true] #screen .car-content .primary-pane .car-top {padding:18px 18px 0;height:auto}
+#frame[data-wide=true] #screen .car-content .primary-pane .range {margin:12px 18px 0}
+#frame[data-wide=true] #screen .car-content .primary-pane .car-model {border-radius:0}
+#frame[data-wide=true] #screen .car-content .primary-pane .car-caption {margin:0;padding:12px 8px 16px;min-height:64px;height:auto}
+#frame[data-wide=true] #screen .car-content .info-grid {gap:var(--page-gap)}
+#frame[data-wide=true] #screen .car-content .secondary-pane {gap:var(--page-gap)}
+#frame[data-wide=true] #screen .car-content .control-rail {padding:12px 4px;border-radius:20px;background:var(--os-card)}
+#frame[data-wide=true] #screen .car-content .control b {background:color-mix(in srgb,var(--font-primary) 6%,var(--os-card))}
+#frame[data-wide=true] #screen .car-content .control.selected b {background:var(--os-brand);color:#fff}
+#frame[data-wide=true] #screen .car-content .settings-list {border-radius:18px}
+#frame[data-wide=true] #screen .car-content .car-more {margin:0;max-width:none;width:100%;gap:var(--page-gap)}
+#frame[data-wide=true] #screen .car-content .car-more img {border-radius:14px}
+#frame:not([data-short=true]) #screen .car-ready[data-scenery=horizon] .car-caption {height:auto;min-height:56px;padding:9px 8px 12px}
+[data-theme=light] #frame[data-wide=true] #screen .car-ready[data-scenery=horizon] .primary-pane {
+  background:linear-gradient(162deg,#8095c5,#c6ccde 45%,#afb8cd);
+}
+[data-theme=light] #frame:not([data-wide=true]):not([data-short=true]) #screen .car-ready[data-scenery=horizon] .car-content {
+  background:linear-gradient(#7488b5,#afaebe 138px,#b3b6c6 calc(128px + var(--width)*.454),var(--os-bg) calc(226px + var(--width)*.454));
+}
+[data-theme=light] #frame #screen .car-ready[data-scenery=horizon] .car-caption {color:#343a4b}
+[data-theme=dark] #frame #screen .car-ready[data-scenery=horizon] .car-model>img {filter:brightness(.8)}
+[data-theme=dark] #frame #screen .car-ready[data-scenery=horizon] .car-model {background:none}
+[data-theme=dark] #frame #screen .car-ready[data-scenery=horizon] .car-caption svg {stroke:currentColor}
+#frame[data-short=true] #screen .car-ready[data-scenery=horizon] .car-model {width:100%;max-width:360px;align-self:center;border-radius:16px}
+#frame[data-tight=true] #screen .car-ready[data-scenery=horizon] .car-model {max-width:260px;margin:auto}
+
+/* Keep sky and status area continuous until content scrolls under the floating controls. */
+[data-theme=light] #frame[data-wide=false][data-short=false] #screen .car-ready[data-scenery=horizon] .scroll-content {
+  background:linear-gradient(#52699e 0,#7488b5 var(--head),var(--os-bg) calc(var(--head) + 264px));
+}
+#frame[data-wide=false][data-short=false] #screen .car-ready[data-scenery=horizon] .car-top {padding-top:9px;height:auto}
+#frame[data-wide=false][data-short=false] #screen .car-ready[data-scenery=horizon] .car-caption {padding-top:16px;min-height:68px}
+#frame:not([data-short=true]) #screen .car-ready[data-scenery=horizon] .car-model {mask-image:linear-gradient(transparent,#000 12%,#000 89%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 89%,transparent)}
+[data-os-preview=harmony]:not([data-light=off]) #frame[data-wide=false][data-short=false] #screen .car-ready[data-scenery=horizon] .top-backdrop {
+  background:color-mix(in srgb,var(--os-card) calc(12% + 58% * var(--os7-scroll)),transparent);
+}
+
+/* Only floating chrome carries material. Keep controls, data, and gestures
+   independent of the sampled background. These effects are preview choices. */
+#frame #screen[data-adaptive-viewport] .bottom-nav .tab-glide {
+  position:absolute;pointer-events:none;display:block;border-radius:40px;z-index:0;
+}
+[data-os-preview=ios] #frame #screen[data-adaptive-viewport] .bottom-nav .tab-glide {
+  background:color-mix(in srgb,var(--font-primary) 8%,transparent);
+  box-shadow:inset 0 1px 1px #fff6,inset 0 -1px 1px #52637a17;
+}
+[data-os-preview=ios] #frame #screen[data-adaptive-viewport] .bottom-nav:has(.tab-glide) button.active {
+  background:transparent;
+}
+[data-os-preview=harmony] #frame #screen[data-adaptive-viewport] .bottom-nav .tab-glide {
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--os-brand) 16%,transparent),transparent 72%);
+}
+[data-os-preview=harmony]:not([data-light=off]) #frame #screen[data-adaptive-viewport] .bottom-nav {
+  -webkit-backdrop-filter:blur(13px) saturate(1.3);backdrop-filter:blur(13px) saturate(1.3);
+  box-shadow:inset 0 1px 1px #ffffff7d,inset 0 -1px 1px #4f668424,0 5px 19px #071e411a;
+}
+[data-os-preview=ios]:not([data-light=off]) #frame #screen[data-adaptive-viewport] .bottom-nav {
+  -webkit-backdrop-filter:blur(19px) saturate(1.58);backdrop-filter:blur(19px) saturate(1.58);
+  box-shadow:0 4px 18px #071e4124,inset 1px 1px 1.3px #ffffff9c,inset -1px -1px 1.5px #34455b33;
+}
+[data-light=off] #frame #screen[data-adaptive-viewport] :is(.top-backdrop,.bottom-nav,.search-field,.header-tools .icon-button,.os7-sheet,.os7-menu,.replica-query,.replica-product-nav,.rx-sheet,.rx-head) {
+  -webkit-backdrop-filter:none;backdrop-filter:none;background:var(--os-card);
+}
+[data-light=off] #frame #screen[data-adaptive-viewport] :is(.search-field,.replica-query) {
+  background:color-mix(in srgb,var(--os-card) 92%,var(--font-primary));box-shadow:none;
+}
+[data-light=off] #frame #screen[data-adaptive-viewport] .top-backdrop {
+  -webkit-mask-image:none;mask-image:none;
+}
+[data-light=off] #frame #screen[data-adaptive-viewport] .bottom-nav {
+  box-shadow:inset 0 0 0 1px var(--os-line),0 3px 13px #1c294419;
+}
+[data-light=off] #frame #screen[data-adaptive-viewport] .header-tools .icon-button:before {
+  -webkit-backdrop-filter:none;backdrop-filter:none;background:var(--os-card);
+}
+[data-motion=reduce] #frame #screen .bottom-nav button:active {transform:none}
+[data-theme=dark] #frame #screen .hs-aito em {color:#65ca94}
+[data-theme=dark] #frame #screen .replica-gallery figure {
+  background:linear-gradient(#282e37,var(--os-card));color:var(--font-primary);
+}
+
+/* Very short, narrow usable panes, including a square cover display. */
+#frame[data-short-pane=true] #screen .discover-promo {
+  display:grid;grid-template-columns:min(49%,154px) minmax(0,1fr);align-items:center;column-gap:8px;
+  padding-inline:var(--pad);margin-bottom:10px
+}
+#frame[data-short-pane=true] #screen .discover-search-space {grid-column:1/-1}
+#frame[data-short-pane=true] #screen .banner-carousel {width:100%;margin:0;border-radius:11px}
+#frame[data-short-pane=true] #screen .quick-rail {width:100%;min-width:0;gap:4px;padding:0;margin:0;overflow-x:auto}
+#frame[data-short-pane=true] #screen .quick-action {flex:0 0 60px;width:60px;min-width:60px}
+#frame[data-short-pane=true] #screen .quick-action img {width:48px;height:48px;object-fit:contain}
+#frame[data-short-pane=true] #screen .quick-action span {font-size:12px;margin-top:4px}
+#frame[data-short-pane=true] #screen :is(.shop-section,.service-content) {padding-top:0}
+#frame[data-short-pane=true] #screen :is(.shop-section,.service-content) .section-title {
+  padding-block:0;margin-block:0 5px;min-height:var(--hit);height:auto
+}
+#frame[data-short-pane=true] #screen .charging-card {
+  display:grid;grid-template-columns:min(46%,162px) minmax(0,1fr);gap:4px;align-items:center
+}
+#frame[data-short-pane=true] #screen .charging-card>img {height:auto;width:100%;border-radius:10px}
+#frame[data-short-pane=true] #screen .charging-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;height:auto}
+#frame[data-short-pane=true] #screen .charging-actions button {min-width:var(--hit);font-size:12px;line-height:1.25;gap:2px;padding:3px 0}
+#frame[data-short-pane=true] #screen .charging-actions svg {width:22px;height:22px}
+#frame[data-short-pane=true] #screen .charging-actions span {max-width:3em;font-size:12px;white-space:normal}
+#frame[data-short-pane=true] #screen .shop-section .products {grid-template-columns:minmax(0,1fr);row-gap:12px}
+#frame[data-short-pane=true] #screen .shop-section .product {
+  display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 12px;align-items:center;align-content:center;
+  text-align:left
+}
+#frame[data-short-pane=true] #screen .shop-section .product>img {width:76px;height:76px;grid-row:1/3;object-fit:contain}
+#frame[data-short-pane=true] #screen .shop-section .product>p {align-self:end;margin:0;white-space:normal}
+#frame[data-short-pane=true] #screen .shop-section .product>span {align-self:start}
+#frame[data-short-pane=true] #screen .car-page .primary-pane {
+  display:grid;grid-template-columns:39% minmax(0,1fr);align-items:center;align-content:start
+}
+#frame[data-short-pane=true] #screen .car-page .primary-pane>* {grid-column:1/-1;min-width:0}
+#frame[data-short-pane=true] #screen .car-page .primary-pane .car-top {padding-top:0}
+#frame[data-short-pane=true] #screen .car-page .primary-pane .range {grid-area:2/1;margin-right:0;height:auto}
+#frame[data-short-pane=true] #screen .car-page .primary-pane .range strong {font-size:30px}
+#frame[data-short-pane=true] #screen .car-page .primary-pane .car-model {
+  grid-area:2/2;width:100%;height:auto;max-width:200px;margin:0 auto 0 0;aspect-ratio:2.2;align-self:center;
+  background:none;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 96%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 96%,transparent)
+}
+#frame[data-short-pane=true] #screen .car-page .primary-pane .car-model>img {height:100%;object-fit:contain}
+
+#frame[data-short-pane=true] #screen .charging-actions span {display:block;width:2.1em;margin-inline:auto}
+#frame[data-short-pane=true] #screen .service-content .charging-card {margin-bottom:15px}
+#frame[data-short-pane=true] #screen .car-page .primary-pane .car-model {
+  mask-image:linear-gradient(transparent,#000 15%,#000 82%,transparent),linear-gradient(90deg,transparent,#000 15%,#000 90%,transparent);
+  mask-composite:intersect;
+  -webkit-mask-image:linear-gradient(transparent,#000 15%,#000 82%,transparent),linear-gradient(90deg,transparent,#000 15%,#000 90%,transparent);
+  -webkit-mask-composite:source-in
+}
+/* Keep benefits below the poster. The short-pane change is local to the hero. */
+#frame[data-short-pane=true] #screen .o-page .o-show .o-hero {
+  width:100%;padding:var(--head) 12px 14px;display:grid;align-items:center;gap:6px 12px;
+  grid-template-columns:min(45%,166px) minmax(0,1fr);
+  background:linear-gradient(155deg,#1c2a3f,#0d141f 62%,#080b10);
+  justify-content:center
+}
+#frame[data-short-pane=true] #screen .o-page .o-hero .o-sky {
+  background:none;grid-column:2;min-width:0;width:100%;height:auto;padding:0;align-self:end
+}
+#frame[data-short-pane=true] #screen .o-page .o-hero :is(.o-brands,.o-models) {
+  overflow-x:auto;scrollbar-width:none;width:100%;gap:3px;overscroll-behavior-x:contain
+}
+#frame[data-short-pane=true] #screen .o-page .o-hero .o-sky button {font-size:14px}
+#frame[data-short-pane=true] #screen .o-page .o-hero .o-sky [aria-pressed=true] {font-size:16px;font-weight:600}
+#frame[data-short-pane=true] #screen .o-page .o-hero .o-base {
+  grid-column:2;align-self:start;height:auto;min-width:0;background:none;padding:0;margin-top:0
+}
+#frame[data-short-pane=true] #screen .o-page .o-hero .o-car {
+  grid-column:1;grid-row:1 / span 2;border-radius:12px;overflow:hidden;margin:0
+}
+#frame[data-short-pane=true] #screen .o-page .o-hero .o-car button {inset:0;width:100%;height:100%}
+#frame[data-short-pane=true] #screen .o-page .o-hero .o-ctas {padding:0;flex-direction:column;gap:9px}
+#frame[data-short-pane=true] #screen .o-page .o-hero .o-ctas button {
+  font-size:14px;line-height:1.2;width:100%;min-height:var(--hit);color:#fff
+}
+#frame[data-short-pane=true] #screen .o-page .o-hero .o-ctas button+button {color:#121c2b}
+#frame[data-short-pane=true] #screen .o-page .o-hero .o-more {display:none}
+
+/* Preserve the three observed account groups. On the largest windows the
+   utility group spans both columns, below personal and owner tasks. */
+#frame[data-account-groups="2"] #screen .mine-content .secondary-pane {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--page-gap)
+}
+#frame[data-account-groups="2"] #screen .mine-content .settings-list {
+  margin:0;min-width:0;border-radius:18px
+}
+#frame[data-account-groups="2"] #screen .mine-content .settings-item {
+  padding-inline:14px;column-gap:9px;min-width:0;min-height:66px;height:auto
+}
+#frame[data-account-groups="2"] #screen .mine-content .settings-list:last-child {
+  grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-block:5px
+}
+#frame[data-account-groups="2"] #screen .mine-content .settings-list:last-child .settings-item {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:12px 2px;min-height:82px;gap:8px;border:0;font-size:14px;text-align:center
+}
+#frame[data-account-groups="2"] #screen .mine-content .settings-list:last-child .settings-item span {
+  margin:0;flex:none;text-align:center;font-size:inherit
+}
+#frame[data-account-groups="2"] #screen .mine-content .settings-list:last-child .settings-item svg:last-child {display:none}
+#frame[data-account-groups="2"] #screen .mine-content .settings-list:last-child .settings-item:after {display:none}
+
+#frame[data-account-groups="2"] #screen .mine-content .primary-pane {
+  align-self:stretch;position:relative;top:0;gap:var(--page-gap)
+}
+#frame[data-account-groups="2"] #screen .mine-content .profile {
+  padding:24px 20px;border-radius:18px
+}
+#frame[data-account-groups="2"] #screen .mine-content .shortcuts {
+  gap:var(--page-gap);flex:1;grid-template-rows:repeat(2,minmax(92px,1fr))
+}
+#frame[data-account-groups="2"] #screen .mine-content .shortcuts button {
+  height:100%;padding-inline:20px;border-radius:18px
+}
+#frame[data-account-groups="2"] #screen .mine-content .settings-list {padding-inline:6px}
+
+/* Measure the article before applying the narrow text measure. */
+#screen[data-adaptive-viewport] .o-page:is([data-journey=storage],[data-journey=noticeDetail]) .replica-article-scroll {
+  max-width:none;
+}
+#screen[data-adaptive-viewport] .o-page[data-reader-inset]:not([data-split-reader]) .o-reader {
+  padding-top:calc(var(--head) + 8px)
+}
+#screen[data-adaptive-viewport] .o-page[data-reader-inset] .o-cover {border-radius:18px}
+#screen[data-adaptive-viewport] .o-page[data-reader-inset] .o-paper {border-radius:18px 18px 0 0}
+/* Two reading areas only when the entire article container clears both thresholds. */
+#screen[data-adaptive-viewport] [data-split-reader] .o-reader {
+  display:grid;grid-template-columns:minmax(0,1.36fr) minmax(0,1fr);
+  gap:0 20px;max-width:1056px;margin:auto;
+  padding:calc(var(--head) + 8px) var(--margin) 24px;
+  align-items:start;
+}
+#screen[data-adaptive-viewport] [data-split-reader] .o-cover {grid-area:1 / 1;border-radius:20px}
+#screen[data-adaptive-viewport] [data-split-reader] .o-paper {
+  grid-area:2 / 1;min-width:0;border-radius:18px;
+  padding:23px 4.252% 24px;background:var(--os-card)
+}
+#screen[data-adaptive-viewport] [data-split-reader] .o-comments {
+  grid-area:1 / 2 / 3 / 3;position:sticky;top:calc(var(--head) + 8px);
+  max-height:calc(var(--height) - var(--head) - var(--foot) - 24px);
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:none;
+  padding:14px 18px 20px;background:var(--os-card);border-radius:18px;
+  min-width:0;scroll-padding:12px;overflow-wrap:anywhere
+}
+#screen[data-adaptive-viewport] [data-split-reader] .o-comments h2 {margin:4px 0 0}
+#screen[data-adaptive-viewport] [data-split-reader] .o-comments:focus-visible {outline:2px solid var(--os-accent);outline-offset:2px}

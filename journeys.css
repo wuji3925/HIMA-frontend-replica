@@ -340,16 +340,18 @@
 }
 /* @pilot detail */
 @container (min-width:720px) {
-  .j-body:has(.j-pair, .j-parts) {
+  .j-body:has(.j-pair, .j-parts, .cp-receipt) {
     /* @pilot detailMax */
     max-width: 1024px;
   }
   .j-pair,
+  .cp-receipt,
   .j-parts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     /* @pilot detailGap */
     gap: 20px;
   }
+  .cp-receipt > section:nth-child(2) {grid-area:1 / 2 / 3 / 3}
   .j-pair > * {
     min-width: 0;
   }
@@ -905,7 +907,7 @@
   font-size: 14px;
 }
 
-.journey[data-journey='bill'] .j-row {
+.journey:is([data-journey='bill'],[data-journey='billSummary']) .j-row {
   min-height: 38px;
   border: none;
   font-size: 15px;
@@ -1207,13 +1209,13 @@
   .cp-drawer[data-expanded='true'] .cp-chips {
     display: flex !important;
   }
-  .journey[data-journey='bill'] .j-body > h3,
-  .journey[data-journey='bill'] .j-body > p {
+  .journey:is([data-journey='bill'],[data-journey='billSummary']) .j-body > h3,
+  .journey:is([data-journey='bill'],[data-journey='billSummary']) .j-body > p {
     display: inline-block;
     margin: 2px 8px 2px 0;
     font-size: 14px;
   }
-  .journey[data-journey='bill'] .j-body > .j-pair {
+  .journey:is([data-journey='bill'],[data-journey='billSummary']) .j-body > .cp-receipt {
     margin-top: 0;
   }
 }
@@ -1351,7 +1353,7 @@
 #screen .journey[data-journey=manualVersion]{justify-content:flex-start;padding-top:var(--head);background:transparent}
 #screen .journey[data-journey=manualVersion] .j-flow{width:min(90%,220px);border-radius:18px;box-shadow:0 6px 20px #0002}
 #screen .journey[data-journey=manualVersion] .j-heading{display:none}
-#screen .journey[data-journey=models] .j-flow{height:56%}
+
 #screen .journey[data-journey=controls] .j-heading h3{margin:0}
 #screen .journey[data-journey=controls] h3{font-size:14px}
 #screen .journey [data-reorder]{cursor:grab;touch-action:pan-y}

@@ -264,7 +264,7 @@ function installWorkbenchActions(api) {
       localRows(
         node,
         key,
-        (key === 'favorites' ? data.favorites : data.history).filter((k) => ['arrow', 'noticeDetail'].includes(k)),
+        (key === 'favorites' ? data.favorites : data.history).filter((k) => ['arrow', 'noticeDetail', 'storage'].includes(k)),
         (k) => Journeys.catalog[k].title,
         (k) => Journeys.open(k),
       );
@@ -339,6 +339,7 @@ window.HimaIntegration = (() => {
     purchase: '选车方案与历史订单分开，可重新查看配置',
     car: '使用当前车辆，离线时可调整本地体验条件',
     service: '从本页直接预约、选择门店或进入充电流程',
+    storage: '正文与评论共用一个阅读位置，点赞、收藏和评论只在本地保存',
     arrow: '收藏与本地评论随文章保留',
     noticeDetail: '评论草稿保留在本页，发送仅写本地',
     orders: '本地记录与截图订单分开标识',
@@ -378,7 +379,7 @@ window.HimaIntegration = (() => {
     if (t) t.textContent = c.temp.toFixed(1);
     const power = page.querySelector('.climate button');
     if (power) power.setAttribute('aria-pressed', String(c.hvac));
-    for (const el of page.querySelectorAll('.control-rail .control')) {
+    for (const el of page.querySelectorAll('.control-rail .control:not([data-edit-controls])')) {
       const name = el.getAttribute('aria-label');
       const pressed = name === '车锁' ? !c.locked : !!c[name];
       if (el.getAttribute('aria-pressed') !== String(pressed)) el.setAttribute('aria-pressed', String(pressed));
@@ -648,9 +649,19 @@ window.HimaIntegration = (() => {
           : null;
       if (!id) return null;
       const r = HimaBusiness.record(id, node.ariaLabel, state.main);
-      r.evidenceId = id === 'product' ? 'DET-02_01–03' : 'SEA-02_02–05';
+      const popup = screen.querySelector('.replica-spec-overlay');
+      r.evidenceId = popup?.dataset.evidence || node.dataset.evidence || (id === 'product' ? 'DET-02_01–03' : 'SEA-02_02–05');
       r.observation = '设备样本 · 订单和支付为本地模拟';
       r.replica = '商品与搜索页面复刻';
+      if (id === 'product') {
+        const item = HimaMedia.byId(node.dataset.item);
+        r.stateLabel = popup?.querySelector('[role=dialog]')?.ariaLabel || item?.title || '详情';
+        r.entry = '精选 → ' + (item?.title || '商品') + (popup ? ' → ' + r.stateLabel : '');
+        if (node.dataset.item === 'tent' || (popup && !popup.dataset.evidence)) {
+          r.observation = popup ? '商品来源参考，规格弹层为模拟' : '商品卡观察，详情待采集';
+          r.gaps.push('缺截图');
+        }
+      }
       return r;
     },
   };

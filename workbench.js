@@ -77,7 +77,7 @@
     recent.push(now);
     history.replaceState(history.state, '', u);
   }
-  function selectProfile(reset = true) {
+  function selectProfile(reset = true, restore) {
     const list = devices[cfg.os];
     cfg.model = pick(cfg.model, list, Object.keys(list)[0]);
     const [, ...poses] = list[cfg.model];
@@ -97,8 +97,8 @@
     if (cfg.os !== 'harmony') cfg.basis = 'engineering';
     const preset = HimaLayout.profile({ ...cfg, width: null, height: null });
     const [width, height] = preset.logical;
-    $('width').value = reset ? width : q.get('width') || width;
-    $('height').value = reset ? height : q.get('height') || height;
+    $('width').value = restore?.width ?? (reset ? width : q.get('width') || width);
+    $('height').value = restore?.height ?? (reset ? height : q.get('height') || height);
     if (reset) {
       $('split').value = '1';
       $('fold').value = 'none';
@@ -116,8 +116,25 @@
     else if (rect.left < bounds.left) bar.scrollLeft += Math.floor((rect.left - bounds.left) / scale);
   }
   for (const page of pages.values()) page.addEventListener('channelchange', revealChannel);
+  // Enlarge only the presentation stage. No route re-entry, screen reflow or change of the selected device.
+  const focusButton=$('stageFocus');
+  const focused=()=>document.body.classList.contains('focus-stage');
+  let originY=0;
+  function focusStage(on) {
+    if (on) originY=window.scrollY;
+    window.HimaFold?.cancel();
+    document.body.classList.toggle('focus-stage',on);
+    focusButton.setAttribute('aria-pressed',String(on));
+    focusButton.title=on?'退出放大 · Esc':'放大画布';
+    focusButton.setAttribute('aria-label',on?'退出放大':'放大画布');
+    fit();
+    if(!on) window.scrollTo({top:originY,behavior:'instant'});
+    focusButton.focus({preventScroll:true});
+  }
+  focusButton.onclick=()=>focusStage(!focused());
   function fit() {
-    scale = Math.max(0.05, Math.min(1.1, (space.clientWidth - 38) / L.w, (space.clientHeight - 20) / L.h));
+    const padding=focused()?16:38;
+    scale = Math.max(0.05, Math.min(1.1, (space.clientWidth - padding) / L.w, (space.clientHeight - 20) / L.h));
     frame.style.width = L.paneW * scale + 'px';
     frame.style.height = L.paneH * scale + 'px';
     const radius =
@@ -165,6 +182,11 @@
   function render(cfg) {
     const was = window.HimaBusiness?.scroller() || screen.querySelector('.replica-route:not([hidden]) .replica-route-scroll') || activeScroller(),
       pos = was?.scrollTop;
+    const rail = screen.querySelector('.car-page:not([hidden]) .control-rail');
+    const travel = rail ? rail.scrollWidth-rail.clientWidth : 0;
+    const progress = travel>1 ? rail.scrollLeft/travel : 0;
+    const article = was?.closest('.journey:not([hidden])');
+    article?.saveReaderPosition?.();
     const gallery = screen.querySelector('.rx-route:not([hidden]) .rx-gallery,.replica-route:not([hidden]) .replica-gallery');
     const slide = gallery?.clientWidth ? Math.round(gallery.scrollLeft/gallery.clientWidth) : 0;
     const anchor =
@@ -187,14 +209,16 @@
     H = L.paneH;
     const { os, model } = cfg,
       system = systems[os],
-      wide = L.mode >= 4;
+      wide = L.pairContent;
     document.body.dataset.osPreview = os;
     Object.assign(frame.dataset, {
       wide,
-      short: L.mode === 3,
-      low: L.H < 480,
-      tight: L.H < 320,
-      compact: L.mode === 2 || L.H < 480,
+      accountGroups: L.accountGroups,
+      short: L.shortLandscape,
+      low: L.low,
+      tight: L.tight,
+      shortPane: L.shortPane,
+      compact: L.mode === 2 || L.low,
       narrow: L.W < 355,
       rail: !!L.rail,
       axis: L.axis,
@@ -208,8 +232,10 @@
       mode: 'A' + L.mode,
     });
     const sizes = {
+      'rail-width': L.rail,
       'form-max': HimaLayout.limits.contact.max,
       'detail-max': HimaLayout.limits.detail.max,
+      'detail-gap': HimaLayout.limits.detail.gap,
       width: W,
       height: H,
       top: L.top,
@@ -301,9 +327,7 @@
               : !custom
                 ? '内屏竖向时恢复上下栏。'
                 : '此测试窗口采用水平栏，原生位置由系统决定。'
-          : L.rail
-            ? 'Android 大屏使用 NavigationRail。'
-            : '按应用可用窗口切换导航。';
+          : L.navReason;
     if (L.tabSize)
       $('navNote').textContent +=
         ' 当前 ' + L.tabSize.join(' × ') + ' pt。' + (L.smallAxis ? '短窗保留五项页签，标题工具收进更多。' : '');
@@ -314,8 +338,7 @@
       ? '悬停查看尺寸，点击锁定，再点或按 Esc 解锁。蓝色为页面列，绿色为局部格。'
       : '开启后悬停或点选模块，查看实际尺寸、间距与原生组件建议。';
     $('columns').innerHTML = '<i></i>'.repeat(L.columns);
-    $('material').textContent = system.material;
-    $('materialNote').textContent = system.note;
+    materialStatus();
     $('sources').innerHTML = Object.entries(system.links)
       .map(([k, url]) => '<a href="' + url + '" target="_blank" rel="noopener">' + k + ' ↗</a>')
       .join('');
@@ -355,7 +378,11 @@
     fit();
     revealChannel();
     if(gallery) gallery.scrollLeft=slide*gallery.clientWidth;
-    if (anchor)
+    if(rail) rail.scrollLeft=progress*(rail.scrollWidth-rail.clientWidth);
+    if (article?.setReaderSplit) {
+      const view = HimaLayout.component(article.dataset.journey,was.clientWidth,was.clientHeight,article,L);
+      article.setReaderSplit(view.dual,true);
+    } else if (anchor)
       was.scrollTop += (anchor.getBoundingClientRect().top - was.getBoundingClientRect().top) / scale - offset;
     void screen.offsetWidth;
     frame.classList.remove('reflowing');
@@ -368,6 +395,7 @@
       choose(null);
     }
     if(!window.HimaBench?.ready) syncURL();
+    window.HimaFold?.sync();
     explain();
   }
   function explain() {
@@ -377,7 +405,7 @@
       button.disabled = false;
     }
     installToolMenus();
-    const wide = L.mode >= 4;
+    const wide = L.pairContent;
     const route = window.HimaBusiness?.route() || screen.querySelector('.replica-route:not([hidden])');
     const scene = route?.dataset.scene;
     document.querySelector('.pager').hidden = !!(route || layer);
@@ -387,7 +415,7 @@
       return;
     }
     $('previousButton').disabled = detail || !channels[state.main] || state.channel[state.main] === 0;
-    $('nextButton').disabled = detail || !channels[state.main] || state.channel[state.main] === 3;
+    $('nextButton').disabled = detail || !channels[state.main] || state.channel[state.main] === lastChannel(state.main);
     for (const btn of document.querySelectorAll('#examples [data-scene]')) {
       btn.disabled = !!(route && !scene) || Boolean(layer);
       btn.setAttribute('aria-pressed', String(btn.dataset.scene === scene));
@@ -395,31 +423,31 @@
     const single = activeScroller()?.classList.contains('single-layout');
     const descriptions = {
       discover: [
-        '信息流按卡片最小宽度重排，快捷入口可横滑。',
+        L.shortPane ? '短屏横幅和快捷入口并排，入口横滑。' : wide ? '横幅与快捷入口并排，信息流按卡片最小宽度重排。' : '信息流按卡片最小宽度重排，快捷入口可横滑。',
         '筛选吸顶，信息卡重排。',
         wide ? '品牌通栏，活动与话题分列。' : '品牌入口三列两行，活动和话题依次排列。',
-        L.mode >= 3 ? '主图与操作等分两栏，按钮随正文滚动。' : '主图等比展示，预约与预订随文排列。',
+        wide || L.shortLandscape ? '主图与操作等分两栏，按钮随正文滚动。' : '主图等比展示，预约与预订随文排列。',
       ][state.channel.discover],
-      select: state.channel.select
+      select: L.shortPane ? '短屏优先展示单列横卡，左图右文保留价格。' : state.channel.select
         ? '商品列表按可用宽度分列，每组四件。'
         : wide
           ? '头图和车型入口并排，商品区独立分列。'
           : '活动商品优先，图片等比展示。',
       car: wide
         ? '车况、车辆图在左，操控和设置在右。'
-        : L.mode === 3
+        : L.shortLandscape || L.shortPane
           ? '车况与车图横排，操作区在下方。'
           : L.mode === 2
             ? '阔屏限制车图高度，优先露出操作。'
             : '车况在前，车图完整显示，控制入口横滑。',
-      service: wide ? '充电与维保、门店与更多服务并列。' : '服务按任务纵向排列，入口自动换行。',
-      mine: wide ? '个人资料与功能列表分区并列。' : '个人资料在前，功能列表纵向排列。',
+      service: L.shortPane ? '充电横幅与三项操作并排，保留操作热区。' : wide ? '充电与维保、门店与更多服务并列。' : '服务按任务纵向排列，入口自动换行。',
+      mine: L.accountGroups === 2 ? '左侧资料与快捷卡，右侧两组功能并排，设置和帮助在下方。' : wide ? '个人资料与功能列表分区并列。' : '个人资料在前，功能列表纵向排列。',
     };
     $('rule').textContent = L.navLabel + '。' + descriptions[state.main];
     if (route)
       $('rule').textContent = scene
         ? route.dataset[wide ? 'expanded' : 'compact']
-        : route.querySelector('.replica-product-body') && wide
+        : route.querySelector('.replica-product-body') && (wide || L.shortLandscape)
           ? '商品图片与参数并排，购买操作固定在底部。'
           : '详情、搜索按内容限宽。';
     else if (detail) $('rule').textContent = '分类导航与结果并排。';
@@ -429,15 +457,17 @@
       shop = state.main === 'select';
     const n = feed ? L.feed : L.products;
     $('gridFormula').textContent =
-      feed && single && !detail
+      shop && L.shortPane && !detail
+        ? '短窗单列横卡，左侧等比缩略图，右侧标题与价格。'
+        : feed && single && !detail
         ? '手动单列优先，容器上限 560。'
         : (feed || shop) && !detail
           ? (feed ? '信息卡' : '商品卡') +
             '最小宽 ' +
-            (feed ? 160 : 152) +
+            (feed ? HimaLayout.limits.cards.article : HimaLayout.limits.cards.products) +
             '，上限 ' +
-            (feed ? 5 : 4) +
-            ' 列。当前 ' +
+            (feed ? HimaLayout.limits.cards.articleMax : HimaLayout.limits.cards.group) +
+            (feed ? ' 列。当前 ' : ' 列。四件一组，只排 1、2 或 4 列。当前 ') +
             n +
             ' 列，每卡 ' +
             round((W - 2 * L.margin - (n - 1) * L.gap) / n) +
@@ -447,7 +477,9 @@
           : '页面基准列用于对齐。导航、车控与表单采用独立局部布局，开启标注查看。';
     if (route?.dataset.journey) {
       $('rule').textContent = route.dataset.evidence + '。网页演示，未采到的动作不执行。';
-      $('gridFormula').textContent = route.querySelector('.o-show,.o-build,.o-series,.o-editions')
+      $('gridFormula').textContent = route.dataset.journey === 'date'
+        ? '日期横排五格，时段在正文宽度达到 ' + HimaLayout.limits.detail.width + ' 时由两列增至四列。'
+        : route.querySelector('.o-show,.o-build,.o-series,.o-editions')
         ? '项目策略 · 容器宽度达到 ' +
           HimaLayout.limits.showroom.width +
           ' 时车型与权益、车身与选项左右排列，版本和配置列表改为两列。当前分区宽 ' +
@@ -457,8 +489,8 @@
           ? '项目策略 · 阅读列上限 560，正文左右各留 4.25%。原版 1176 像素按 392 逻辑宽复刻。'
           : route.querySelector('.cp-stage')
             ? '项目策略 · ' + HimaLayout.component('stationMap', W, L.H).condition
-            : route.querySelector('.j-pair,.j-parts')
-              ? '项目策略 · 容器宽 ≥ 720 时两栏，栏间 20，容器最大宽 1024。'
+            : route.querySelector('.j-pair,.j-parts,.cp-receipt')
+              ? '项目策略 · ' + HimaLayout.component(route.dataset.journey, route.querySelector('.j-flow').clientWidth, L.H, route, L).condition
               : '项目策略 · 单列阅读宽度上限 560，局部选项按内容独立分格。';
     }
     $('stageNote').textContent =
@@ -493,8 +525,9 @@
   };
   $('poses').onclick = (e) => {
     if (e.target.dataset.pose !== undefined) {
-      cfg.pose = Number(e.target.dataset.pose);
-      selectProfile();
+      const pose = Number(e.target.dataset.pose);
+      if (window.HimaFold) HimaFold.go(cfg.model, pose);
+      else { cfg.pose = pose; selectProfile(); }
     }
   };
   $('sizes').onclick = (e) => {
@@ -530,6 +563,26 @@
   window.addEventListener(
     'keydown',
     (e) => {
+      if (e.target.closest?.('#mediaGuide') || $('mediaGuide').open) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          $('mediaGuide').close();
+        }
+        return;
+      }
+      if (e.key === 'Escape' && window.HimaFold?.cancel()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+      if (e.key === 'Escape' && focused() && !cfg.ime) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        focusStage(false);
+        return;
+      }
+      if (e.target === $('foldSlider')) return;
       if (e.key === 'Escape' && cfg.inspect) {
         e.stopImmediatePropagation();
         if (pinned) choose(null);
@@ -559,7 +612,7 @@
     const { selector: match, title, role, id, why, accept, nativeSuggestion, sources } = rule;
     const flow = el.closest('.journey')?.querySelector('.j-flow');
     const pilot =
-      flow && HimaLayout.component(el.closest('.journey').dataset.journey, flow.clientWidth, flow.clientHeight,el.closest('.journey'));
+      flow && HimaLayout.component(el.closest('.journey').dataset.journey, flow.clientWidth, flow.clientHeight,el.closest('.journey'),L);
     const how =
       pilot && id.startsWith('journey.')
         ? (id === 'journey.card' ? '' : rule.how + '。') +
@@ -618,16 +671,19 @@
     const localInfo = sameRow.length ? sameRow.map((b) => round(b.width / scale)) : [];
     const data = {
       ruleId: id,
+      artwork: HimaArt.describe(el),
       official: platformEvidence(id),
       support: HimaDelivery.contract(role),
       observed:
-        el.closest('[data-journey]')?.dataset.evidence ||
+        el.closest('[data-evidence]')?.dataset.evidence ||
         {
           'car.switch': 'r06 · E1386 / E1396　当前车辆在首位，默认标记独立。',
-          'car.hero': 'r06 · E1463 车辆资源加载后展示。E1398 没有车图，仅用于检查未加载状态。',
+          'car.hero': 'D19-E340 Max+、D19-E1 M6。Ultra 沿用已有车型图，E621 仅见未加载场景。',
+          'discover.banner': 'D19-E220、D19-E968 · 两张内容不同的 16∶9 活动图。圆点为原图内容。',
+          'car.more': 'D19-E623 · 左侧了解新车，右侧充电与邀请。点击路径沿用网页模拟。',
           'car.status': 'r06 · E1463　车辆离线，页面保留历史状态。',
-          'discover.brand': 'r06 · E1733　广场六张图卡分两行，每行三项。',
-          'shop.home': 'r06 · E1765　手机首屏直接展示活动商品。展开态头图为项目扩展。',
+          'discover.brand': 'D19-E221　广场六张 3∶4 图卡分两行，每行三项。',
+          'shop.home': 'D19-E192、D19-E908　窄屏从双 12 商品开始。展开态头图为项目扩展。',
           'service.maintenance': 'r06 · E1404　已行驶里程、保养余量、进度条与预约入口。',
           'service.booking': 'r06 · E1407–E1413　按项目预约。E1418 / E1419 切换日期，E1502 已选时段，E1504 联系人。',
           'mine.quick': 'r01 · E5　车辆和订单快捷入口并列。',
@@ -699,6 +755,19 @@
     };
     return { data, rect, base, sameRow, grid, role };
   }
+  function materialStatus() {
+    const system = systems[cfg.os];
+    const mode = document.body.dataset;
+    const flat = mode.light === 'off' && cfg.os !== 'android';
+    $('solidRow').hidden = cfg.os === 'android';
+    const rationale = {
+      system:'系统已要求降低透明度', contrast:'系统启用了强制配色', unsupported:'浏览器不支持背景取样',
+      reduce:'正在模拟降低透明度', auto:'已选择实体材质',
+    };
+    $('material').textContent = flat ? system.material.split(' · ')[0] + ' · 实体回退' : system.material;
+    $('materialNote').textContent = flat ? rationale[mode.transparency] + '。顶部、搜索与页签改用实底，优先保留文字对比和操作位置。' : system.note;
+  }
+  document.addEventListener('hima:preferences', materialStatus);
   function platformEvidence(id) {
     if (frame.classList.contains('live-reference')) return '截图复刻参考画布。组件映射仅作适配建议。';
     if (L.os === 'harmony') {
@@ -743,6 +812,14 @@
       y = rect.top - base.top;
     $('elementName').textContent = d.module;
     $('selector').textContent = d.ruleId + ' · ' + d.selector + ' · ' + d.implementation;
+    const media = $('materialForSelection');
+    media.hidden = !d.artwork;
+    if (d.artwork) {
+      const a = d.artwork;
+      media.dataset.art = a.id;
+      media.textContent = a.title + ' · ' + a.advice + '　›' +
+        (a.measurement ? '\n' + HimaArt.summary(a.measurement) : '');
+    }
     const edge = d.pageColumns;
     const compact = (a) =>
       new Set(a).size === 1 ? a.length + ' × ' + a[0] : a.slice(0, 6).join(' / ') + (a.length > 6 ? ' …' : '');
@@ -852,7 +929,7 @@
   $('parentModule').onclick = () => choose(closest(selection.parentElement), true);
   function snapshot() {
     const cfg=renderConfig();
-    const { unit, material, links, hit } = systems[cfg.os];
+    const { unit, links, hit } = systems[cfg.os];
     return {
       preview: 'HIMA Web · 项目建议，真机待验',
       platform: cfg.os,
@@ -864,7 +941,8 @@
       view: window.HimaBusiness?.title() || screen.querySelector('.replica-route:not([hidden])')?.ariaLabel,
       options: cfg,
       targetDevice: {os:BenchHost.cfg.os,model:BenchHost.cfg.model,pose:BenchHost.cfg.pose},
-      material:frame.classList.contains('live-reference')?'截图参考样式':material,
+      material:frame.classList.contains('live-reference')?'截图参考样式':$('material').textContent,
+      transparency:cfg.os === 'android' ? 'opaque' : document.body.dataset.transparency,
       theme: document.body.dataset.theme,
       light: cfg.os === 'android' ? 'opaque' : document.body.dataset.light,
       navigation: HimaBench.snapshot().nav,
@@ -992,6 +1070,8 @@
     for (const el of document.querySelectorAll('[data-setting]'))
       u.searchParams.set(el.dataset.setting, el.querySelector('[aria-pressed=true]').dataset.value);
     u.searchParams.set('motion', document.body.dataset.motion);
+    if ($('reduceTransparency').checked && !$('reduceTransparency').disabled) u.searchParams.set('transparency', 'reduce');
+    else u.searchParams.delete('transparency');
     syncURL(u);
   });
   new ResizeObserver(fit).observe(space);

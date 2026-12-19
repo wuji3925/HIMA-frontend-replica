@@ -1,33 +1,12 @@
 // Re-open every ledger state, run the same live DOM across form factors. SHOTS=1 writes local-only captures.
 const pw = require(process.env.PLAYWRIGHT_CORE || 'playwright-core'),
-  fs = require('node:fs'),
-  { devices, limits } = require('../layout-rules');
+  fs = require('node:fs');
 const engine = process.env.ENGINE || 'chromium',
   out = process.env.OUT || 'output/playwright/owner20',
   base = process.env.ROOT || 'http://127.0.0.1:4197/';
 const shots = process.env.SHOTS === '1';
-const cases = [];
-for (const [os, models] of Object.entries({
-  harmony: ['pura70', 'view', 'xt', 'x5'],
-  ios: ['iphone', 'duo'],
-  android: ['phone', 'fold7'],
-})) {
-  for (const model of models)
-    devices[os][model]
-      .slice(1)
-      .forEach(([, width, height], pose) => cases.push({ os, model, pose, width, height }));
-}
-const fold = { os: 'android', model: 'fold7', pose: 0, width: 720, height: 799 };
-cases.push(
-  { ...fold, fold: 'book' },
-  { ...fold, fold: 'table' },
-  { ...fold, split: 2 },
-  { ...fold, width: 280, height: 480, big: true },
-  { os: 'ios', model: 'iphone', pose: 0, width: 844, height: 390, big: true },
-  { os: 'harmony', model: 'xt', pose: 0, width: 1107, height: 776, split: 3, big: true },
-);
-for (const width of [limits.detail.width, limits.contact.max, limits.showroom.width])
-  for (const d of [-1, 0, 1]) cases.push({ ...fold, width: width + d, edge: width });
+const foldedGallery = process.env.WIDE_SHOTS === '1' && engine === 'chromium';
+const cases = require('./review-windows.cjs');
 const rows = [],
   errors = [];
 async function check({ c, key }) {
@@ -45,7 +24,7 @@ async function check({ c, key }) {
     r = $('.journey:not([hidden])') || $('.main-page:not([hidden])'),
     issues = [];
   const flow = r.querySelector('.j-flow'),
-    pair = r.querySelector('.j-pair,.j-parts');
+    pair = r.querySelector('.j-pair,.cp-receipt,.j-parts');
   if (st.record?.pageId + '-' + st.record?.stateId !== key)
     issues.push('route ' + st.record?.pageId + '-' + st.record?.stateId);
   if (flow && (!st.comparison || !st.component)) issues.push('no contract');
@@ -56,8 +35,19 @@ async function check({ c, key }) {
     issues.push('class');
   if (pair && (getComputedStyle(pair).gridTemplateColumns.split(' ').length === 2) !== st.component.dual)
     issues.push('columns');
+  if (['storage','noticeDetail'].includes(st.record?.pageId)) {
+    const article = r.querySelector('.o-reader');
+    if ((getComputedStyle(article).gridTemplateColumns.split(' ').length===2)!==st.component.dual)
+      issues.push('article/replies columns');
+    if (st.component.dual && r.querySelector('.o-comments').getBoundingClientRect().bottom >
+        r.querySelector('.o-footer').getBoundingClientRect().top + 1) issues.push('reader overlaps action bar');
+  }
+  if (st.record?.pageId==='date') {
+    const grid=r.querySelector('[data-go^="slot:"]').parentNode;
+    if(getComputedStyle(grid).gridTemplateColumns.split(' ').length!==st.component.slotColumns) issues.push('time slot columns');
+  }
   for (const el of r.querySelectorAll(
-    '.j-flow,.j-body,.j-card,.j-row,.j-foot,.j-pair,.j-parts,.j-grid,.hs-filter,.j-heading,.j-tabs,.hs-plug,.plain-scroll,.tab-panel',
+    '.o-reader,.o-comments,.o-reply,.o-thread,.j-flow,.j-body,.j-card,.j-row,.j-foot,.j-pair,.cp-receipt,.j-parts,.j-grid,.hs-filter,.j-heading,.j-tabs,.hs-plug,.plain-scroll,.tab-panel',
   )) {
     if (el.clientWidth && el.scrollWidth > el.clientWidth + 2)
       issues.push(el.className + '+' + (el.scrollWidth - el.clientWidth));
@@ -105,10 +95,19 @@ async function check({ c, key }) {
     await Promise.all(
       Array.from({ length: Number(process.env.WORKERS || 3) }, async () => {
         let p;
+        // Recycle WebKit processes regularly when replaying thousands of layouts.
+        // This avoids accumulating suspended contexts across hundreds of tabs.
+        let worker=browser, processed=0;
+        try {
         while (queue.length) {
+          if (engine === 'webkit' && processed++ % 16 === 0) {
+            if (worker !== browser) await worker.close();
+            worker = await pw[engine].launch();
+          }
           const rec = queue.shift(),
             key = rec.pageId + '-' + rec.stateId;
-          p = await browser.newPage({ viewport, reducedMotion: 'reduce' });
+          if (process.env.TRACE) console.log('scene',key);
+          p = await worker.newPage({ viewport, reducedMotion: 'reduce' });
           p.on('pageerror', (e) => errors.push([key, e.message]));
           const params = new URLSearchParams({
             page: rec.domain,
@@ -144,7 +143,20 @@ async function check({ c, key }) {
             }
             if (shots) { await p.click('#targetView'); await capture('#frame', 'target'); }
             else await p.goto(base + 'os7.html?' + params);
-            for (const c of cases) rows.push(await p.evaluate(check, { c, key }));
+            for (const c of cases) {
+              const row=await p.evaluate(check, {c,key});
+              rows.push(row);
+              if (foldedGallery && ['xt','duo','fold7'].includes(c.model) && !c.pose && !c.fold && !c.split && !c.big && !c.edge) {
+                await p.evaluate(async expected=>{
+                  await Promise.all([...document.images].filter(i=>i.offsetWidth && i.loading!=='lazy').map(i=>i.decode().catch(()=>{})));
+                  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+                  const {record}=HimaBench.snapshot();
+                  if (record.pageId+'-'+record.stateId !== expected) throw Error('State changed during capture: '+expected);
+                },key);
+                await p.screenshot({path:out+'/'+key+'-wide-'+c.model+'.jpg',quality:90,
+                  clip:await p.locator('#windowBox').boundingBox()});
+              }
+            }
             const locked = await p.evaluate(() => {
               document.querySelector('#lockState').click();
               document.querySelector('#rawView').click();
@@ -165,6 +177,9 @@ async function check({ c, key }) {
               rows.filter((r) => r.issues.length).length,
               errors.slice(-1),
             );
+        }
+        } finally {
+          if (worker !== browser) await worker.close();
         }
       }),
     );

@@ -30,6 +30,10 @@ if (process.env.EDGES)
       [712, 368],
     ].entries())
       cases.push({ os, model, pose: 'edge' + turn, turn, width, height });
+if (process.env.EDGES) {
+  for (const [i,[width,height]] of [[599,720],[600,720],[601,720],[679,720],[680,720],[681,720],[720,479],[720,480],[720,481]].entries())
+    cases.push({os:'android', model:'fold7',pose:'nav'+i,turn:i,width,height});
+}
 async function check(p, params) {
   const id = [params.model, params.pose, params.turn].join('-') + (params.basis ? '-design' : ''),
     hits = systems[params.os].hit;
@@ -101,10 +105,24 @@ async function check(p, params) {
           (el.className || el.parentElement.className + '>' + el.localName).toString().trim().split(' ')[0];
         const host = document.querySelector(expected);
         const columns = (e) => getComputedStyle(e).gridTemplateColumns.split(' ').length;
+        const shelf=host.querySelector('.category-results .products');
+        if (shelf) {
+          const flow=host.querySelector('.j-flow');
+          const layout=HimaLayout.component('shopCatalog',flow.clientWidth,flow.clientHeight,host);
+          if(columns(shelf)!==layout.columns) result.add('shelf-columns');
+          const image=shelf.querySelector('img').getBoundingClientRect(), title=shelf.querySelector('p').getBoundingClientRect();
+          if((image.bottom<=title.top+1)!==layout.showcase) result.add('shelf-arrangement');
+          const buttons=[...host.querySelectorAll('.category-title button')];
+          if (buttons.length!==2 || buttons.some(b=>getComputedStyle(b).visibility!=='visible')) result.add('shelf-buttons');
+          for(const btn of buttons) {
+            const b=btn.getBoundingClientRect();
+            if (b.right>box.right+1 || b.left<box.left-1 || b.bottom>box.bottom+1 || b.top<box.top-1) result.add('shelf-controls-obstructed');
+          }
+        }
         if (frame.dataset.wide === 'true') {
           const car = host.querySelector('.control-rail');
           if (car && new Set([...car.children].filter(e=>!e.hidden).map((e) => e.offsetTop)).size !== 1) result.add('controls-wrap');
-          for (const grid of host.querySelectorAll('.products'))
+          for (const grid of host.querySelectorAll('.shop-section .products'))
             if (columns(grid) > grid.children.length || columns(grid) < 2) result.add('goods-columns');
           const panes = host.querySelectorAll('.pane');
           if (panes.length === 2 && panes[1].getBoundingClientRect().left < panes[0].getBoundingClientRect().right)
@@ -182,6 +200,11 @@ async function check(p, params) {
             (nav.offsetWidth > 328 || nav.offsetHeight !== 56 || frame.dataset.rail === 'true')
           )
             result.add('hds-tab-size');
+          if (document.body.dataset.osPreview === 'android') {
+            const L=BenchHost.layout(), rail = L.w>=600 && L.h>=480 && !L.table && L.paneW>=600;
+            if (rail !== (frame.dataset.rail==='true') || (rail && (nav.offsetWidth!==80 || nav.offsetHeight!==L.paneH))) result.add('android-navigation');
+            if ((frame.dataset.wide==='true') !== (L.content>=600 && L.H>=480)) result.add('column-after-nav');
+          }
           if (document.body.dataset.osPreview === 'ios') {
             if (
               frame.dataset.axis === 'none'
@@ -238,7 +261,7 @@ async function check(p, params) {
   };
   const back = async () => {
     await p.goBack();
-    await p.waitForFunction(() => !document.querySelector('.replica-route'));
+    await p.waitForFunction(() => !document.querySelector('.replica-route,.rx-route'));
   };
   for (const page of ['discover', 'select', 'car', 'service', 'mine']) {
     const root = '.' + page + '-page:not([hidden])';
@@ -246,13 +269,20 @@ async function check(p, params) {
     if (page === 'discover' || page === 'select')
       for (let i = 0; i < 4; i++) {
         const panel = root + ' [data-panel="' + i + '"]:not([inert])';
-        await sample(page + i, root + ' [data-channel="' + i + '"]', panel);
+        if (page==='discover' && i===3) {
+          // D19 has three live tabs. The older campaign is still directly reachable.
+          await p.locator('#pageTree [data-record="discover/3"]').first().evaluate(b=>b.click());
+          await p.locator(panel).waitFor();
+          await sample(page+i,null,panel);
+        } else await sample(page + i, root + ' [data-channel="' + i + '"]', panel);
         if (i === 0 && page === 'discover') {
-          await sample('menu', root + ' [aria-label=发布]', '.os7-menu');
-          await sample('draft', '[data-compose]', '.os7-sheet');
-          await dismiss();
-          await sample('message', root + ' [aria-label=消息]', '.os7-sheet');
-          await dismiss();
+          // In the unified workbench publishing opens the actual draft form
+          // and messages/scanning are pushed scenes, not legacy overlay menus.
+          await sample('publish', root + ' [aria-label=发布]', '.rx-route[data-route=publish] .rx-scroll');
+          await sample('draft', null, '.rx-route[data-route=publish] .rx-form');
+          await back();
+          await sample('message', root + ' [aria-label=消息]', '[data-journey=messages] .j-flow');
+          await back();
           await sample('article', panel + ' .feed-card', '.replica-article-scroll');
           await sample('comment', '.replica-write', '.replica-comment-form');
           await p.keyboard.press('Escape');
@@ -285,8 +315,8 @@ async function check(p, params) {
         await p.locator('#resources').evaluate((el) => el.click());
       }
       if (page === 'service') {
-        await sample('scan', root + ' [aria-label=扫一扫]', '.os7-sheet');
-        await dismiss();
+        await sample('scan', root + ' [aria-label=扫一扫]', '[data-journey=scan] .j-flow');
+        await back();
       }
       if (page === 'mine') {
         await sample('identity', root + ' [aria-label=个人二维码]', '.os7-sheet');

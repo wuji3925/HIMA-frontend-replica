@@ -1,4 +1,4 @@
-// Shared by the standalone replica and the three browser previews. E IDs refer to r07.
+// Shared by the standalone replica and the three browser previews. Bare E IDs refer to r07. D19 uses the December 19 collection.
 // A menu records the choices seen in a frame. It never authorizes a service or invents a quote.
 const himaFeedbackCategories = [
   ['购车咨询','权益/置换/二手车',507], ['交付服务','交付/服务/门店活动',531],
@@ -8,6 +8,21 @@ const himaFeedbackCategories = [
   ['车机应用','地图/音乐/ETC',545], ['维修保养','维修/保养',547], ['其他','以上问题都不是',549],
 ];
 const feedbackRef = d => himaFeedbackCategories.find(([name]) => name === d.category)?.[2] || 547;
+// Keep legacy trial indices stable. D19 IDs belong to the 2026-12-19 batch.
+const himaTrialModels = ['享界 V8', '智界 R7 2027款', '智界 R7 2026款', '问界 新M7', '问界 新M8', '问界 M9', '问界 M6', '问界 M7'];
+const trialStores = [
+  '华为深圳天安云谷店', '鸿蒙智行超级用户中心 · 深圳科盛路', '华为旗舰店 · 深圳华为坂田G区',
+  'AITO授权用户中心 · 深圳布龙路', '鸿蒙智行用户中心 · 深圳龙岗万国城', '华为智能生活馆 · 深圳龙华后浪新天地',
+];
+const trialSeries = ['default', null, 'r7', 'new-m7', null, null, 'trial-m6'];
+const seriesFor = name => ({ 1:2, 2:2, 3:3, 6:6, 7:3 })[himaTrialModels.indexOf(name)] || 0;
+const modelProof = d => d.seriesR === 3 ? (d.modelsFull ? 'D19-E873' : 'D19-E872') :
+  d.seriesR === 6 ? 'D19-E874' : d.seriesR === 2 ? 'D19-E20' : d.modelsFull ? 'D19-E19' : 'D19-E18';
+const aitoStores = d => d.storeBrand === 5 && d.storeType === 2;
+const storeList = d => aitoStores(d) ? 'aito' :
+  d.storeType === 1 && d.storeBrand === 5 ? 'aito-users' : d.storeType === 1 && !d.storeBrand ? 'users' : 'default';
+const storeProof = d => ({'aito':'D19-E868', 'aito-users':'D19-E866', users:'D19-E862'})[storeList(d)] ||
+  (d.storeType || d.storeBrand || d.picking ? 1882 : 'D19-E859');
 window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, art, pair, shop, models }) => {
   const sheets = [
     'oldBrand',
@@ -32,8 +47,8 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
     loanType: ['方案类型', 459, ['优惠费率(0首付)', '5免2']],
     bank: ['金融机构', 461, ['中国银行', '平安银行', '微众银行', '广发银行', '招商银行', '交通银行', '浦发银行']],
     repayment: ['贷款方式', 1827, ['自定义贷款金额', '调整首付比例']],
-    storeBrand: ['选择车型', 67, ['所有品牌', '智界', '享界', '尊界', '尚界', '问界']],
-    storeType: ['选择类型', 1888, ['全部类型', '用户中心', '体验中心']],
+    storeBrand: ['选择车型', 'D19-E865', ['所有品牌', '智界', '享界', '尊界', '尚界', '问界']],
+    storeType: ['选择类型', 'D19-E861 / D19-E867', ['全部类型', '用户中心', '体验中心']],
     manualVersion: ['版本选择', 755, ['V8 增程版', 'V8 纯电版']],
   };
   const pick = (d, k) => options[k][2][d[k] || 0];
@@ -44,8 +59,10 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
       ref,
       (d) =>
         '<div class="hs-options">' +
-        items.map((name, i) => row(name, pick(d, id) === name ? '✓' : '', 'option:' + i)).join('') +
-        '</div>',
+        items.map((name, i) => ['storeBrand','storeType'].includes(id)
+          ? btn(name, 'option:' + i, 'j-row').replace('<button ', '<button aria-pressed="' + (name === pick(d, id)) + '" ')
+          : row(name, pick(d, id) === name ? '✓' : '', 'option:' + i)).join('') +
+        '</div>' + (['storeBrand','storeType'].includes(id) ? btn('取消','back','hs-cancel') : ''),
     );
   add(
     'finance',
@@ -84,8 +101,48 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
     ['华为深圳天安云谷店', '深圳市龙岗区坂田街道天安云谷产业园2期4栋', '1.52', '体验中心', 'G9　V8　R7'],
     [shop, '深圳市龙岗区布龙路', '', '用户中心', '问界'],
   ];
-  add('stores', '服务门店', 1882, (d) => {
-    const entries = stores
+  const aitoShops = [
+    [4, '09:30–21:00', '广东省深圳市龙岗区南湾街道上李朗社区平吉大道平朗路9号万国城A座1FA13-1',
+      'M6 M9 M8 新M7 新M8', 'M6 M9 新M7 M7 新M8', '6.96'],
+    [5, '10:00–22:00', '广东省深圳市龙华区大浪街道同胜社区同富裕工业园第7栋L1层7101-7104、7111-7113号华为店铺',
+      '新M7 新M8', 'M6 M9 新M7', '7.40'],
+  ];
+  // Rows explicitly visible in each frame. Unobserved filters do not manufacture a city-wide result.
+  const userCenters = [
+    [1, '09:00–21:00（星夜服务）', '广东省深圳市龙华区观湖街道鹭湖社区观盛五路9号A栋1F', '', '', '1.14'],
+    [3, '08:30–21:00（星夜服务）', '深圳市龙岗区布龙路663号坂田生态科技园鸿蒙智行超级体验中心', '', '', '4.74'],
+    ['鸿蒙智行超级用户中心 · 深圳龙华龙观大道', '09:00–18:00', '广东省深圳市龙华区龙华街道华联社区郭吓联和商业楼1–5楼', '', '', '4.76'],
+  ];
+  const storeRows = {
+    aito: aitoShops,
+    users: userCenters,
+    'aito-users': [
+      ['AITO授权用户中心 · 深圳光明汽车城', '09:00–21:00', '深圳市光明区马田街道石围社区石围油麻岗工业区19号A2栋101', '', '', '19.56'],
+      ['鸿蒙智行超级用户中心 · 深圳湾体育中心', '09:00–21:00（星夜服务）', '广东省深圳市南山区粤海街道海珠社区滨海大道3001号深圳湾体育中心L176', '', '', '20.54'],
+      ['AITO授权用户中心 · 深圳宝安鸿友汽车园', '08:30–21:00（星夜服务）', '广东省深圳市宝安区西乡街道107国道西乡段371号', '', '', '21.68'],
+    ],
+    default: [
+      [0, '10:00–22:00','深圳市龙岗区坂田街道雪岗路天安云谷产业园2期4栋119-1、120','G9 V8 R7','G9 V8 H5 Z7 Z7T R7','1.01'],
+      userCenters[0],
+      [1, '09:00–18:00', '广东省深圳市龙华区观盛五路9号','S9 S9T G9 V8 V800 S800 H5 Z7 Z7T R7 新S7 V9 RX M6','S9 S9T G9 V8 V800 S800 H5 Z7 Z7T R7 新S7 V9 RX M6','1.14'],
+    ],
+  };
+  const carLabels = names => names.split(' ').map(n => '<i>' + n + '</i>').join('');
+  const direction = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linejoin="round" d="M12 3 21 21 12 16 3 21Z"/></svg>';
+  const telephone = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linejoin="round" d="M3 5q-1 6 6 12t11 4l1-1q1-2-4-5l-3 .9q-4-2-6-6l1-3-4-4Z"/></svg>';
+  function shopCards(d) {
+    return storeRows[storeList(d)].map(([i, hours, address, show, drive, km]) => card(
+      '<section class="hs-shop hs-aito"><b>' + (trialStores[i] || i) + '</b>' +
+      (show ? '<em>体验中心</em>' : '<em class="hs-center">用户中心</em>') +
+      '<div>营业时间：' + hours + '</div><div>地址：' + address + '</div>' +
+      (show ? '<div>在展车型：' + carLabels(show) + '</div><div>试驾车型：' + carLabels(drive) + '</div>' : '') +
+      '<div class="hs-store-actions"><span>' + direction + km + 'km</span>' + btn(telephone + '打电话', 'stop') +
+      (show ? btn(d.picking ? '选择门店' : '预约试驾', d.picking ? 'pick:' + i :
+        i === 4 ? 'trial:4' : i === 0 ? 'trial:1' : 'notSampled', 'hs-trial-link') : '') +
+      '</div></section>')).join('');
+  }
+  add('stores', '服务门店', storeProof, (d) => {
+    const entries = String(storeProof(d)).startsWith('D19-') ? shopCards(d) : stores
       .map(([name, address, dist, type, cars], i) => {
         if (d.storeType && type !== pick(d, 'storeType')) return '';
         if (d.storeBrand && !(d.storeBrand === 5 && i === 2)) return '';
@@ -109,9 +166,9 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
       .join('');
     return (
       '<div class="hs-filter">' +
-      btn(pick(d, 'storeBrand') + ' ▾', 'storeBrand') +
-      btn('深圳市 ▾', 'storeCity') +
-      btn(pick(d, 'storeType') + ' ▾', 'storeType') +
+      btn(pick(d, 'storeBrand'), 'storeBrand') +
+      btn('深圳市', 'storeCity') +
+      btn(pick(d, 'storeType'), 'storeType') +
       '</div><div class="j-parts">' +
       (entries || '<p>当前条件的门店样本未采集</p>') +
       '</div>'
@@ -135,38 +192,33 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
         .join('') +
       '</div>',
   );
-  add(
-    'nearby',
-    '附近门店',
-    1851,
-    () =>
-      row('所有门店', '', 'stores') +
-      stores
-        .map(([name, addr], i) =>
-          btn('<span>' + name + '</span><small>' + addr + '</small>', 'pick:' + i, 'hs-near'),
-        )
-        .join(''),
-  );
-  add(
-    'models',
-    '请选择车型',
-    (d) => (d.seriesR ? 1844 : 1843),
-    (d) =>
-      '<div class="hs-series">' +
-      ['V8', 'Z7T', 'R7', 'RX', 'G9', 'MPV', 'V9', 'Z7']
-        .map((x, i) => btn(x, i === 0 || i === 2 ? 'seriesR:' + i : 'stop', i === (d.seriesR || 0) ? 'on' : ''))
-        .join('') +
-      '</div>' +
-      models
-        .map((name, i) =>
-          btn(
-            art('trial' + i, name) + '<span>' + name + '</span>',
-            'model:' + i,
-            'hs-trial ' + (name === d.model ? 'selected' : ''),
-          ).replace('<button ', '<button ' + (Boolean(i) !== Boolean(d.seriesR) ? 'hidden ' : '')),
-        )
-        .join(''),
-  );
+  const nearby = [
+    '深圳市龙岗区坂田街道雪岗路天安云谷产业园2期4栋1楼119-1、120',
+    '广东省深圳市龙华区观盛五路9号',
+    '深圳市龙岗区隆平路与冲之大道交汇处华为坂田基地G区',
+    '深圳市龙岗区布龙路663号坂田生态科技园鸿蒙智行',
+  ];
+  add('nearby', '附近门店', d =>
+    d.model.startsWith('智界 R7') ? (d.provinces ? 'D19-E24' : 'D19-E22 / D19-E23') :
+    d.provinces ? 'D19-E877 / D19-E878' : 'D19-E876', d => d.provinces
+    ? '<div class="hs-provinces">选择省份' +
+      [['A', '安徽省'], ['B', '北京市'], ['C', '重庆市']].map(([key, name]) =>
+        '<small>' + key + '</small>' + btn(name, 'notSampled')).join('') + '</div>'
+    : nearby.map((addr, i) =>
+        btn('<span>' + trialStores[i] + '</span><small>' + addr + '</small>', 'pick:' + i, 'hs-near'),
+      ).join(''));
+  const families = [['V8', 0], ['Z7T'], ['R7', 2], ['RX'], ['G9'], ['MPV'], ['V9'], ['Z7'],
+    ['S800'], ['H5'], ['S7'], ['M7', 3], ['M8'], ['M9'], ['M6', 6], ['M5']];
+  const modelBlurb = { 0:'家庭智慧旗舰MPV', 1:'全面焕新', 2:'凭天赋 去颠覆', 3:'幸福旗舰', 6:'新锐智慧SUV', 7:'幸福旗舰' };
+  add('models', '请选择车型', modelProof, d =>
+    '<div class="hs-series">' + families.map(([x, key]) =>
+      btn(x, key != null ? 'seriesR:' + key : 'notSampled', key === (d.seriesR || 0) ? 'on' : '')).join('') + '</div>' +
+    [0, 1, 2, 3, 7, 6].map(i => {
+      const name = models[i];
+      return btn(art('trial' + i, name) + '<span>' + name + '<small>' + modelBlurb[i] + '</small></span>',
+        'model:' + i, 'hs-trial ' + (name === d.model ? 'selected' : ''),
+      ).replace('<button ', '<button ' + (seriesFor(name) !== (d.seriesR || 0) ? 'hidden ' : ''));
+    }).join(''));
   add(
     'support',
     '支持机型',
@@ -679,7 +731,83 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
         '<p>历史截图的目录节选。完整条款请在官方应用内核对。</p>',
     );
 
+  // D19-E18 → E19 → E20. End positions are observed. Gesture thresholds are Web choices.
+  function mountModelSheet(node, d) {
+    const flow = node.querySelector('.j-flow');
+    const grip = flow.querySelector('.hs-grip');
+    let drag, lastWheel = -Infinity;
+    function settle(full, notify = true) {
+      d.modelsFull = full;
+      node.dataset.expanded = String(full);
+      flow.style.removeProperty('--sheet-height');
+      flow.classList.remove('hs-dragging');
+      grip.setAttribute('aria-expanded', String(full));
+      grip.setAttribute('aria-label', full ? '收起车型面板' : '展开车型面板');
+      node.dataset.evidence = modelProof(d) + '　请选择车型 · ' +
+        (full ? '展开' : '半屏') + ([2, 6].includes(d.seriesR) && !full ? '（组合预览）' : '');
+      if (notify) window.BenchHost?.refresh();
+    }
+    const list = flow.querySelector('.hs-series');
+    const active = list.querySelector('.on');
+    if (active) list.scrollLeft = Math.max(0, active.offsetLeft - list.offsetLeft - (list.clientWidth - active.offsetWidth) / 2);
+    settle(!!d.modelsFull, false);
+    grip.onclick = () => settle(!d.modelsFull);
+    grip.onkeydown = (e) => {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      settle(e.key === 'ArrowUp');
+    };
+    flow.onpointerdown = (e) => {
+      if (e.button || !e.isPrimary || e.target.closest('.hs-series,.hs-return')) return;
+      const h = node.clientHeight;
+      drag = { id:e.pointerId, start:e.clientY, height:flow.offsetHeight, h,
+        scale:node.getBoundingClientRect().height / h || 1, scroll:flow.scrollTop,
+        inHeader:!!e.target.closest('.hs-head'), moved:false };
+    };
+    flow.onpointermove = (e) => {
+      if (e.pointerId !== drag?.id) return;
+      const delta = (drag.start - e.clientY) / drag.scale;
+      if (!drag.moved) {
+        if (Math.abs(delta) < 5) return;
+        drag.moved = true;
+        flow.setPointerCapture(e.pointerId);
+        flow.classList.add('hs-dragging');
+      }
+      const top = drag.h * .942;
+      const adjusted = drag.inHeader ? delta : delta + drag.scroll;
+      const height = Math.min(top, Math.max(drag.h * .60, drag.height + adjusted));
+      flow.style.setProperty('--sheet-height', height + 'px');
+      if (!drag.inHeader) flow.scrollTop = Math.max(0, adjusted + drag.height - top);
+    };
+    const finish = (e) => {
+      if (e.pointerId !== drag?.id) return;
+      const old = drag;
+      drag = null;
+      if (!old.moved) return;
+      const dy = flow.offsetHeight - old.height;
+      const cancel = ev => ev.stopImmediatePropagation();
+      flow.addEventListener('click', cancel, {capture:true, once:true});
+      setTimeout(() => flow.removeEventListener('click', cancel, true), 0);
+      settle(e.type === 'pointerup' && Math.abs(dy) > Math.min(old.h * .085, 52) ? dy > 0 : !!d.modelsFull);
+    };
+    flow.onpointerup = flow.onpointercancel = flow.onlostpointercapture = finish;
+    flow.addEventListener('wheel', e => {
+      if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const up = e.deltaY > 0;
+      if ((d.modelsFull && (up || flow.scrollTop > 0)) || (!d.modelsFull && !up)) return;
+      e.preventDefault();
+      if (e.timeStamp - lastWheel < 250) return;
+      lastWheel = e.timeStamp;
+      settle(up);
+    }, { passive:false });
+  }
   function mount(node, d, id) {
+    if (id === 'models') mountModelSheet(node, d);
+    if (id === 'bill' || id === 'billSummary') {
+      const bar = node.querySelector('.replica-route-bar');
+      if (!bar.querySelector('.cp-refund'))
+        bar.insertAdjacentHTML('beforeend', btn('退款/反馈', 'stop', 'cp-refund'));
+    }
     if (id === 'feedbackSave' && !['购车咨询','其他'].includes(d.category))
       node.dataset.evidence = 'E508 / E552 其他类别的返回弹层参考，本类别缺少保存提示截图';
     if (id === 'feedbackForm') {
@@ -763,6 +891,10 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
         break;
       case 'option':
         d[id] = Number(val);
+        if (id === 'storeBrand' || id === 'storeType') {
+          const flow = screen.querySelector('[data-journey=stores] .j-flow');
+          if (flow) flow.scrollTop = 0;
+        }
         previous();
         return true;
       case 'bookModel':
@@ -780,15 +912,28 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
       case 'moreAir':
         d.airMore = !d.airMore;
         break;
+      case 'notSampled':
+        notify('当前分支暂无对应真机截图');
+        return true;
+      case 'nearby':
+        d.provinces = false;
+        return false;
+      case 'allStores':
+        d.provinces = true;
+        node.querySelector('.j-flow').scrollTop = 0;
+        break;
       case 'trial':
-        d.driveStore = stores[Number(val)][0];
+        d.driveStore = +val === 4 ? trialStores[4] : stores[+val][0];
+        if (+val === 4) d.model = models[3];
+        d.trialFromStore = true;
         open('drive', d);
         return true;
       case 'stores':
         d.picking = ['booking', 'nearby'].includes(id);
         return false;
       case 'models':
-        d.seriesR = d.model?.includes('R7') ? 2 : 0;
+        d.modelsFull = false;
+        d.seriesR = seriesFor(d.model);
         return false;
       case 'exitSetup':
         history.go(-2);
@@ -944,6 +1089,20 @@ window.OwnerRoutes = (() => {
       ['ultra', 'M8 Ultra', 'E1393'],
       ['m6', 'M6', 'E1368'],
     ],
+    shopCatalog: [
+      ['default','双12 · 限时直降','D19-E909 / D19-E910'],
+      ['software','软件服务','D19-E911 / D19-E918 / D19-E925'],
+      ['energy','充电补能','D19-E926 / D19-E930 / D19-E936'],
+    ],
+    controls: [
+      ['default', 'M8 · 快捷控制', 'E1477'],
+      ['m6', 'M6 · 八项快捷控制', 'D19-E1000 / D19-E1001'],
+    ],
+    alerts: [
+      ['default', 'M6 · 四轮胎压', 'D19-E616 / E1371'],
+      ['ultra', 'M8 Ultra · 三条提醒', 'D19-E625'],
+      ['max', 'M8 Max+ · 车门', 'D19-E639'],
+    ],
     tires: [
       ['default', 'M8 Max+', 'E1401'],
       ['m6', 'M6 · 低胎压', 'E1370'],
@@ -977,9 +1136,27 @@ window.OwnerRoutes = (() => {
       ['default', '亮点功能', 'E1600'],
       ['book', '用户手册', 'E1618'],
     ],
+    stores: [
+      ['default', '服务门店', 'D19-E859 / E1882'],
+      ['users', '用户中心', 'D19-E862'],
+      ['aito-users', '问界 · 用户中心', 'D19-E866'],
+      ['aito', '问界 · 体验中心', 'D19-E868 / D19-E880'],
+    ],
+    nearby: [
+      ['default', '附近门店', 'D19-E876'],
+      ['all', '所有门店 · 选择省份', 'D19-E877 / D19-E878'],
+    ],
+    drive: [
+      ['default', '享界 V8', 'D19-E17 / E1841'],
+      ['r7', '智界 R7 2027款', 'D19-E21'],
+      ['new-m7', '问界 新M7', 'D19-E870'],
+      ['trial-m6', '问界 M6 · 保留门店', 'D19-E875 / D19-E879'],
+    ],
     models: [
-      ['default', '享界 V8', 'E1843'],
-      ['r7', '智界 R7', 'E1844'],
+      ['default', '享界 V8', 'D19-E18 / D19-E19'],
+      ['r7', '智界 R7', 'D19-E20'],
+      ['new-m7', '问界 M7 · 新旧两款', 'D19-E872 / D19-E873'],
+      ['trial-m6', '问界 M6 · 选车中', 'D19-E874'],
     ],
     finance: [
       ['default', '自定义贷款金额', 'E1814'],
@@ -991,6 +1168,7 @@ window.OwnerRoutes = (() => {
     ],
   };
   function variant(id, d) {
+    if (id === 'shopCatalog') return d.shelf || 'default';
     if (id === 'booking' && d.v.managed && d.kind < 2) return d.kind ? 'm6-electric' : 'm6';
     if (!variants[id]) return;
     if (id === 'air' && d.airMore && d.v.managed) return 'more';
@@ -999,7 +1177,12 @@ window.OwnerRoutes = (() => {
     if (id === 'config' && d.configTab && d.color && !d.wheel) return 'rims';
     if (id === 'price' && d.wheel) return 'custom';
     if (id === 'payments') return variants.payments[d.payment || 0][0];
-    if (id === 'models' && d.seriesR) return 'r7';
+    if (id === 'controls') return d.v.managed?'m6':'default';
+    if (id === 'alerts') return d.v.default ? 'ultra' : d.v.managed ? 'default' : 'max';
+    if (id === 'models') return trialSeries[d.seriesR] || 'default';
+    if (id === 'drive') return trialSeries[seriesFor(d.model)] || 'default';
+    if (id === 'stores') return storeList(d);
+    if (id === 'nearby' && d.provinces) return 'all';
     if (id === 'manual' && d.manualBook) return 'book';
     if (id === 'finance' && d.repayment) return 'ratio';
     if (id === 'reportMonth' && d.period === 10) return 'feb';
@@ -1033,6 +1216,7 @@ window.OwnerRoutes = (() => {
     if (['feedbackForm','feedbackSave'].includes(id) && s?.has('topic'))
       d.category = himaFeedbackCategories.find(([, , ref]) => String(ref) === s.get('topic'))?.[0] || d.category;
     if (['refreshCar','choose','ads'].includes(id)) d.v = garage.find((v) => v.managed);
+    if (id === 'shopCatalog') d.shelf = ['software','energy'].includes(v) ? v : 'default';
     if (v === 'm6-electric') d.kind = 1;
     else if (v === 'm6') d.kind = 0;
     const car = v?.startsWith('m6') || v === 'more' ? 'm6' : v === 'ultra' ? 'ultra' : s?.get('vehicle');
@@ -1043,7 +1227,25 @@ window.OwnerRoutes = (() => {
     if (v === 'ratio' || id === 'estimate') d.repayment = 1;
     if (v === 'book' || ['trunk', 'window'].includes(id)) d.manualBook = true;
     if (id === 'manualVersion' || s?.get('guide') === 'v8') d.v8Guide = true;
-    if (v === 'r7') d.seriesR = 2;
+    if (id === 'alerts' && v === 'max') d.v = garage.find(x => carId(x) === 'max');
+    if (id === 'stores' && ['aito','users','aito-users'].includes(v)) {
+      d.storeBrand = v === 'users' ? 0 : 5;
+      d.storeType = v === 'aito' ? 2 : 1;
+    }
+    if (id === 'models' || id === 'drive' || id === 'nearby') {
+      const series = id === 'nearby' ? 6 : Math.max(0, trialSeries.indexOf(v));
+      d.seriesR = series;
+      d.modelsFull = s?.has('sheet') ? s.get('sheet') === 'full' : series === 2 || series === 6;
+      d.provinces = id === 'nearby' && v === 'all';
+      d.model = himaTrialModels[series === 2 ? 1 : series === 6 && id === 'models' ? 3 : series];
+      if (s?.has('trial')) d.model = himaTrialModels[+s.get('trial')] || d.model;
+      if (s?.has('shopIndex')) d.driveStore = trialStores[+s.get('shopIndex')] || d.driveStore;
+      else if (series >= 3) d.driveStore = trialStores[4];
+      if (s?.get('fromStore') === '1') {
+        d.trialFromStore = true;
+        chain.unshift('stores');
+      }
+    }
     if (v === 'feb') d.period = 10;
     if (v === 'aug') d.period = 4;
     if (v === 'annual') d.plan = 0;
@@ -1067,18 +1269,16 @@ window.OwnerRoutes = (() => {
       if (s?.has(k) && /^\d+$/.test(s.get(k)) && +s.get(k) <= max) d[k] = +s.get(k);
 
     if (s?.has('intent')) d.intentName = ['智界 S7', '智界 R7', '智界 V9'][d.intent || 0];
-    if (s?.has('trial'))
-      d.model =
-        ['享界 V8', '智界 R7 2027款', '智界 R7 2026款', '问界 新M7', '问界 新M8', '问界 M9'][+s.get('trial')] ||
-        d.model;
     return chain;
   }
   function serialize(s, d, id) {
-    for (const k of [...Object.keys(range), 'vehicle', 'trial', 'guide']) s.delete(k);
+    for (const k of [...Object.keys(range), 'vehicle', 'trial', 'guide', 'shopIndex', 'fromStore']) s.delete(k);
     s.delete('topic');
     if (d?.category && ['feedbackForm','feedbackSave'].includes(id)) s.set('topic', feedbackRef(d));
     s.delete('periodLabel');
     s.delete('airMore');
+    s.delete('sheet');
+    if (id === 'models' && d) s.set('sheet', d.modelsFull ? 'full' : 'half');
     if (!d) return;
     if (d.periodLabel) s.set('periodLabel', d.periodLabel);
     if (d.airMore) s.set('airMore', '1');
@@ -1086,15 +1286,18 @@ window.OwnerRoutes = (() => {
     if (
       d.v &&
       chain.some((x) =>
-        'air seat status tires battery parts booking alerts key wear planCar prepare'.split(' ').includes(x),
+        'air seat status tires battery parts booking alerts key wear planCar prepare controls'.split(' ').includes(x),
       )
     )
       s.set('vehicle', carId(d.v));
     if (d.v8Guide) s.set('guide', 'v8');
-    const trial = ['享界 V8', '智界 R7 2027款', '智界 R7 2026款', '问界 新M7', '问界 新M8', '问界 M9'].indexOf(
-      d.model,
-    );
-    if (trial > 0 && chain.includes('drive')) s.set('trial', trial);
+    if (chain.includes('drive')) {
+      const trial = himaTrialModels.indexOf(d.model);
+      const shop = trialStores.indexOf(d.driveStore);
+      if (trial >= 0) s.set('trial', trial);
+      if (shop >= 0) s.set('shopIndex', shop);
+      if (d.trialFromStore) s.set('fromStore', '1');
+    }
     for (const k of Object.keys(range))
       if (d[k] || (['intent', 'stationIndex'].includes(k) && d[k] === 0)) s.set(k, d[k]);
   }

@@ -1,0 +1,122 @@
+/* Workbench surfaces are independent from the phone's light/dark appearance. */
+#canvas {
+  grid-template-rows:54px 32px minmax(0,1fr) 54px 64px;
+  background:radial-gradient(ellipse at 50% 34%,#fbfdff 10%,#f0f4fa 64%,#e9eff7);
+}
+#space {position:relative;isolation:isolate}
+#space.folding > :is(#windowBox,#baseline) {opacity:0;pointer-events:none}
+#foldGhost {position:absolute;inset:0;pointer-events:none;z-index:12;overflow:visible}
+#foldDock {justify-self:center;align-self:center;display:flex;align-items:center;gap:13px;
+  position:relative;z-index:20;min-width:0;padding:5px 13px 5px 5px;
+  background:#ffffffd9;box-shadow:0 4px 18px #283c5e0c,0 1px 2px #23385a12;
+  border-radius:28px;border:1px solid #e1e8f3;color:#344762;white-space:nowrap;font-size:12px}
+#foldDock [hidden] {display:none!important}
+#foldDock:has(#foldToggle[hidden]) {background:none;border:none;box-shadow:none;padding:0}
+#foldToggle {border:0;display:flex;align-items:center;gap:7px;border-radius:24px;
+  background:#1a335d;color:white;font-weight:600;padding:6px 13px;line-height:19px}
+#foldToggle:hover {background:var(--accent);color:white}
+#foldToggle:active {transform:scale(.96)}
+#foldToggle svg {width:19px;height:16px}
+#foldStatus {color:#657690;font-size:11px}
+#foldMotion {display:flex;gap:10px;align-items:center;font-weight:550}
+#foldMotion.three {position:relative}
+#foldMotion.three:before {content:'';width:2px;height:12px;background:#9eafc9;position:absolute;left:50%;pointer-events:none}
+#foldSlider {-webkit-appearance:none;appearance:none;width:clamp(84px,10vw,180px);
+  margin:0;height:28px;border:none;cursor:ew-resize;padding:0;touch-action:none;background:transparent}
+#foldSlider::-webkit-slider-runnable-track {height:4px;border-radius:20px;background:linear-gradient(to right,#2365ee var(--percent),#dbe4f0 var(--percent))}
+#foldSlider::-webkit-slider-thumb {-webkit-appearance:none;appearance:none;margin-top:-7px;width:18px;height:18px;
+  background:#fff;border:2px solid #2365ee;border-radius:50%;box-shadow:0 2px 5px #001a4633}
+#foldSlider::-moz-range-track {height:4px;border-radius:20px;background:linear-gradient(to right,#2365ee var(--percent),#dbe4f0 var(--percent))}
+#foldSlider::-moz-range-thumb {width:15px;height:15px;background:white;border:2px solid #2365ee;border-radius:50%}
+#foldSlider:focus-visible {outline:2px solid #1665f3;outline-offset:3px}
+#canvas .stage-info {display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap;min-width:0}
+#modelTitle {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#quickSizes,#compareMode {display:flex;width:max-content;flex:none;background:#e4ebf6;border-radius:10px}
+#quickSizes button,#compareMode button {flex:none;border:0}
+#canvas #reviewBar {align-items:center}
+#canvas #reviewBar >div:first-child {flex-grow:1;min-width:0}
+#jump {background:transparent;border:none;box-shadow:none;gap:2px}
+#jump button {font-weight:550;min-width:46px;padding:4px 12px}
+#jump button[aria-pressed=true] {background:white;color:var(--accent);box-shadow:0 1px 5px #30487824}
+#stageNote {display:none}
+#canvas .stage-foot {align-content:start;padding-top:4px}
+#studio .tools .device-settings h2 {display:flex;align-items:center;justify-content:space-between}
+#studio .ui :focus-visible {outline:2px solid #2168ff;outline-offset:2px}
+@media(min-width:801px) {
+  #studio .tools {display:flex;flex-direction:column}
+  #studio .tools > * {flex:none;min-width:0}
+  #studio .tools .device-settings {order:-1}
+  #studio .tools .segments button {padding:6px 4px}
+  #studio .tools #businessTools button {padding-block:6px}
+  #studio aside {background:#f7f9fc}
+  #studio aside section {border-radius:14px;border:1px solid #e5eaf2;box-shadow:0 2px 5px #233d6703}
+}
+@media(max-width:1060px) {
+  #foldStatus:not(:only-child) {display:none}
+  #foldDock:has(#foldToggle[hidden]) #foldStatus {display:inline}
+  #foldDock {gap:8px}
+  #foldMotion {gap:6px}
+  #zoom {display:none}
+}
+@media(max-width:800px) {
+  #canvas {height:max(590px,84svh);grid-template-rows:48px 36px minmax(0,1fr) 50px 46px}
+  #canvas #reviewBar {gap:4px}
+  #canvas #reviewBar button {padding:6px}
+  #canvas .stage-info {padding-inline:10px}
+  #canvas .stage-info #modelTitle {font-size:11px}
+  #foldSlider {width:clamp(65px,24vw,160px)}
+  #foldMotion {font-size:11px}
+  #foldToggle {padding-inline:10px}
+}
+@media(max-width:359px) {
+  #foldToggle svg,#zoom {display:none}
+  #canvas #reviewBar button {font-size:11px;padding-inline:4px}
+  #jump button {min-width:40px;padding-inline:6px}
+}
+@media(min-width:801px) and (max-height:800px) {
+  #canvas {grid-template-rows:46px 30px minmax(0,1fr) 48px 46px}
+  #studio aside section {padding:12px;margin-bottom:9px}
+  #studio .tools #businessTools button {padding-block:5px}
+}
+
+/* A shared set of real controls. On phones the device picker comes before
+   the stage, so the fold gesture doesn't require scrolling past the ledger. */
+.device-pick,.window-options {display:contents}
+#studio #poses:not([hidden]) {margin-top:12px}
+@media(max-width:800px) {
+  #studio .tools .device-settings {display:contents}
+  #studio .tools .device-pick {
+    order:-4;display:grid;grid-template-columns:minmax(160px,1.1fr) minmax(0,1fr);
+    align-items:center;background:white;border-bottom:1px solid #e1e6ed;
+    gap:9px;padding:5px 12px 8px
+  }
+  #studio .tools .device-pick h2 {display:none}
+  #studio .device-pick :is(.segments,.field,select) {margin:0!important;min-width:0}
+  #studio .device-pick #platforms button {padding:6px 3px;font-size:12px;min-width:0}
+  #studio .device-pick #device {padding:7px 4px;font-size:13px;width:100%;text-overflow:ellipsis}
+  #studio #canvas {order:-3;height:max(476px,calc(100svh - 146px))}
+  #studio .tools .window-options {order:-1;display:block;background:white;margin:0;padding:8px 12px 14px}
+  #studio .tools .window-options #poses {margin:0}
+  #studio .tools section:first-child {border-bottom:1px solid #e1e6ed}
+  #studio .tools #businessTools .row {min-height:26px}
+}
+
+#canvas #stageFocus {
+  flex:none;display:grid;place-items:center;padding:5px;
+  background:transparent;border:0;color:#47617e;min-width:30px;min-height:30px;border-radius:8px
+}
+#canvas #stageFocus:hover,#canvas #stageFocus[aria-pressed=true] {background:#fff;color:var(--accent)}
+#stageFocus[aria-pressed=false] path+path,#stageFocus[aria-pressed=true] path:first-child {display:none}
+body.focus-stage {overflow:hidden}
+body.focus-stage #studio {display:block;height:100dvh;width:100%;padding:0}
+body.focus-stage #studio>aside,body.focus-stage .studio-bar {display:none}
+body.focus-stage #studio #canvas {
+  position:fixed;inset:0;width:100%;height:100dvh;z-index:150;
+  grid-template-rows:44px minmax(0,1fr) 52px;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
+}
+body.focus-stage #canvas :is(#reviewBar,.stage-foot) {display:none}
+body.focus-stage #canvas .stage-info {gap:8px}
+@media(max-height:520px) and (orientation:landscape) {
+  body.focus-stage #studio #canvas {grid-template-rows:38px minmax(0,1fr) 44px}
+}

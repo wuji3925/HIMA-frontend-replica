@@ -62,6 +62,18 @@
       duo: ['iPhone Duo', ['内屏', 951, 669, 2853, 2007], ['外屏', 466, 678, 1398, 2034]],
     },
   };
+  // Posture presets for the workbench animation only. Runtime layouts never infer
+  // hinge geometry, orientation or device capabilities from these presentation hints.
+  const hinges = {
+    purax: { axis: 'x', poses: [1, 0], panels: 2 },
+    x5: { axis: 'y', poses: [1, 0], panels: 2 },
+    xmax: { axis: 'y', poses: [2, 0], panels: 2, portrait: 1 },
+    xt: { axis: 'y', poses: [2, 1, 0], panels: 3 },
+    fold7: { axis: 'y', poses: [1, 0], panels: 2 },
+    tri: { axis: 'y', poses: [1, 0], panels: 3 },
+    duo: { axis: 'y', poses: [1, 0], panels: 2 },
+  };
+  const quickSizes = { harmony: ['pura70','xt'], ios: ['iphone','duo'], android: ['phone','fold7'] };
   function profile({ os, model, pose = 0, basis, width, height }) {
     const row = devices[os]?.[model]?.[pose + 1];
     if (!row) return null;
@@ -146,6 +158,7 @@
       links: {
         窗口等级: 'https://developer.android.com/develop/adaptive-apps/guides/use-window-size-classes',
         典型布局: 'https://developer.android.com/develop/adaptive-apps/guides/canonical-layouts',
+        自适应导航: 'https://developer.android.com/develop/ui/compose/layouts/adaptive/build-adaptive-navigation',
         折叠感知: 'https://developer.android.com/develop/adaptive-apps/guides/foldables/make-your-app-fold-aware',
       },
     },
@@ -168,8 +181,9 @@
   const limits = {
     android: { width: [600, 840, 1200, 1600], height: [480, 900] },
     harmony: { width: [320, 600, 840, 1440], ratio: [0.8, 1.2] },
-    content: { width: [320, 420, 600, 840], height: [480] },
-    pane: { minimum: 280, hinge: 16 },
+    content: { width: [320, 420, 600, 840], height: [480], tight: 320 },
+    pane: { minimum: 280, hinge: 16, androidRail: 80 },
+    cards: { article: 160, products: 140, shelf: 218, shelfGap: 12, shelfHeight: 500, shelfMax: 3, articleMax: 5, group: 4 },
     ios: { sideWidth: 348, sideHeight: 466, compactHeight: 624, landscapeWidth: 380 },
     showroom: { width: 640, stickyHeight: 670, ratio: [53, 100] },
     stationMap: { width: 720, drawer: [48, 100], list: [332, 0.4, 440], short: 500, tight: 350, wideShort: 400 },
@@ -199,16 +213,57 @@
       ['sm', 'md', 'lg'][tier(h / w, limits.harmony.ratio)],
     ];
   }
-  function component(pageId, width, height, route) {
+  function component(pageId, width, height, route, viewport) {
     const t = limits[pageId];
+    if (pageId === 'shopCatalog') {
+      const {shelf,shelfGap,shelfHeight,shelfMax}=limits.cards;
+      const list=route?.querySelector('.category-results .products');
+      const available=list?.getBoundingClientRect ? parseFloat(getComputedStyle(list).width) : width;
+      const area=list?.closest('.category-results');
+      const usableHeight=area ? parseFloat(getComputedStyle(area).height)-parseFloat(getComputedStyle(area).paddingBottom) : height;
+      const columns=Math.min(shelfMax, Math.max(1,Math.floor((available+shelfGap)/(shelf+shelfGap))));
+      const showcase=columns>=2 && usableHeight>=shelfHeight;
+      return {
+        pageId,componentBounds:{width:available,height:usableHeight},driver:'category-results content box',dual:true,columns,showcase,
+        condition:'扣除左侧目录和内边距，右栏商品列表按每格至少 '+shelf+'、间隔 '+shelfGap+' 自动换列，最多 '+shelfMax+' 列。单列占满可用宽度，至少两列且右栏净高 ≥ '+shelfHeight+' 时上图下文',
+        result:'目录和商品分别滚动，右栏实宽 '+Math.round(available)+'，商品 '+columns+' 列 · '+(showcase?'上图下文':'左图右文'),
+        baseline:'左侧目录，右侧单列图文卡。软件服务截图中指示条位于上一行',
+        why:'保留商品方图和价格，按真正可用宽度计算。适配版指示条与分类标题同步',
+        retain:'当前分类、商品 ID 和返回时的双栏滚动位置',
+        fallback:'未采到的分类或详情停在入口。短窗两栏独立滚动',
+      };
+    }
+    if (['storage','noticeDetail'].includes(pageId)) {
+      const dual = width >= d && height >= short;
+      return {
+        pageId,componentBounds:{width,height},driver:'componentBounds.width / height',dual,
+        condition:'文章容器宽 ≥ ' + d + ' 且高 ≥ ' + short + ' 时正文和评论分栏',
+        result:dual ? '左栏阅读，右栏独立浏览评论，底部操作通栏' : '单列阅读，评论接在文末',
+        why:'控制正文行长，展开后对照原文与回复。低矮窗口留出完整阅读高度',
+        retain:'正文段落或评论位置、点赞、收藏和本页草稿',
+        fallback:'回到单列时按当前阅读区域定位，未采到的回复只保留入口',
+      };
+    }
+    if (pageId === 'date') {
+      const columns = width >= limits.detail.width ? 4 : 2;
+      return {
+        pageId,componentBounds:{width,height},driver:'componentBounds.width',dual:false,
+        dateColumns:5,slotColumns:columns,
+        condition:'日期保持五格。时段在容器宽达到 ' + limits.detail.width + ' 后从两列增至四列',
+        result:'日期通栏，时段 ' + columns + ' 列，按时间顺序换行',
+        why:'保留同一行内的日期顺序，增加可见时段，短窗允许滚动',
+        retain:'当前日期和已选时段，改日期后清除原时段',
+        fallback:'短窗纵向滚动，禁用已满时段，下一步避让底部系统区',
+      };
+    }
     if (!['showroom', 'stationMap', 'contact'].includes(pageId)) {
       if (!route) return null;
       const sheet = route.classList.contains('j-sheet'),
-        paired = !!route.querySelector('.j-pair,.j-parts'),
+        paired = !!route.querySelector('.j-pair,.j-parts,.cp-receipt'),
         purchase = !!route.querySelector('.o-build,.o-series,.o-editions'),
         form = !!route.querySelector('input,textarea'),
         reader = !!route.querySelector('.o-reader');
-      const threshold = purchase ? limits.showroom.width : limits.detail.width;
+      const threshold = purchase || pageId === 'drive' ? limits.showroom.width : limits.detail.width;
       const tiles = ['pointsGoods', 'moreGoods'].includes(pageId),
         side = pageId === 'manualModels',
         menu = pageId === 'manualVersion';
@@ -225,7 +280,9 @@
           drive: '车型、门店与电话草稿',
           stores: '品牌、城市和类型',
           finance: '方案、机构、方式与期数',
-          bill: '订单及费用分项',
+          bill: '456 号枪订单、费用与支付分项',
+          billSummary: '452 号枪订单、费用与支付分项',
+          models: '面板高度、车系、已选年款和父页表单',
           manual: '车型、章节与展开状态',
           plugs: '站点、交流余量与桩号',
         }[pageId] ||
@@ -260,9 +317,9 @@
             : menu
               ? '车型版本菜单'
               : sheet
-                ? '选择层内滚动'
+                ? pageId === 'models' ? (route.dataset?.expanded === 'true' ? '展开态 · 按年款选择' : '半屏态 · 上滑展开') : '选择层内滚动'
                 : dual
-                  ? '双栏并排'
+                  ? pageId === 'drive' ? '左图固定，右侧表单在操作栏上方独立滚动' : '双栏并排'
                   : pageId === 'location'
                     ? '地图与停泊信息'
                     : '单列纵向阅读',
@@ -298,12 +355,16 @@
           ' 时海报吸顶。单栏宽高比 ≥ ' +
           t.ratio.join('/') +
           ' 时收紧上下留白',
-        result: dual
+        result: viewport?.shortPane
+          ? '紧凑主视觉与试驾操作并排，权益排在下方'
+          : dual
           ? height >= t.stickyHeight
             ? '左侧车型吸顶，右侧权益'
             : '左侧车型随文滚动，右侧权益'
           : '海报在前，权益随正文下滑',
-        why: '保持车身比例，留出试驾和定购操作区',
+        why: viewport?.shortPane
+          ? '可用高度小于 '+limits.content.tight+' 且宽度小于 '+c+'，首屏优先保留车型和两项操作。'
+          : '保持车身比例，留出试驾和定购操作区',
         retain: '品牌、车型与历史权益样本',
         fallback: '短窗改随文滚动，底部操作避让系统栏',
       };
@@ -417,8 +478,21 @@
     const W = paneW - left - right,
       H = paneH - top - bottom;
     const mode = W < a ? 0 : W < b ? 1 : W < c ? 2 : H < short ? 3 : W < d ? 4 : 5;
-    const rail = os === 'android' && mode === 5 && !detail ? 80 : 0,
-      content = W - rail;
+    const platform = classify(os, w, h);
+    // NavigationSuiteScaffold defaults are based on appWindow, not on the
+    // remaining card width. HIMA only overrides them for a single narrow pane.
+    const wantsRail = os === 'android' && !platform.includes('Compact') && !table;
+    const paneFallback = wantsRail && book && paneW < limits.android.width[0];
+    const rail = !detail && wantsRail && !paneFallback ? limits.pane.androidRail : 0;
+    const content = W - rail;
+    const pairContent = content >= c && H >= short;
+    const shortLandscape = content >= c && H < short;
+    const tight = H < limits.content.tight;
+    const shortPane = tight && content < c;
+    const navReason = os !== 'android' ? null : detail ? '详情页释放一级导航区域。'
+      : paneFallback ? 'HIMA 单区预览仅使用左区，空间不足时回到底部导航。平台窗口等级不变。'
+      : rail ? '应用窗口宽高均非 Compact，使用 NavigationRail。项目预留 ' + rail + ' dp，正文剩余 ' + content + ' dp。'
+      : table ? '桌面半折时使用底部 NavigationBar。' : '应用窗口宽或高为 Compact，使用底部 NavigationBar。';
     const columns = harmony ? (paneW < c ? 4 : paneW < d ? 8 : 12) : [4, 4, 4, 8, 8, 12][mode];
     const margin = harmony ? (columns === 4 ? 16 : columns === 8 ? 24 : 32) : mode === 0 ? 12 : 16;
     const gap = harmony ? (columns === 4 ? 8 : columns === 8 ? 12 : 16) : 12;
@@ -440,10 +514,12 @@
           ? sources.iosTabs
           : harmony
             ? hints.navDoc || sources.practice
-            : systems.android.links.典型布局;
+            : systems.android.links.自适应导航;
     const cards = (minimum, max) =>
       Math.min(max, Math.max(1, Math.floor((content - 2 * margin + gap) / (minimum + gap))));
     const column = (content - 2 * margin - (columns - 1) * gap) / columns;
+    // Curated groups always contain four SKUs. Keep complete rows (2+2 or 4).
+    const capacity = cards(limits.cards.products, limits.cards.group);
     return {
       os,
       model,
@@ -480,8 +556,10 @@
       gap,
       columns,
       column,
-      feed: cards(160, 5),
-      products: cards(152, 4), // Each catalog section contains four tiles.
+      feed: cards(limits.cards.article, limits.cards.articleMax),
+      accountGroups: pairContent && mode===5 ? 2 : 1,
+      pairContent, shortLandscape, navReason, shortPane, tight, low: H < short,
+      products: shortPane ? 1 : capacity === 3 ? 2 : capacity,
       posts: cards(292, 3),
       appWindow: { width: w, height: h, source: '模拟应用窗口' },
       systemInsets: {
@@ -514,7 +592,7 @@
         dualValidated: false,
       },
       contentBounds: { x: left + rail, y: top, width: content, height: H },
-      platform: classify(os, w, h),
+      platform,
       platformSource: ios ? '等待原生 traits' : '按应用窗口模拟',
       paneClass: classify(os, paneW, paneH),
       presetSource: device?.custom
@@ -532,7 +610,7 @@
       unit: systems[os].unit,
     };
   }
-  const api = { devices, systems, modes, resolve, profile, sources, classify, limits, component };
+  const api = { devices, hinges, quickSizes, systems, modes, resolve, profile, sources, classify, limits, component };
   if (typeof module !== 'undefined') module.exports = api;
   else window.HimaLayout = api;
 })();

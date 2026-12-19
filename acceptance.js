@@ -23,8 +23,8 @@ window.HimaBench = (() => {
     );
   const domains = {
     discover:
-      'assistant gallery film popular guide topic messages messageSearch conversation vehicleMessages arrow noticeDetail post ota announcements event',
-    select: 'offers ads choose',
+      'assistant gallery film popular guide topic messages messageSearch conversation vehicleMessages storage arrow noticeDetail post ota announcements event',
+    select: 'offers ads choose shopCatalog',
     car: 'refreshCar status tires alerts report reportMonth stats statsMonth months weeks version air seat battery sentry key wear permission support controls adsInfo location parkingRemote valet sceneConsent cooler prepare planCar',
     mine: 'events joined invites city brands profile favorites myPosts browsing invite connect rights exam examVideo pointsGoods pointsDetail recommendations followers blocked notifications audioSettings videoSettings licenses feedbackLog feedbackForm feedbackSave deliveryHelp rightsHelp chargerHelp appHelp agreements terms dataPolicy autoTerms sharing sdkList dataList vehicles auth manage chargeOrders bill billSummary software occupancy mall mallDetail s9t orders serviceOrders repairOrders settings security privacy services feedback help points rules about appointments reports purchase timeline oldHistory noHistory after',
     service:
@@ -55,6 +55,7 @@ window.HimaBench = (() => {
     price: '新 M8 选配 → 预计总价',
     series: '智选购车 → 车型配置表',
     compare: '车型配置表 → 智界 RX',
+    storage: '发现 → 推荐 → 官方产品经理 · 行车记录仪录像总被覆盖',
     arrow: '发现 → 动态箭头寻车',
     noticeDetail: '发现 → 官方公告 → 积分到期提醒',
     announcements: '发现 → 官方公告',
@@ -100,6 +101,10 @@ window.HimaBench = (() => {
       ['empty', '空表单', 'E1504'],
       ['draft', '本地示例草稿', 'E1504'],
     ],
+    storage: [
+      ['default','正文','D19-E214 / D19-E215 / D19-E216'],
+      ['discussion','评论与回复','D19-E217 / D19-E218'],
+    ],
     noticeDetail: [
       ['default', '积分到期提醒', 'E1723'],
       ['comments', '公告评论', 'E1726'],
@@ -116,6 +121,8 @@ window.HimaBench = (() => {
     selectionAtLock,
     observing;
   const titles = {
+    bill: '充电订单详情 · 456号枪',
+    billSummary: '充电订单详情 · 452号枪',
     feedbackForm: '反馈表单',
     feedbackSave: '反馈保存提示',
     vehicleMessages: '车辆消息',
@@ -194,13 +201,32 @@ window.HimaBench = (() => {
       if (!parent || !entry(parent)) return;
       return entry(parent) + ' → ' + (step[id] || Journeys.labelsById[id] || Journeys.catalog[id].title);
     }
+    const entryUsers = '服务 → 服务门店 → 类型选用户中心',
+      entryAito = entryUsers + ' → 品牌选问界',
+      entryExperience = entryAito + ' → 类型选体验中心',
+      entryM7 = entryExperience + ' → 深圳龙岗万国城 → 预约试驾',
+      entryM6 = entryM7 + ' → 车型 → 展开 → M6',
+      entryR7 = paths.drive + ' → 车型 → 展开 → R7';
+    const captured = {
+      'shopCatalog/default':'精选 → 全部分类 → 双12',
+      'shopCatalog/software':'精选 → 全部分类 → 软件服务',
+      'shopCatalog/energy':'精选 → 全部分类 → 充电补能',
+      'controls/m6':'爱车 → 切换至问界 M6 → 横滑快捷控制至末尾 → 更多',
+      'storage/discussion':paths.storage+' → 上滑至评论',
+      'stores/default':'服务 → 服务门店', 'stores/users':entryUsers, 'stores/aito-users':entryAito,
+      'stores/aito':entryExperience, 'drive/new-m7':entryM7, 'models/new-m7':entryM7+' → 车型',
+      'models/trial-m6':entryM6, 'drive/trial-m6':entryM6+' → 选择问界 M6',
+      'models/r7':entryR7, 'drive/r7':entryR7+' → 2027 款',
+      'nearby/default':entryM6+' → 选择问界 M6 → 门店',
+      'nearby/all':entryM6+' → 选择问界 M6 → 门店 → 所有门店',
+    };
     for (const id of Object.keys(names)) {
       const tabs = channels[id] || ['首页'];
       const refs = {
-        discover: ['E1711', 'E71', 'E1733 / E1754'],
-        select: ['E1765'],
-        car: ['E1463'],
-        service: ['E1404'],
+        discover: ['D19-E220 / D19-E968 / E1711', 'E71', 'D19-E221 / E1733 / E1754'],
+        select: ['D19-E192 / E1765'],
+        car: ['D19-E340 / D19-E1 / D19-E621 / E1463'],
+        service: ['E1404 / D19-E45 / D19-E8'],
         mine: ['E5'],
       };
       tabs.forEach((label, index) =>
@@ -212,9 +238,9 @@ window.HimaBench = (() => {
       const title = titles[id] || Journeys.labelsById[id] || item.title;
       const ref = typeof item.ref === 'function' ? item.ref(Journeys.defaults(id)) : item.ref;
       const evidence =
-        id === 'arrow' ? 'DET-01_01_article' : id === 'legacy' ? '142 / 143' : ref ? 'E' + ref : null;
+        id === 'arrow' ? 'DET-01_01_article' : id === 'legacy' ? '142 / 143' : ref ? String(ref).startsWith('D19-') ? ref : 'E' + ref : null;
       for (const [stateId, label, ev] of variants[id] || [['default', '默认', evidence]]) {
-        const gap = ['scan', 'noHistory', 'billSummary'].includes(id) || (id === 'date' && stateId === '15-slot')
+        const gap = ['scan', 'noHistory'].includes(id) || (id === 'date' && stateId === '15-slot')
           ? ['缺截图', '缺状态']
           : (id === 'stationMap' && stateId.includes('pin')) || stateId === 'draft' || stateId === 'm9'
             ? ['缺截图']
@@ -248,7 +274,7 @@ window.HimaBench = (() => {
                     contact: '前端表单与本地草稿',
                   }[id] || '网页复刻 · 局部待核';
         if (stateId === 'm9') gap.push('缺流程');
-        add(id, stateId, title, domain, label, ev, method, stateId === 'm9' ? null : entry(id), gap);
+        add(id, stateId, title, domain, label, ev, method, stateId === 'm9' ? null : captured[id + '/' + stateId] || entry(id), gap);
       }
     }
   }
@@ -257,7 +283,14 @@ window.HimaBench = (() => {
   function current(route) {
     const id = route?.dataset.journey,
       d = route?.journeyState;
-    if (!route && !layer) return find(state.main, String(state.channel[state.main] || 0));
+    if (!route && !layer) {
+      const home=find(state.main, String(state.channel[state.main] || 0));
+      const v=garage[0];
+      if (state.main==='car') return {...home, role:v.model+' · 离线样本',
+        evidenceId:v.managed?'D19-E1 / D19-E1002':v.default?'D19-E621 / D19-E620 / D19-E623':'D19-E340 / D19-E631 / E1463'};
+      if (state.main==='service' && v.managed) return {...home,role:v.model+' · 维保提示',evidenceId:'D19-E45 / D19-E8'};
+      return home;
+    }
     if (!id) return null;
     const variant =
       OwnerRoutes.variant(id, d) ||
@@ -281,10 +314,41 @@ window.HimaBench = (() => {
                 ? d.form?.some(Boolean)
                   ? 'draft'
                   : 'empty'
+                : id === 'storage' && route.dataset.comments
+                  ? 'discussion'
                 : id === 'noticeDetail' && route.dataset.comments
                   ? 'comments'
                   : 'default');
     const record = find(id, variant);
+    if (record && id === 'drive') {
+      const exact = route.querySelector('.trial-art');
+      const expectedShop = ['new-m7','trial-m6'].includes(variant) ? trialStores[4] : trialStores[0];
+      return {
+        ...record,
+        stateLabel: d.model,
+        entry: d.trialFromStore ? '服务 → 服务门店 → ' + d.driveStore + ' → 预约试驾' : record.entry,
+        ...(!exact || d.driveStore !== expectedShop ? {
+          evidenceId: exact ? record.evidenceId : 'D19-E17（仅表单）',
+          observation: exact ? '车型海报有图，门店组合为预览' : '表单参考，当前年款海报待采集',
+          gaps: [...new Set([...record.gaps,'缺截图'])],
+        } : {}),
+      };
+    }
+    if (record && id === 'models') {
+      const missing = [2,6].includes(d.seriesR) && !d.modelsFull;
+      return {
+        ...record,
+        stateLabel: record.stateLabel + (d.modelsFull ? ' · 展开' : ' · 半屏'),
+        evidenceId: modelProof(d),
+        ...(missing && { observation:'同车系展开截图，半屏为模拟', gaps:[...new Set([...record.gaps,'缺截图'])] }),
+      };
+    }
+    if (record && id === 'nearby' && [1,2].includes(himaTrialModels.indexOf(d.model))) {
+      return { ...record, evidenceId: d.provinces ? 'D19-E24' : 'D19-E22 / D19-E23',
+        entry: '服务 → 预约试驾 → 智界 R7 → 门店' + (d.provinces ? ' → 所有门店' : '') };
+    }
+    if (record && id === 'stores' && storeProof(d) === 1882)
+      return { ...record, evidenceId:'E1882', observation:'历史门店列表参考，筛选组合待核' };
     if (record && (id === 'feedbackForm' || id === 'feedbackSave')) {
       const category = d.category || '维修保养';
       const exact = id === 'feedbackForm' || ['购车咨询','其他'].includes(category);
@@ -372,7 +436,9 @@ window.HimaBench = (() => {
     for (const k of ['sample', 'stateId', 'filters', 'sort', 'day', 'slot', 'kind']) s.delete(k);
     const d = route?.journeyState;
     OwnerRoutes.serialize(s, d, r?.pageId);
-    if (!d && r?.pageId === 'car') s.set('vehicle', OwnerRoutes.carId(garage[0]));
+    if ((!d && r?.pageId === 'car') ||
+        (!s.has('vehicle') && state.main==='service' && OwnerRoutes.carId(garage[0])!=='max'))
+      s.set('vehicle',OwnerRoutes.carId(garage[0]));
     if (route && !d && ['product','search'].includes(r?.pageId)) {
       s.set('route',r.pageId);
       if(route.dataset.item) s.set('item',route.dataset.item);
@@ -430,7 +496,7 @@ window.HimaBench = (() => {
     if (!r) return;
     if (r.domain) switchMain(r.domain);
     if (names[r.pageId]) {
-      pages.get(r.pageId)?.setChannel?.(Number(r.stateId));
+      pages.get(r.pageId)?.setChannel?.(Number(r.stateId),false,'archive');
       return;
     }
     const id = r.pageId,
@@ -486,11 +552,13 @@ window.HimaBench = (() => {
       if (pin) node.querySelector('[data-go="locate:' + pin[1] + '"]').click();
       if (r.stateId.endsWith('list')) node.querySelector('.cp-grab').click();
     }
-    if (r.stateId === 'comments') {
+    if (['comments','discussion'].includes(r.stateId)) {
       node.dataset.comments = 'true';
-      Promise.all([...node.querySelectorAll('img')].map((i) => i.decode().catch(() => {}))).then(() =>
-        node.querySelector('[data-comments]')?.click(),
-      );
+      Promise.all([...node.querySelectorAll('img')].map((i) => i.decode().catch(() => {}))).then(() => {
+        if (node.hidden || !node.isConnected) return;
+        if (r.stateId==='discussion') node.openCapturedDiscussion?.();
+        else node.querySelector('[data-comments]')?.click();
+      });
     }
   }
   function navigate(id, variant) {
@@ -522,13 +590,13 @@ window.HimaBench = (() => {
   const base = $('baseline'),
     root = base.attachShadow({ mode: 'closed' });
   root.innerHTML =
-    ['reference', 'os7-routes', 'journeys', 'original', 'replica']
-      .map((file) => '<link rel="stylesheet" href="./' + file + '.css">')
+    ['reference', 'os7-routes', 'journeys', 'original', 'replica', 'capture']
+      .map((file) => '<link rel="stylesheet" href="./' + file + '.css?v=fold25r2">')
       .join('') +
     '<style>:host{--blue:#0a59f7;--canvas:#f4f6f7;font-family:"PingFang SC",system-ui,sans-serif;color:#131616}.screen{background:white}*{animation:none!important;transition:none!important}</style><div id="screen" class="screen has-route"></div>';
   function scaleBase() {
     const space = $('space'),
-      z = Math.max(0.05, Math.min(1.1, (space.clientWidth - 38) / 392, (space.clientHeight - 20) / 827));
+      z = Math.max(0.05, Math.min(1.1, (space.clientWidth - (document.body.classList.contains('focus-stage') ? 16 : 38)) / 392, (space.clientHeight - 20) / 827));
     base.style.width = 392 * z + 'px';
     base.style.height = 827 * z + 'px';
     root.querySelector('#screen').style.transform = 'scale(' + z + ')';
@@ -541,6 +609,7 @@ window.HimaBench = (() => {
     const raw = on && !locked;
     $('frame').classList.toggle('live-reference', raw);
     screen.toggleAttribute('data-adaptive-viewport', !raw);
+    screen.querySelectorAll('[data-journey=shopCatalog]').forEach(node=>HimaShopCatalog.indicator(node,raw));
     for (const style of document.querySelectorAll('link[rel=stylesheet]')) {
       if (/\/(adaptive|os7|os7-components|os7-top|os7-refinement)\.css/.test(style.href))
         style.disabled = raw;
@@ -568,6 +637,7 @@ window.HimaBench = (() => {
     const route = active || pages.get(state.main),
       copy = route.cloneNode(true);
     copy.classList.remove('o-down', 'j-resumed');
+    if (copy.dataset.journey==='shopCatalog') HimaShopCatalog.indicator(copy);
     copy.querySelectorAll('.j-message').forEach((n) => n.remove());
     const reference = root.querySelector('#screen');
     copy.inert = true;
@@ -663,12 +733,17 @@ window.HimaBench = (() => {
       '.journey:not([hidden]) .j-flow :is(input,textarea):focus,.rx-scroll :focus,.rx-sheet :focus',
     );
     if (!field) return;
-    const sc = field.closest('.j-flow,.rx-scroll,.rx-sheet'),
+    const side = field.closest('[data-journey=drive] .j-pair > div+div');
+    const sc = side && getComputedStyle(side).overflowY === 'auto' ? side : field.closest('.j-flow,.rx-scroll,.rx-sheet'),
       r = field.getBoundingClientRect(),
       v = sc.getBoundingClientRect();
     const z = v.width / sc.clientWidth;
-    if (r.bottom > v.bottom - 4) sc.scrollTop += (r.bottom - v.bottom + 5) / z;
-    if (r.top < v.top + 4) sc.scrollTop -= (v.top - r.top + 5) / z;
+    if (!Number.isFinite(z) || !z) return;
+    // A half-folded pane can have fewer than ten spare pixels above the IME.
+    // Use one signed correction with a margin that actually fits the viewport.
+    const padding = Math.max(0, Math.min(5*z, (v.height-r.height)/2));
+    const target = Math.max(v.top+padding, Math.min(r.top, v.bottom-r.height-padding));
+    if (Math.abs(r.top-target) > .25*z) sc.scrollTop += (r.top-target)/z;
   }
   function keyboard(L, cfg, id) {
     const field = !!(
@@ -688,6 +763,10 @@ window.HimaBench = (() => {
     $('frame').style.setProperty('--ime', height + 'px');
     $('frame').style.setProperty('--avoid', occlusion + 'px');
     $('frame').dataset.large = cfg.bigText;
+    if (id === 'drive') {
+      const footer = screen.querySelector('.journey[data-journey=drive]:not([hidden]) .j-foot');
+      if (footer) footer.parentElement.style.setProperty('--trial-foot',footer.offsetHeight+'px');
+    }
     if (field) requestAnimationFrame(ensureFocus);
     return { height, occlusion, source: '键盘模拟，短窗限高' };
   }
@@ -713,8 +792,9 @@ window.HimaBench = (() => {
       business && flow
         ? business.layout(route, flow)
         : flow
-          ? HimaLayout.component(id, flow.clientWidth, flow.clientHeight, route)
+          ? HimaLayout.component(id, flow.clientWidth, flow.clientHeight, route, original && !locked ? null : L)
           : null;
+    if (route?.setReaderSplit) route.setReaderSplit(Boolean(layout?.dual));
     const title = rec?.title || route?.getAttribute('aria-label') || '分类';
     const specOpen = !!screen.querySelector('.replica-spec-overlay');
     const nav =
@@ -775,7 +855,21 @@ window.HimaBench = (() => {
       setText('stageNote', '原版静态对照 · 右侧为目标适配规则');
       setText('zoom', Math.round((base.offsetWidth / 392) * 100) + '%');
     }
-    if (id === 'showroom') flow.onscroll?.();
+    if (id === 'showroom') {
+      if (!window.HimaFold?.preparing) for (const bar of flow.querySelectorAll('.o-brands,.o-models')) {
+        if (!L.shortPane || original) {delete bar.dataset.selection;continue;}
+        const active=bar.querySelector('[aria-pressed=true]');
+        const token=active?.textContent+'@'+bar.clientWidth;
+        if (!active || bar.dataset.selection===token) continue;
+        if (!bar.dataset.draggable) {
+          bar.dataset.draggable='true';
+          setupHorizontal(bar);
+        }
+        bar.dataset.selection=token;
+        bar.scrollLeft=active.offsetLeft-bar.offsetLeft-(bar.clientWidth-active.offsetWidth)/2;
+      }
+      flow.onscroll?.();
+    }
     setText('crumb', (names[domain] || '待归类') + (title === names[domain] ? '' : ' / ' + title));
     setText('stateName', rec?.stateLabel || '独立模拟');
     for (const b of $('jump').children) b.setAttribute('aria-pressed', String(b.dataset.page === domain));
@@ -816,12 +910,12 @@ window.HimaBench = (() => {
             baseline: route ? '392 × 827 · 单列详情' : '392 × 827 · 一级底栏',
           }
         : null;
-    const evidenceAtRuntime = route?.dataset.evidence;
+    const evidenceAtRuntime = screen.querySelector('.replica-spec-overlay')?.dataset.evidence || route?.dataset.evidence;
     view = {
       operation: HimaIntegration.describe(route,rec),
       mode: 'integrated',
       routeStackDepth: (history.state?.himaDepth || 0) + HimaReplica.depth(),
-      sheet: route?.querySelector('.rx-sheet')?.ariaLabel || (specOpen ? '选择商品规格' : layer?.ariaLabel || null),
+      sheet: route?.querySelector('.rx-sheet')?.ariaLabel || (specOpen ? (screen.querySelector('.replica-spec-overlay [role=dialog]')?.ariaLabel || '选择商品规格') : layer?.ariaLabel || null),
       observedRoute: evidenceAtRuntime,
       record: rec || null,
       comparison,
@@ -888,7 +982,10 @@ window.HimaBench = (() => {
           !!rec && (b.closest('.samples') ? b.dataset.record.split('/')[0] === id : b.dataset.record === key(rec)),
         ),
       );
-    setURL(rec, route);
+    if (!window.HimaFold?.preparing) {
+      setURL(rec, route);
+      window.HimaArtGuide?.refresh();
+    }
   }
   function markDiff(route) {
     const selectors = {
@@ -942,7 +1039,7 @@ window.HimaBench = (() => {
   function snapshot() {
     return {
       ...view,
-      ledgerVersion: 'r07 / DET-01 + 本地流程',
+      ledgerVersion: 'r07 / D19 / DET-01 + 本地流程',
       native: '三端均未验',
       supplementary: 'WAP / 微信小程序不计入原生验收',
     };
@@ -980,11 +1077,8 @@ window.HimaBench = (() => {
     ])
       $(id).onclick = () => {
         const cfg = BenchHost.cfg;
-        cfg.model = { harmony: ['pura70', 'xt'], ios: ['iphone', 'duo'], android: ['phone', 'fold7'] }[cfg.os][
-          +wide
-        ];
-        cfg.pose = 0;
-        BenchHost.selectProfile();
+        const model = HimaLayout.quickSizes[cfg.os][+wide];
+        HimaFold.go(model, 0);
       };
     $('keyboard').onclick = () => {
       $('ime').checked = false;

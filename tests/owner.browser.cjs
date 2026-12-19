@@ -18,7 +18,10 @@ const pw = require(process.env.PLAYWRIGHT_CORE || 'playwright-core'),
       }
       await click('.garage-trigger');
       await click('.vehicle-option:nth-child(2)');
-      assert.equal(await p.innerText('.range strong'), '420');
+      assert.equal(await p.innerText('.range strong'), '--','D19-E621 offline car has no measured range');
+      assert.equal(await p.innerText('.range p'), '电量 --');
+      assert.equal(await p.textContent('.compact-alert'), '3项');
+      assert.match(await p.getAttribute('.car-model>img','src'),/m8-ultra-offline/);
       await click('.garage-trigger');
       assert.match(await p.innerText('.vehicle-option:first-child'), /默认/);
       await click('.vehicle-option:nth-child(2)');
@@ -47,7 +50,14 @@ const pw = require(process.env.PLAYWRIGHT_CORE || 'playwright-core'),
       await p.fill('.j-body [type=text]', '示例');
       await p.fill('.j-body [type=tel]', '13000000000');
       await go('check');
-      assert.match(await p.innerText('.j-message'), /未提交/);
+      if (file === 'index.html') assert.match(await p.innerText('.j-message'), /未提交/);
+      else {
+        const dialog = p.locator('.rx-sheet');
+        assert.match(await dialog.innerText(), /仅保存本地演示记录/);
+        await dialog.getByRole('button', {name:'取消',exact:true}).click();
+        await dialog.waitFor({state:'hidden'});
+        await at('contact');
+      }
       await back('date');
       assert.equal(await p.getAttribute('[data-go="slot:29"]', 'aria-pressed'), 'true');
       await back('booking');

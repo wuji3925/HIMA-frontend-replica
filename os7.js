@@ -4,18 +4,22 @@
   const body = document.body;
   // Keep the legacy campaign tab. Shop labels follow 3.0.4.260 E1765.
   channels.discover[3] = '享界V8';
-  channels.select = ['推荐','双12','今日上新','V8专属'];
+  channels.select = ['推荐','双12','今日上新','M7专属'];
   const optionValues = {
     theme: ['light', 'dark', 'auto'],
     light: ['strong', 'balanced', 'weak', 'off'],
     motion: ['full', 'reduce'],
+    transparency: ['auto', 'reduce'],
     navigation: ['fixed', 'title', 'both'],
   };
   const url = new URL(location.href);
-  const preferences = { navigation: 'fixed', theme: 'light', light: 'balanced', motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'full' };
+  const preferences = { transparency: 'auto', navigation: 'fixed', theme: 'light', light: 'balanced', motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'full' };
   for (const key of Object.keys(preferences)) {
     if (optionValues[key].includes(url.searchParams.get(key))) preferences[key] = url.searchParams.get(key);
   }
+  const systemTransparency = matchMedia('(prefers-reduced-transparency: reduce)');
+  const forcedColors = matchMedia('(forced-colors: active)');
+  const supportsMaterial = CSS.supports('backdrop-filter','blur(1px)') || CSS.supports('-webkit-backdrop-filter','blur(1px)');
   const systemTheme = matchMedia('(prefers-color-scheme: dark)');
   const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const defaultVehicleOrder = ['RX','V8','R7','G9','V800','S800','H5','V9','Z7','Z7T','S9','S9T','S7','M9','M8','M7','M6','M5'];
@@ -44,6 +48,36 @@
       activeScroller()?.scrollTo({top:0,behavior:reduceMotion()?'instant':'smooth'});
     }
   },true);
+  // A local Web approximation of a moving selection on the tab surface.
+  // Read the actual tab positions so a Duo edge toolbar uses the same logic.
+  nav.addEventListener('click', event=>{
+    const next = event.target.closest('[data-main]'), old = nav.querySelector('[aria-current=page]');
+    const mode = body.dataset.osPreview;
+    if (!old || !next || next===old || mode==='android' || reduceMotion() ||
+        body.dataset.light==='off' || !screen.hasAttribute('data-adaptive-viewport')) return;
+    const vertical = Math.abs(next.offsetTop-old.offsetTop) > 1;
+    const from = [old.offsetLeft,old.offsetTop];
+    queueMicrotask(()=>{
+      if (!next.matches('[aria-current=page]') || !nav.offsetWidth) return;
+      nav.querySelector('.tab-glide')?.remove();
+      const lens = document.createElement('i');
+      lens.className='tab-glide';
+      lens.setAttribute('aria-hidden','true');
+      const x=next.offsetLeft,y=next.offsetTop;
+      Object.assign(lens.style,{top:y+'px',left:x+'px',width:next.offsetWidth+'px',height:next.offsetHeight+'px'});
+      nav.append(lens);
+      const move = k=>'translate('+ (from[0]-x)*k +'px,'+ (from[1]-y)*k +'px)';
+      const animation=lens.animate(mode==='ios'?[
+        {transform:move(1),opacity:.7},
+        {transform:move(.4)+(vertical?' scale(.95,1.12)':' scale(1.12,.95)'),opacity:1,offset:.46},
+        {transform:move(0),opacity:1},
+      ]:[
+        {transform:'scale(.75)',opacity:0},{transform:'scale(.96)',opacity:1,offset:.36},
+        {transform:'scale(1)',opacity:0}
+      ],{duration:mode==='ios'?285:330,easing:'cubic-bezier(.2,.72,.26,1)'});
+      animation.onfinish=animation.oncancel=()=>lens.remove();
+    });
+  },true);
   function updateReferenceLink() {
     const hasChannel = Boolean(channels[state.main]);
     const original = new URL('./index.html', location.href);
@@ -53,7 +87,15 @@
   }
   function applyPreferences() {
     body.dataset.theme = preferences.theme === 'auto' ? systemTheme.matches ? 'dark' : 'light' : preferences.theme;
-    body.dataset.light = preferences.light;
+    const mandatory = forcedColors.matches || systemTransparency.matches || !supportsMaterial;
+    const opaque = mandatory || preferences.transparency === 'reduce';
+    body.dataset.light = opaque ? 'off' : preferences.light;
+    body.dataset.transparency = !supportsMaterial ? 'unsupported' :
+      forcedColors.matches ? 'contrast' : systemTransparency.matches ? 'system' : preferences.transparency;
+    const toggle = document.getElementById('reduceTransparency');
+    toggle.checked = opaque;
+    toggle.disabled = mandatory;
+    document.querySelector('[data-setting=light]').closest('fieldset').disabled = opaque;
     body.dataset.motion = systemMotion.matches ? 'reduce' : preferences.motion;
     if (body.dataset.navigation !== preferences.navigation) {
       body.dataset.navigation = preferences.navigation;
@@ -70,6 +112,7 @@
     }
     updateGuide();
     if (reduceMotion()) [...springs].forEach(spring => spring.finish());
+    if (reduceMotion() || body.dataset.light==='off') nav.querySelector('.tab-glide')?.remove();
     document.querySelectorAll('[data-setting]').forEach(group => {
       group.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.value === preferences[group.dataset.setting])));
     });
@@ -78,9 +121,13 @@
     const current = new URL(location.href);
     // Legacy research links remain usable; unsupported grip controls are retired.
     current.searchParams.delete('grip');
-    for (const [key, value] of Object.entries(preferences)) current.searchParams.set(key, value);
+    for (const [key, value] of Object.entries(preferences)) {
+      if (key === 'transparency' && value === 'auto') current.searchParams.delete(key);
+      else current.searchParams.set(key, value);
+    }
     history.replaceState(history.state, '', current);
     updateReferenceLink();
+    document.dispatchEvent(new Event('hima:preferences'));
   }
   document.querySelectorAll('[data-setting]').forEach(group => group.addEventListener('click', event => {
     const button = event.target.closest('[data-value]');
@@ -92,6 +139,12 @@
     preferences.motion = event.target.checked ? 'reduce' : 'full';
     applyPreferences();
   });
+  document.querySelector('#reduceTransparency').addEventListener('change', event => {
+    preferences.transparency = event.target.checked ? 'reduce' : 'auto';
+    applyPreferences();
+  });
+  forcedColors.addEventListener('change', applyPreferences);
+  systemTransparency.addEventListener('change', applyPreferences);
   systemTheme.addEventListener('change', applyPreferences);
   systemMotion.addEventListener('change', applyPreferences);
 
@@ -290,7 +343,7 @@
             options.querySelectorAll('.brand').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});
             const index=[...options.children].indexOf(button);
             const panel=options.closest('.brand-filter').os7Panel||options.closest('.tab-panel');
-            panel.querySelectorAll('.feed-card').forEach(card=>card.hidden=index!==0&&Number(card.dataset.brand)!==(index-1)%3);
+            panel.querySelectorAll('.feed-card,.d19-lead').forEach(card=>card.hidden=index!==0&&Number(card.dataset.brand)!==(index-1)%3);
             button.scrollIntoView({block:'nearest',inline:'nearest'});
           }); }
           button.classList.toggle('active',name===selected);button.setAttribute('aria-pressed',String(name===selected));return button;
@@ -515,7 +568,7 @@
     });
     screen.querySelectorAll('.category-page').forEach(category=>{
       if(category.dataset.currentCategories)return;category.dataset.currentCategories='true';
-      const titles=['双12','今日上新','V8专属','新车必备','软件服务','充电补能','车内舒适','数码智能','户外出行','影音娱乐','生活周边','儿童呵护'];
+      const titles=['双12','今日上新','M7专属','V8专属','Z7T专属','新车必备','软件服务','充电补能','车内舒适','数码智能','户外出行','影音娱乐','生活周边','儿童呵护'];
       category.querySelectorAll('.category-body nav button').forEach((button,index)=>button.textContent=titles[index]||'V9专属');
     });
     screen.querySelectorAll('.brand-options').forEach(options=>{
