@@ -25,7 +25,12 @@
     screen.querySelectorAll('img').forEach(image=>{
       const key=image.dataset.legacyMedia||image.getAttribute('src')?.match(/\/([^/]+)\.jpg(?:\?.*)?$/)?.[1];
       if(!key)return;image.dataset.legacyMedia=key;
-      if(imageMap[key]&&image.getAttribute('src')!==imageMap[key])image.src=imageMap[key];
+      if(imageMap[key]&&image.getAttribute('src')!==imageMap[key]){
+        // The device crop replaces a portrait legacy file. Its aspect ratio
+        // is also the loading placeholder used when building a new hinge.
+        if(key==='feed-launch'){image.width=550;image.height=566;}
+        image.src=imageMap[key];
+      }
     });
     screen.querySelectorAll('.product').forEach(card=>{
       if(card.dataset.productId)return;

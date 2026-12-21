@@ -122,6 +122,17 @@
         ],
       });
     };
+    const lowDetail='分区净高 < '+HimaLayout.limits.content.height[0]+unit+' 时';
+    const spreadRule='HIMA 正文宽 ≥ '+HimaLayout.limits.content.spread+unit+' 且可用高 ≥ '+
+      HimaLayout.limits.content.height[0]+unit+' 时使用三栏。扣除平台导航后实宽 '+content+unit+'，沟槽 '+gap+unit+'。';
+    const serviceRule='正文扣除平台导航后，宽 ≥ '+HimaLayout.limits.content.width.at(-1)+unit+
+      ' 且可用高 ≥ '+HimaLayout.limits.content.height[0]+unit+' 时使用三栏。当前正文 '+content+unit+'，沟槽 '+gap+unit+'。';
+    const pairHeightRule=()=>{
+      const t=HimaLayout.limits.dashboard;
+      return '标题、系统和导航避让后净高 '+L.dashboardRoom+unit+'，双栏最小高度 '+L.pairHeight+unit+
+        '（上限 '+t.fillMax+'）。净高超过 '+t.padStart+' 后每多 '+t.padStep+' 增加 1 单位留白，最多 '+t.padMax+
+        '，当前 '+(Math.round(L.pairPad*10)/10)+unit+'。卡片内容和行距共享余量，图片保持原比例。文字放不下则整页滚动。';
+    };
     const two = wide
       ? '正文左右各 ' + (content - 2 * margin - gap) / 2 + unit + '，沟槽 ' + gap
       : '单栏按任务顺序向下滚动';
@@ -144,7 +155,11 @@
     const inFlow = (el) =>
       el.closest('.single-layout')
         ? '手动单列优先，容器上限 560'
-        : '按 160 最小卡宽、' + gap + ' 沟槽计算，当前 ' + feed + ' 列，上限 5';
+        : '按正文宽 ' + content + '、最小卡宽 ' + HimaLayout.limits.cards.article + '、沟槽 ' + gap +
+          ' 计算。信息流两侧各 ' + L.feedInset + unit +
+          (L.feedInset<margin?'，仅此处收窄以容纳两列，置顶卡仍对齐页边':'')+
+          '。当前 ' + feed + ' 列，上限 ' + HimaLayout.limits.cards.articleMax +
+          (feed>=3?'。按实际卡高和沟槽换算行跨度，短卡下方可继续排下一张':'');
     // r07 identifies the Android view. All responsive breakpoints below are HIMA choices.
     // Match page-specific controls before the common row, sheet, image and form fallbacks.
     for (const [key, selector, title, role, how, why, accept] of [
@@ -160,7 +175,7 @@
         'notificationSection',
         '[data-journey=chargeAlerts] .j-card,[data-journey=chargeAlerts] button,[data-journey=notifications] button',
         '通知分组','list',
-        'E255 从充电服务定位到通知设置的中段，E2410 从设置打开顶部。窄窗纵向滚动。',
+        'E255 从充电服务定位到通知设置的中段，E2410 从设置打开顶部。窄窗纵向滚动。按正文宽度在 '+HimaLayout.limits.detail.width+' 和 '+HimaLayout.limits.content.width.at(-1)+' 分为两栏和三栏，标题不与开关拆分。',
         '保留上下相邻消息组，避免同组开关在不同入口有不同结构。',
         '切换提醒并旋转，保持开关状态。滚动可达车辆消息及私信，网页不改系统授权。',
       ],
@@ -182,11 +197,29 @@
         '确认 08:00 分界及金额加总，返回再换站点，核对分段数量',
       ],
       [
+        'controlSlots',
+        '[data-journey=controls] .j-grid button,[data-journey=controls] .j-grid',
+        '自定义控制 · 按钮槽位',
+        'grid',
+        'E1477 与 D19-E1000。每行四个按钮，图标与增减标记对齐。窄区长名称按词分行，放大文字时保留两行高度。',
+        '不要为了填满展开屏改变车控顺序。按钮整体可点，长按拖动的草稿随车型保存。',
+        '在外屏添加泊车代驾辅助，展开并重排，再折回。检查名称、增减标记、取消和保存。',
+      ],
+      [
+        'chargeActions',
+        '.cp-hero + .j-grid,.cp-hero + .j-grid button',
+        '我的充电 · 四个入口',
+        'grid',
+        'E2387。图标顶边齐平，家充桩多留一字宽。大字模式改两列，保留地图、即插即充、家充桩、指南的先后顺序。',
+        '短窗优先保留完整标题与触控面积，向下滚动看订单',
+        '折回单屏，检查家充桩末字与系统手势条，展开后原地进入指南',
+      ],
+      [
         'chargeSummary',
         '.capture-limit,.capture-scale,.capture-ticks,[data-journey=battery] .j-power',
         '电量与充电上限',
         'bar',
-        'E1469 / E1533 电量和上限分别取值。分段刻度保留 50% 和 100%，窄窗说明换行。',
+        'E1469 / E1533 电量和上限分别取值。分段刻度保留 50% 和 100%，窄窗说明换行。'+lowDetail+'电量与车图分占同一行，开始充电另起一行。',
         '未连接状态不可被读成正在充电',
         '切换 M8 和 M6，核对百分比、预约结束条件与插枪提示。刻度不发送车控。',
       ],
@@ -201,19 +234,37 @@
       ],
       [
         'trialPoster',
-        '[data-journey=drive] .j-banner,[data-journey=drive] .j-pair,[data-journey=drive] .j-foot',
+        '[data-journey=drive] .j-banner,[data-journey=drive] .j-pair,[data-journey=drive] .j-foot,.trial-copy,.trial-copy strong,.trial-copy button',
         '试驾海报与表单',
         'form',
-        'D19-E17、E21、E870、E875 的 V8、R7、新 M7、M6 各用一张独立海报。保留完整车身和标题。主体宽达到 ' + HimaLayout.limits.showroom.width + ' 后左图固定，右侧字段独立滚动，扣除实测操作栏与键盘高度。',
+        'D19-E17、E21、E870、E875 的 V8、R7、新 M7、M6 各用一张独立海报。保留完整车身和标题。单列且分区高度小于 '+HimaLayout.limits.content.height[0]+' 时，在图外保留车型与填写入口，图宽不超过同排净宽 54%。固定返回键右侧再留 8 给字段，表单卷入时不遮挡标签。主体宽达到 ' + HimaLayout.limits.showroom.width + ' 后左图固定，右侧按标题、字段和操作区的实高整体居中。矮窗双栏预留返回热区与 8 间距，压缩卡片内边距，行高至少为 44 或本端热区高度，取较大值。键盘抬起时字段独立滚动。窄窗时钟与信号随海报选色，分栏后信号按表单底色选色，居中时钟单独铺系统底色。',
         '保留主图与当前车型的关联，非样本车型不借用 V8 配图',
         '切换车型、输入手机再开关键盘，预约按钮应完整可见',
+      ],
+      [
+        'vehicleDiagram',
+        '.j-cabin,.j-cabin img,.j-power,.j-power img,[data-journey=sentry] .j-banner',
+        '整车和座舱示意',
+        'image',
+        '容器宽 ≥ '+HimaLayout.limits.detail.width+' 时车辆、电量或温度在左，控制在右。车型变化按对应内饰或透视图替换，数字与状态独立渲染。'+lowDetail+'电量与整车同排，温度与标签同排，车图按剩余高度缩放',
+        'E1464、E1539 的座舱不同，M6 与 M8 的充电读数和离线提示也不同',
+        '完整显示车图，深色按车型轮廓衔接底色，电量状态独立。更多功能增加右侧高度。折回后检查设备、温度和充电提示',
+      ],
+      [
+        'vehicleSummary',
+        '.j-vehicle,.j-vehicle .j-car',
+        '当前车辆核对',
+        'image',
+        '预约页面正文宽 ≥ '+HimaLayout.limits.detail.width+unit+' 时车图与车型上下排列。'+lowDetail+'改为左右并排，图宽最多为卡内 43% 且不超过 164'+unit+'。矮双栏让门店在下方通栏，窄窗保持图文相邻。',
+        'E1409 和 E1497 车辆不同。深色共用透明底车图，保持车漆和轮廓。图片不应推动预约类型或门店移位',
+        '核对所选车型与授权状态，切换后仍为同一辆车，保留已选预约类型',
       ],
       [
         'maintenanceType',
         '[data-journey=booking] .j-grid,[data-journey=booking] [data-go^="kind:"]',
         '维保预约类型',
         'choice',
-        'E1409–E1412 三列胶囊，选中以淡蓝底区分。整格响应，窄窗允许名称换行。',
+        'E1409–E1412 原图每行三项。适配时四个胶囊改为两行两列，整格响应，选中保留蓝底。',
         '颜色变化不改变文字位置，切换选项不提交预约',
         '选择美容，打开门店再返回，保持第四项选中',
       ],
@@ -231,18 +282,42 @@
         '.capture-scan,.capture-promo,.capture-priority,[data-journey=stationDC] .j-empty',
         '枪型及底部入口',
         'control',
-        'E438 的直流空态只对应金园。E1875 万科城交流保留枪号和空闲文字，底部扫码入口独立。',
+        'E438 的直流空态只对应金园。E1875 万科城交流保留枪号和空闲文字，底部扫码入口独立。'+lowDetail+'直流插图和说明同排，在信用付上方。',
         '单站价格、状态与补能操作需保持同一上下文',
         '直流空态切回概况，交流列表可滚至末项。扫码和计费只做本地演示',
       ],
       [
+        'personalCover',
+        '.cp-personal,.cp-personal strong,.cp-personal button,.cp-personal img,.cp-photo,.cp-profile-tabs,.cp-signature,.cp-counts,.cp-profile-link',
+        '个人主页 · 资料与动态','list',
+        'D19-E152 至 E158。窄屏头像 62，资料在上，动态区上缘圆角。正文宽达到 '+HimaLayout.limits.detail.width+' 后按 2∶3 分栏，头像等比、签名换行，编辑入口在同一组。',
+        '资料与动态阅读区各有独立信息密度，不将头像放大填满一栏',
+        '点设置进入隐私管理，点签名取消或本地确认，点头像预览后返回。相册无连续证据。',
+      ],
+      [
+        'personalPost',
+        '.cp-moment,.cp-moment h3,.cp-moment p,.cp-moment img,.cp-figures,.cp-social-author,.cp-topics',
+        '收藏与发布 · 动态节选','list',
+        'E1693、E1697。正文宽达到 '+HimaLayout.limits.detail.width+' 后两条并排，图宽约占本栏 75%，保留原图比例，统计与日期允许换行。',
+        '首屏仅观察到两条，完整图和下一条文本分别排版，不以相同图片拼满列表',
+        '折回时检查计数、图片及本地草稿显示。未采后续内容不联动。',
+      ],
+      [
+        'personalSheet',
+        '.cp-edit-signature,.cp-edit-signature input,.cp-edit-signature label,.cp-edit-signature button,.cp-avatar-full,.cp-avatar-full img',
+        '签名编辑与头像大图','form',
+        'D19-E155、E157。编辑框上限 420，16 字计数，键盘弹出后在剩余空间居中。头像直径取安全区短边减 16，上限 560。演示仅有现成低清圆形头像。',
+        '输入操作不跟随整屏放大，避免软键盘压住确认区',
+        '切换姿态保留草稿，取消回到原值，确认只修改当前会话。',
+      ],
+      [
         'chargerPoster',
-        '[data-journey=home] .j-banner,[data-journey=install] .j-banner,[data-journey=home] .j-foot,[data-journey=install] .j-foot',
+        '.cc-page,.cc-page .j-banner,.cc-strip,.cc-viewport,.cc-switch,.cc-switch button',
         '家充桩介绍与安装步骤',
         'image',
-        'E1806 / E1807 海报按比例展示，操作栏独立贴底。窄窗保留安装步骤的纵向阅读顺序。',
-        '安装流程入口为网页补充，截图无法证明切换手势或时长',
-        '点击查看安装流程后返回。横屏滚动核对第三步不被底栏遮挡，不触发真实购买。',
+        'E1806 / E1807 可见双页指示和相同操作栏。两张海报均为 1176 × 1640，按原比例放置。点击左右页签或滑动切图，宽窗点选海报后折回保留该页。',
+        '并排和切换手势是项目策略，截图无法证明具体手势或时长',
+        '选中安装流程后展开再折回。横屏滚动核对第三步不被底栏遮挡，不触发真实购买。',
       ],
       [
         'shortcuts',
@@ -290,29 +365,46 @@
         '从试驾选择门店并返回，未采集的筛选条件提示缺样本',
       ],
       [
+        'trialChoice',
+        '[data-journey=models] .j-body,[data-journey=nearby] .j-body,[data-journey=nearby] .hs-near',
+        '试驾选择面板','sheet',
+        '面板宿主宽 ≥ '+HimaLayout.limits.showroom.width+' 时沿右侧表单栏停靠。较窄窗口底部居中，面板内独立滚动。',
+        '保留海报和已填字段的上下文，避免大屏弹层切过两栏',
+        '选车系并折叠，核对当前车系和展开状态，切换门店后保留手机号草稿',
+      ],
+      [
         'models',
         '.hs-grip,.hs-head,.hs-series,.hs-series button,.hs-trial,.hs-trial img',
         '车型与年款',
         'choice',
-        'D19-E18–E20 和 E872–E875。半屏上滑展开，车系横滑、年款纵排。保留当前高度和已选车型',
+        'D19-E18–E20、E872–E875。上滑展开，车系横滑、年款纵排。宿主宽达到 '+HimaLayout.limits.showroom.width+' 时贴合右栏，折回保留车系和高度状态',
         '减少车型与年款混淆',
         '切到 R7 选择 2027 款，返回核对试驾表单',
       ],
       [
+        'manualCover',
+        '.hs-manual > img',
+        '车主指南 · 车型封面',
+        'image',
+        'M6 取 E1600，V8 取 E571，同一车型不同版本共用横图。按原图比例居中，标题与页签独立绘制。分栏且安全区内高 ≥ '+HimaLayout.limits.content.height[0]+' 时封面跟随目录，最多占滚动区扣除底部避让和上下各 16 的余高',
+        '横图只跟随所在栏。三屏不把封面拉宽至整窗，避免盖住目录或裁掉车轮',
+        '核对机盖、前后轮和尾门。展开时目录较短则对齐底边，目录超长时左栏停靠，矮窗两栏一起滚动',
+      ],
+      [
         'manual',
-        '.hs-manual,.hs-manual button,[data-journey=manualModels] .j-grid button,[data-journey=manualVersion] .hs-options',
+        '.hs-manual,.hs-manual button,[data-journey=manualModels] .j-grid button,[data-journey=manualModels] .j-heading button,[data-journey=manualVersion] .hs-options,[data-journey=manualVersion] .hs-options button',
         '指南车型与版本',
         'menu',
-        '车型从左侧面板选，版本在局部菜单选，手册章节可展开',
-        '区分局部车型菜单与一级导航',
-        '切换 V8 后选择版本，关闭不切换业务页',
+        '车主指南内，车型面板从左侧进入，版本菜单左缘对齐 V8 按钮，下方留 8。翻转时按各自栏宽跟随按钮，靠边保留 12',
+        'E758 为局部车型选择，E755 为版本弹出菜单。展开后仍与左栏车型相邻，避免挡住右栏章节',
+        '选择 V8 纯电版，展开、折回并刷新，版本应保持。菜单不碰标题与底部系统区',
       ],
       [
         'feedback',
         '[data-journey=feedback] .j-grid button,[data-journey=feedbackForm] textarea,[data-journey=feedbackForm] .j-row,[data-journey=feedbackSave] .j-body',
         '反馈输入与保存提示',
         'form',
-        'E1633 双列 11 类，按类别隔离草稿。描述限 500 字，避让键盘和系统栏。E508、E552 对应购车咨询、其他的保存提示',
+        'E1633 原版双列 11 类，按类别隔离草稿。正文宽达到 '+HimaLayout.limits.detail.width+' 后左描述右附件，描述限 500 字，避让键盘和系统栏。E508、E552 对应购车咨询、其他的保存提示',
         '避免误退出后丢失长文本',
         '输入后旋转，点标题返回并保存，再进入核对内容。丢弃后清空，不上传日志',
       ],
@@ -333,6 +425,15 @@
         '车型和证书输入分别放在独立页面，意向车型确认后回填',
         '避免误将旧车作为意向车型',
         '试填姓名并选车，返回后字段不丢失，不联网查询或提交',
+      ],
+      [
+        'manualText',
+        '.lesson-text,.lesson-section figure,.lesson-section .j-banner,.lesson-loading,.journey:has(.lesson-text) .j-body>.j-banner',
+        '车主手册图解与正文',
+        'list',
+        '正文容器宽 ≥ '+HimaLayout.limits.detail.width+' 时图解与对应说明并排，窄窗按章节纵向阅读。题号、图注均保留',
+        'E573 是等待媒体的画面。车窗图上的 1 至 4 应对应同一段按键说明，不能裁掉编号或用目录图代替加载画面',
+        '不用额外宽版。图片等比缩放，大字模式下说明换行。切换姿态后保留章节和进度',
       ],
       [
         'chapters',
@@ -372,12 +473,12 @@
       ],
       [
         'finance',
-        '.hs-loan,.hs-total button,.hs-loan .j-row,[data-journey=bank] .j-row,[data-journey^=loan] .j-row,[data-journey=repayment] .j-row',
+        '.hs-loan,.hs-total button,.hs-loan .j-row,.hs-finance-options,.hs-finance-options .j-row,.j-body:has(.hs-finance-options) .j-heading',
         '金融试算参数',
         'choice',
-        '点选后回填，底部仅显示截图对应金额',
-        '防止以示意结果替代真实报价',
-        '切换非样本期数后隐藏金额，恢复 12 期并查看明细',
+        '期数、方式、机构、方案共用单选面板。标题和关闭固定，选项独立滚动，宽屏居中限宽 '+HimaLayout.limits.contact.max+'。结果栏与表单对齐。',
+        'E457、E459、E461、E1827 的勾选即回填。E1814、E1831 是历史样本，不能用来推算新报价。',
+        '窄屏选 24 期，确认收起且月供隐藏。展开恢复 12 期，改选调整首付比例后查看 E1834。关闭面板不改选择。',
       ],
       [
         'plug',
@@ -425,6 +526,51 @@
         '核对 ¥25.44 和 ¥31.68 两笔总额，切换姿态后仍是原订单。退款入口不执行交易',
       ],
       [
+        'order-line',
+        '.cp-shipment,.cp-shipment-item,.cp-shipment img,[data-journey=mall] .cp-bar-action',
+        '精选订单与金额',
+        'grid',
+        '从一列到两列、三列，日期、方形缩图、商品与金额不拆开。时间和名称可换行，价格保持完整。退货入口随标题栏',
+        'D19-E163 至 E165 的七条历史订单保持原顺序，单个卡片不依赖相邻订单高度',
+        '滚到最后一笔，折起再展开。末价和结束提示可达，返回仍是原列表',
+      ],
+      [
+        'promotion',
+        '.cp-promotion,.cp-specials,.cp-specials>section,.cp-specials img,[data-journey=offers] .j-body>.j-banner',
+        '双 12 活动商品',
+        'grid',
+        '礼品总览与两件商品分开布局。窄窗顺序阅读，宽窗左右两块。'+lowDetail+'宽窗顶边对齐，长图允许滚动。商品内部保持两列',
+        'E1751 里活动商品在礼品之后，直降金额、名称和售价均为商品字段',
+        '展开再折回，检查两张商品图和价格同列，最后一行可滚至报名栏上方',
+      ],
+      [
+        'credit',
+        '.cp-credit,.cp-redemptions,.cp-perk,.cp-reward,.cp-credit img,.cp-perk img,.cp-reward img,[data-journey=points] .cp-bar-action',
+        '积分与商品图',
+        'grid',
+        '积分和横幅同栏，兑换列表保留三行。'+lowDetail+'按余额下方可用高度和 1090∶450 等比缩放。更多页按两列或三列放六幅方图，名称与价格独立布局',
+        'E1675 的积分海报和 E430 的商品图承担不同任务。商品图不能撑开整屏',
+        '切换窗口，确认横幅按钮不缺、每个价格贴近所属商品，更多→Pura X View 可返回',
+      ],
+      [
+        'channel-list',
+        '.cp-feature,.cp-story,.cp-story img,.cp-topic-post',
+        '活动与指南目录',
+        'list',
+        '窄窗封面在上。宽窗固定左栏封面，右栏图文按采集顺序阅读。目录缩图为 4:3，缺图直接使用原文字',
+        'D19-E102、E103 和 E81 分别记录活动或指南各自的封面与缩图。单纯拉伸主题图会挤出目录',
+        '折返时检查首条、末条与未取得完整封面的条目，不得用其他文章的图补位',
+      ],
+      [
+        'city-chooser',
+        '.cp-places,.cp-places button,.cp-places summary,[data-journey=storeCity] .j-heading',
+        '服务门店 · 选择城市',
+        'list',
+        '按 E493 从底部展开，保留门店列表背景。面板限制阅读宽度，省份纵向滚动，字母索引指向可见分组',
+        '只复刻 E493 可见的省份和已知的深圳市。其余城市缺少证据',
+        '深圳市 → 选择城市 → 返回。原有品牌与门店类型不变，横屏仍可滚到广东省',
+      ],
+      [
         'history',
         '.cp-time li,[data-journey=payments] .j-grid button',
         '账单与历史',
@@ -438,7 +584,7 @@
         '[data-journey=serviceSoftware] .j-card,[data-journey=moreGoods] .j-card',
         '待开通服务与更多好物',
         'grid',
-        '服务列表单列，好物双列，价格位于名称下方',
+        '服务列表单列，好物按正文宽度换列，价格位于名称下方',
         '区分服务开通与精选商城商品',
         '从服务打开软件，更多好物可返回，不执行开通',
       ],
@@ -446,13 +592,36 @@
       add('journey.' + key, selector, title, role, how, why, accept);
 
     add(
+      'journey.bulletins',
+      '[data-journey=announcements] .o-cover,[data-journey=announcements] .o-paper,.o-bulletins,.o-topic-lead,.o-news,.o-news>img,.o-news>div,.o-news small,.o-news small img',
+      '公告封面和资讯条目',
+      'list',
+      'E1721 中封面与各条目缩略图均为 4∶3。正文容器宽 ≥ '+HimaLayout.limits.detail.width+' 时左右分栏，左侧专题图和简介，右侧保留公告原顺序。窄窗恢复通栏封面。',
+      '让列表条目在三屏展开后仍然可读。文字可换行，浏览数不压缩标题',
+      '打开第一篇，返回后折叠，检查封面、标题栏和浏览量。只收录三条完整可见条目',
+    );
+    add(
       'journey.cover',
       '.o-cover,.o-paper h1,.o-deck',
       '官方长文首屏',
       'image',
-      '原版 392 宽，封面 392 × 294，正文上叠约 17，标题 20。适配时阅读列上限 560。',
+      el=>{
+        const reader=el.closest('.o-reader');
+        const cover=reader?.querySelector('.o-cover');
+        if(!cover)return '标题和摘要随段落宽度换行。';
+        const policy='封面实测 '+cover.offsetWidth+' × '+cover.offsetHeight+' '+unit+'。';
+        if(!el.closest('[data-adaptive-viewport]'))return '原版封面 392 × 294，正文上叠约 17，标题 20。';
+        if(getComputedStyle(el.closest('.replica-article-scroll')||reader).getPropertyValue('--compact-intro').trim()==='1'){
+          const inline=el.closest('[data-composition=featureReader]')?false:getComputedStyle(reader).display==='grid';
+          return policy+lowDetail+'预留标题与评论操作高度，再按 4∶3 限制封面宽度。'+
+            (inline?'当前封面与标题同排，正文通栏，评论跟在文末。':'标题在封面下方，滚动查看全文。');
+        }
+        return policy+(getComputedStyle(reader).display!=='grid'?'窄屏随文阅读，标题叠在封面下沿。':
+          el.closest('[data-composition=featureReader]')?'左栏封面、标题、作者可放下时固定，右栏图文接续。折叠时按可见段落恢复位置，操作条在底部。':
+            '左栏按文章原比例放图，右栏独立滚动评论。');
+      },
       '保持首图、标题和摘要的主次',
-      '滚出封面后显示详情栏，返回顶部恢复透明栏',
+      '通栏封面滚出后显示详情，分栏时标题始终可见。检查工具栏与正文不重叠',
     );
     add(
       'journey.author',
@@ -464,11 +633,36 @@
       '切换关注只更新本地状态，不改变正文位置',
     );
     add(
+      'journey.articleDiagram',
+      '[data-journey=ota] .o-prose>.o-diagram,.o-prose .o-caption',
+      '文章插图和图注',
+      'image',
+      '地图保持 1076∶514。图注使用可换行文本，按当前字号重排。两个图例分别放在对应小节。',
+      'E1745 保留两幅完整导航图。E2477 支付说明和入口属于同一小节。',
+      '切到深色与大字，检查两张图的末行、注释和段落，切换姿态后不丢失阅读位置',
+    );
+    add(
+      'journey.lookup',
+      '[data-journey=guideArticle] .o-prose>.o-query,[data-journey=guideArticle] .o-prose>img',
+      '充电指南与站点查询',
+      'row',
+      el=>{
+        const body=el.closest('.o-prose');
+        const row=getComputedStyle(body).display==='grid';
+        return '充电覆盖图保持 1076∶514。分栏时，插图限高取 124 与（滚动区高 − 标题区 − 270 的正文预算 − 三个热区高度）中的大值。按列宽等比缩小。'+(row?'查询入口移至插图右侧，保留家充和信用支付入口。':
+          '查询在插图上方，其他两项紧跟各自说明。')+'大字或短横屏允许下滑，底部评论条独立。';
+      },
+      'E2476、E2477 的覆盖图用于说明。图文与查询入口分开，保留真实按钮热区。',
+      '检查日期独立成行。站点查询、家充和信用支付可点。大字可滚动至末项。切换姿态后回到同段。',
+    );
+    add(
       'journey.reader',
       '.o-post,.o-copy,.o-poster,.o-shopping button,.o-shopping,.o-news,.o-paper,.o-media-gap',
       '图文正文与话题',
       'stack',
-      '原版正文左右各 4.25%。带评论的存储空间文章及公告在容器宽 ≥ ' + HimaLayout.limits.content.width[3] + ' 且高 ≥ ' + HimaLayout.limits.content.height[0] + ' 时正文与评论分栏。',
+      el=>el.closest('[data-composition=featureReader]') ?
+        'OTA 说明和充电指南使用相邻截图已出现的正文，保留首屏标题和作者。展开时不放大空白或加载占位。':
+        '原版正文左右各 4.25%。带评论的存储空间文章及公告在容器宽 ≥ ' + HimaLayout.limits.detail.width + ' 且高 ≥ ' + HimaLayout.limits.content.height[0] + ' 时正文与评论分栏。',
       '保留原图文顺序，避免把社区帖套入文章模板',
       '长文插图等比，话题正文保留段落，缺失媒体不借用其他帖子',
     );
@@ -495,16 +689,79 @@
       '.o-brands button,.o-brands,.o-models button,.o-models,.o-sky',
       '品牌与车系',
       'channel',
-      L.shortPane ? '品牌、车系各自横向滚动，居中当前选择。留足点击热区。' : '两行左对齐，品牌选中放大，车型选中提高对比。按海报区域宽度计算。',
+      L.low ? '品牌、车系各自横向滚动，居中当前选择。留足点击热区。' : '两行左对齐，品牌选中放大，车型选中提高对比。按海报区域宽度计算。',
       '先切品牌再选车系，保持原片中的导航层级',
       '切到问界可看 M7、M8 和旧版 M9，缺少真机证据的选项只提示',
     );
+    add(
+      'journey.m8Posters',
+      '[data-composition=posters] .o-product,[data-composition=posters] .o-product img',
+      'M8 海报与权益',
+      'image',
+      L.low ? '首张竖图按净高等比限宽。正文达 '+HimaLayout.limits.detail.width+' 后整车吸顶，权益在旁边滚动，操作区独立在右侧。' : '车图宽度不超过正文区净高的 60%。两张原比例长图不裁切，操作区单独留高。',
+      '海报的文字和车身在同一张图上，过度放大会把车挤出首屏',
+      '展开并排阅读、收起纵向浏览，滑到底时权益末行可见','image',
+    );
+    add(
+      'journey.m8Actions',
+      '[data-composition=posters] .o-buy,[data-composition=posters] .o-buy button',
+      'M8 试驾与定购',
+      'row',
+      L.low ? '可用高不足 '+HimaLayout.limits.content.height[0]+'，右侧宽度按页面 24% 取值，限制为 136 至 204。上下两项操作间距 12。' : '两项操作等宽，栏内净宽上限 560，间隔 12。正文区预先扣除按钮和底部安全区高度。',
+      '让试驾与定购始终可达，底部操作栏不压住车身',
+      '转屏后保持车型。试驾打开表单，定购进入选择版型，不提交真实订单','touch',
+    );
+    add(
+      'journey.chargerActions',
+      '[data-composition=charger] .j-foot,[data-composition=charger] .j-foot button',
+      '家充桩操作',
+      'row',
+      '宽窗共用一组勘测、定购和扫码，窄屏分行，矮窗操作贴右，双图与按钮排为三列。勘测、扫码不做未采集跳转，定购在验收台打开本地商品详情。',
+      '避免操作覆盖安装说明第 3 步',
+      '安装流程可前进、返回。购买和扫码仅作界面预览','touch',
+    );
+    function measuredSize(node, units=unit){
+        if (!node || !node.offsetWidth) return '暂未显示';
+        const css=getComputedStyle(node),fmt=(v,px)=>Math.round((parseFloat(v)||px)*10)/10;
+        return fmt(css.width,node.offsetWidth)+' × '+fmt(css.height,node.offsetHeight)+' '+units;
+    }
+    function offerNotes(el,section){
+      const show=el.closest('.o-show');
+      const size=measuredSize;
+      if(!show) {
+        if(section==='poster')return '主图保留车头、地平线与完整车身。权益图按照各自原始比例排列。';
+        return el.closest('.o-docked')?'海报操作已滚过标题下沿，车型与按钮随顶栏显示。回到首图时退出。':
+          '底部按钮区保留系统避让距离。正文滚动到末尾仍能看完权益。';
+      }
+      if(!show.closest('[data-adaptive-viewport]'))return '参考窗口 392 × 827。保留原始海报比例和自上而下的阅读顺序。';
+      const hero=show.querySelector('.o-hero'),photo=show.querySelector('.o-car img');
+      const detail=show.querySelector('.o-details'),benefit=detail.querySelector(':scope>img');
+      const links=detail.querySelector('.o-links');
+      const separate=links && getComputedStyle(links).display==='block';
+      const wide=getComputedStyle(show).display==='grid';
+      if(section==='poster')return '主视觉 '+size(hero)+'，其中车图 '+size(photo)+'。'+
+        (wide?'翻转时按两个稳定姿态的实测宽度等比过渡，右侧切栏时车图不随余量拉宽。':'沿原稿保留车身、价格和地平线。')+
+        (benefit?'同一车型各用一套主图。':'没有独立权益长图，工具与门店直接接续。');
+      if(section==='purchase'){
+        const group=show.querySelector('.o-ctas'),buttons=[...group.querySelectorAll('button')];
+        const vertical=getComputedStyle(group).flexDirection==='column';
+        return (vertical?'车图右侧纵排':'海报下方横排')+buttons.length+' 项操作，单项 '+size(buttons[0])+'。'+
+          (wide?'右侧内容已独立，隐藏向下提示。':'操作区滑过标题后将入口交给顶部，回滑时还原。');
+      }
+      const guide=el.closest('.o-guides button,.o-guides')?.querySelector('img');
+      if(guide)return '两篇指南各一张 26∶11 图，当前图框 '+size(guide)+'。两张卡片等宽并排，标题独立换行。展开或横竖切换后重新量高。';
+      const store=el.closest('[data-go=stores]')?.querySelector('img');
+      if(store)return '门店实景 '+size(store)+'。'+(separate?'放在右侧工具列表下方。短栏可放下时跟随视口，较高时先滚到栏尾。':'跟在工具网格后，可向下滚动。')+'折回时保留阅读位置。';
+      return (benefit?'第一张权益图框 '+size(benefit)+'，保持图片原比例。':'本车型没有独立权益图。')+
+        (separate?'将配置、金融等四项移到右栏，列表 '+size(links)+'。':'四项工具按两行两列排列，门店在后。')+
+        '页尾折回时保持末尾，阅读中途返回原位置。';
+    }
     add(
       'journey.poster',
       '.o-car button,.o-car,.o-hero,.o-product',
       '车型主视觉',
       'image',
-      L.shortPane ? '短窗将主图等比缩到左侧，品牌和操作区靠右。权益仍在下一段。' : '原版按 1176 × 2480 的 1/3 摆放，车图等比缩放',
+      el=>offerNotes(el,'poster'),
       '车身、地平线和卖点保留相对位置',
       '不拉宽车身，缩窄回单列，首屏能看到所选车型',
     );
@@ -513,34 +770,58 @@
       '.o-ctas button,.o-ctas,.o-docked button,.o-docked,.o-buy button,.o-buy,.o-more,.o-base',
       '试驾与定购',
       'row',
-      L.shortPane ? '短窗在车图右侧纵排两项操作，浏览权益后转至顶部。' : '原图两侧各 50 像素，两个等宽按钮。窄屏向下浏览后动作移至顶部。',
+      el=>offerNotes(el,'purchase'),
       '保留购车按钮层级，避免全页常驻双份入口',
       'M8 定购进入版本选择，试驾进入表单，不创建真实订单',
     );
     add(
+      'journey.offerGuide',
+      '.o-guides button,.o-guides',
+      '购车指南双卡',
+      'grid',
+      el=>offerNotes(el,'guide'),
+      '图片按原比例展示，标题另排，避免展开时覆盖图片或被卡片截断',
+      '在享界 V8 页检测两张配图与标题，双屏和三屏来回切换，标题不得叠图',
+    );
+    add(
+      'journey.offerStore',
+      '.o-details [data-go=stores]',
+      '购车页门店实景',
+      'image',
+      el=>offerNotes(el,'store'),
+      '门店与车型工具放在同一阅读区，保证窄屏和展开时入口都可达',
+      '滚动到门店后折叠，保持页尾，点击后进入门店列表',
+    );
+    add(
       'journey.benefits',
-      '.o-guides button,.o-guides,.o-tools button,.o-tools,.o-details,.o-editions button,.o-editions,.o-series button,.o-series,.o-spec',
+      '.o-tools button,.o-tools,.o-details,.o-details>img,.o-links,.o-editions img,.o-editions button,.o-editions,.o-series button,.o-series,.o-spec',
       '权益、版本与配置表',
       'grid',
-      '工具两列，版本与车型列表在容器宽 ' + HimaLayout.limits.showroom.width + ' 起两列，参数对比固定三列。',
-      '只在容器能容纳两个完整卡片时分栏',
-      '页面纵向滚动，参数名称和两款数值同排',
+      el=>el.closest('.o-show')?offerNotes(el,'detail'):
+        el.closest('.o-editions,.o-series')?'保留年款和原图比例。卡组上下平分空余高度，矮窗选版时车型名和车图并排。E1973 按轮胎落点对齐，两版车漆共用明暗两种主题，不裁车体':'参数名称与两款对应值按行比较',
+      '控制长图阅读宽度，避免将同一权益或入口重复占位',
+      '切换车型后核对权益图和入口，参数名称与两款数值同排',
     );
     add(
       'journey.custom',
-      '.o-preview,.o-tabs button,.o-tabs,.o-tiles button,.o-tiles,.o-options',
+      '.o-preview,.o-preview img,.o-tabs button,.o-tabs,.o-tiles img,.o-tiles button,.o-tiles,.o-options',
       '选配与车身预览',
       'grid',
-      '容器宽 ' + HimaLayout.limits.showroom.width + ' 起左右 1.15 比 1。窄屏上车下选项，颜色和轮毂两列。',
+      (el) => {
+        const img=el.closest('.o-options')?.querySelector('.o-tiles img');
+        return '容器宽 ' + HimaLayout.limits.showroom.width + ' 起左右 1.15 比 1。窄屏上车下选项。'+
+          lowDetail+'车图完整落在总价栏上方，单栏使用滚动区高度的 53%，至少 76'+unit+'，轮毂图与款式并排。'+
+          (img?'轮毂两列，实测图框 '+img.clientWidth+' × '+img.clientHeight+'。左右并排时预留页签、名称和价格高度，短窗滚动。':'每种可见车色使用对应车身样张，颜色两列。');
+      },
       '使车色、轮毂和价格具有同一选择上下文',
       '星际蓝与 20 英寸组合可回看明细，未采集的组合不推算',
     );
     add(
       'journey.total',
-      '.o-breakdown,.o-cost button,.o-cost',
+      '.o-breakdown,.o-breakdown aside,.o-cost button,.o-cost',
       '预计总价与价格明细',
       'sheet',
-      '明细底部展开，上限 560，保留总价与下一步。',
+      '底部明细上限 '+HimaLayout.limits.contact.max+'，条件与优惠同一深色背景，保留总价与下一步。',
       '把选配变化与优惠分行，避免误读为实际报价',
       '关闭后保留本地选择，下一步不提交订单',
     );
@@ -550,7 +831,7 @@
       '站点列表抽屉',
       'sheet',
       'E602 / E220。常规窄窗按标题下方主体高度计算，拖动或点按把手切换 ' + HimaLayout.limits.stationMap.drawer.join('% / ') + '% 高度',
-      '单手保留地图上下文，宽屏不遮挡地图',
+      '单手保留地图上下文。宽窗净高 > '+HimaLayout.limits.stationMap.short+' 时列表按结果收高，地图延伸至卡片下方，站点位置避让列表',
       '折叠前后的筛选与地图偏移保留。列表滚到顶部才能向下收回',
     );
     add(
@@ -568,22 +849,72 @@
       '.cp-station,.cp-results',
       '站点信息',
       'list',
-      '名称、距离、标签与交流余量分行。详情页继承站点标识。',
-      '避免不同站点的价格、枪数和停车规则混用',
-      '金园站 93/126，万科城站 10/12。返回保留列表位置',
+      '名称与距离分列，标签和直流、交流余量分行。窄窗拉起抽屉，宽窗点「展开」，已选站点优先。A2、C 区仅有 E220 列表，点击提示缺详情。',
+      'E220 只证明部分列表内容。E610、E1869 各自支持一个详情，避免站点间串用价格、枪数和停车规则',
+      '金园 93/126、万科城 10/12 可进详情。另核对 A2 交流 40/62、C 区直流 12/12 不可发起充电。返回保留列表位置',
     );
     add(
       'journey.query',
-      '.cp-input,.cp-search button,.cp-sort button,.cp-chips button,.cp-chips',
+      '.cp-destination,.cp-input,.cp-search button,.cp-sort button,.cp-chips button,.cp-chips',
       '站点检索与筛选',
       'search',
-      '快捷项单行横滑，完整筛选三列。搜索仅匹配本地样本。',
-      '窄屏给搜索词留出宽度',
-      '筛选确认后生效，取消不写入，空结果可重置',
+      '搜索页返回与输入同一行，宽屏输入区限宽 '+HimaLayout.limits.contact.max+'，结果避让键盘。地图快捷项单行横滑，完整筛选三列。',
+      'E604 只保留一个输入入口。窄屏避免重复标题挤掉结果，宽屏约束输入与结果的扫读距离。',
+      '输入万科城，开关键盘模拟并折叠，查询保留且结果可滚到。只匹配本地样本，取消筛选不写入。',
+    );
+    add(
+      'journey.keyCard',
+      '.key-cover,.key-cover img,.key-cover small,.key-cover b',
+      '数字钥匙 · 状态卡','list',
+      '手机钥匙和穿戴钥匙共用车系标识。矮窗限高只作用于标识，状态与说明随字号换行，申请栏独立避让。',
+      'E2263 和 E1486 的卡片构图一致，但支持能力不同。不能被动裁掉开通状态',
+      '切换两类钥匙，确认文字改变。折回外屏再开启大字，开通状态仍能读到',
+    );
+    add(
+      'journey.driveReport',
+      '.report-panel,.report-panel .rp-summary,.report-panel img,.rp-features,.rp-features button,.rp-agent,.rp-savings,.rp-build,.rp-end button',
+      '试驾报告 · 四段阅读','grid',
+      '窄屏逐段上滑。标题随字号换行，过矮时整段滚动。顾问信息、车型、费用分别与对应图片同组。',
+      '四帧记录各有含义，不能用其他车辆或推算的里程代替。展开后先按段落排版，再测量六张配置图的实际列宽',
+      '首段、试驾车型与末段分别展开再折回，保留阅读段落。单列手动阅读可吸附，分栏时自由滚动。顾问、福利与分享只作本地反馈',
+    );
+    add(
+      'journey.subscription',
+      '[data-journey=ads] .j-body>.j-banner,[data-journey=ads] .j-card,[data-journey=ads] :is(.ads-close,.capture-ads,.capture-ads img)',
+      'ADS 订购 · 海报与方案','sheet',
+      '正文宽 ≥ '+HimaLayout.limits.detail.width+' 时海报与方案并排。矮单栏先留出价格卡片和购买栏，再等比缩小主图。',
+      'E1784、E1785 价格和周期属于浮层。仅将图像作为背景，关闭、周期、车型可以独立操作',
+      '打开可辨认价格，切换包月或包年后再折叠，仍保留所选方案。购买只作提示',
+    );
+    add(
+      'journey.cars',
+      '[data-journey=purchase] .j-card,[data-journey=purchase] .cp-links,[data-journey=purchase] .cp-link,.cp-auto,.cp-auto img',
+      '购车订单 · 配置与单价','list',
+      (el) => el.closest('[data-journey=purchaseDetail]') ?
+        '车型图与列表共用。矮窗与配置顶端对齐，避开底栏。详情展开完整配置，宽 ≥ '+HimaLayout.limits.detail.width+' 时将门店、订单和购买人信息放到右侧。' :
+        HimaLayout.component('purchase',el.closest('.j-flow').clientWidth).condition+'。2∶1 车图保留整车，配置最多三行，金额独占一行。',
+      '同车型可对应多笔订单。按顺序逐行排布，按钮靠下对齐，不能用车名作唯一标识',
+      '从最后一笔享界 S9 进入详情。收折、返回后仍能找到原记录。未采集节点不补造',
+    );
+    add(
+      'journey.software',
+      '[data-journey=software] .j-card,.cp-item,.cp-item img,.cp-placed,.cp-total,.cp-number',
+      '软件订单 · 规格与金额','list',
+      '正文宽 ≥ '+HimaLayout.limits.detail.width+' 时两笔交易并排，方图独立缩放，单价与合计分别靠右。',
+      '长名称换行，避免将订单总额误当商品单价',
+      '窄屏、大字与双屏均能核对数量、单价、总额及状态',
+    );
+    add(
+      'journey.pickMap',
+      '[data-journey=purchaseMap] .j-flow,[data-journey=purchaseMap] button,[data-journey=purchaseDetail] .cp-contact,[data-journey=purchaseDetail] .cp-contact button',
+      '体验中心 · 导航选择','sheet',
+      '门店与距离成组，点距离在当前分区底部打开三行面板，取消靠安全区上方。',
+      '地图选择不跨铰链，保留门店上下文和滚动位置',
+      '取消或返回后回到详情，发送到车、电话和外部地图仅提示',
     );
     add(
       'journey.order',
-      '.cp-order,.cp-item,.cp-time,.cp-time li,.cp-link,.cp-links,.cp-tiles button',
+      '.cp-order,.cp-time,.cp-time li,.cp-link,.cp-links,.cp-tiles button',
       '订单与履约节点',
       'list',
       '列表按时间纵排，费用与订单信息在容器 ≥ ' + HimaLayout.limits.detail.width + ' 时分栏。',
@@ -595,7 +926,7 @@
       '[data-journey=planCar] input,[data-journey=planCar] label',
       '备车计划',
       'form',
-      '勾选项整行可点，时间与计划名称独立。宽屏基本信息和设备分栏。',
+      '勾选框视觉尺寸 22，标签整行响应。宽屏按基本信息和设备分栏，法定工作日不计入设备项。',
       '避免勾选设备时丢失已填写内容',
       '校验时间和项目，离线不保存、不发送指令',
     );
@@ -670,21 +1001,48 @@
       '校验空姓名与手机号，不向服务器发送，不在标注导出中记录输入',
     );
     add(
+      'journey.travel',
+      '[data-journey=travel] .j-pair .j-banner,[data-journey=travel] .j-body>.j-grid,[data-journey=travel] .j-body>.j-grid button',
+      '尊出行 · 切换与车型图',
+      'grid',
+      '正文宽 ≥ '+HimaLayout.limits.detail.width+unit+' 时图文并排。'+lowDetail+'车图收至租车和包车切换下方，单栏收至切换右侧。图幅按 1000∶560 完整显示。',
+      'E2196 和 E2199 的地址、时间和方案保持关联，避免长表单把车图推到底部操作区',
+      '租车切到包车，选择套餐，折回再展开。检查所选方案、图上座位数和地点入口。预订只预览',
+    );
+    add(
+      'journey.empty',
+      '.j-empty,.j-empty img',
+      '结果为空',
+      'stack',
+      lowDetail+'插图宽度至多 48'+unit+'，减少顶部占位，直流页横排，保留原因和原有操作',
+      '区分暂无数据和内容还在加载。插图与提示形成同组',
+      '检查报告、服务订单与充电枪明细。筛选、去预约及扫码区分别可见',
+    );
+    add(
+      'journey.film',
+      '[data-journey=film] .j-banner,[data-journey=film] p',
+      '视频封面和说明',
+      'image',
+      lowDetail+'先为系统区和说明留高，再按宽高容纳整帧',
+      '视频样本只有封面，说明必须在画面外可见',
+      '翻转后完整显示上下边缘。没有视频文件时保留说明',
+    );
+    add(
       'journey.seat',
       '.j-seats button,.j-seats',
       '座椅功能',
       'control',
-      '以座椅底图定位独立热区，M8 后排只保留加热。',
+      '以实际图宽的 30% 和 70% 为前两排按钮组中心。第二排纵向位置 M6 约 68%、M8 约 64%。M8 第三排仅加热。深色只渐隐周边，热区维持原图坐标。'+lowDetail+'保留热区，纵向滚动查看后排。',
       '不同车型座位数和功能不同',
       '检查 M8 十个、M6 八个座椅热区，离线不执行',
       'touch',
     );
     add(
       'journey.vehicle',
-      '.j-tires,.j-tires div,.j-vehicle,.j-power,.j-cabin',
+      '.j-tires,.j-tires div,.j-tires img',
       '车辆示意与读数',
       'stack',
-      '车图等比放置，胎压按左右前后轮定位，异常增加文字。',
+      '车图等比居中，深色只处理车外底色，保留两侧后视镜。胎压按左右前后轮定位。展开时显示轮位名称，低压告警保留文字与数值。矮窗先给页签与时间留高，每轮的胎压和温度各占一行。',
       '避免拉伸图像或颠倒轮位',
       '离线数据与车型联动，低压警示不能只靠颜色',
     );
@@ -698,12 +1056,21 @@
       '核对 M6 两项过期，条形不越界',
     );
     add(
-      'journey.map',
-      '.cp-map,.cp-base',
-      '历史地图底图',
+      'journey.parkingMap',
+      '.cp-location .cp-map,.cp-location .cp-base,.cp-location .cp-place',
+      '车辆位置与停泊信息',
       'map',
-      '窄屏地图在上，容器 ≥ ' + HimaLayout.limits.stationMap.width + ' 时与站点信息并列。',
-      '地图范围与选中站点一起查看',
+      '浅色窄窗保留历史截屏。深色全程和浅色宽窗显示离线分层示意，地名避让车标、工具与停车卡。宽 ≥ '+HimaLayout.limits.stationMap.width+' 时停车卡靠左下角，宽不超过 356。车标与道路分离，缩放不放大车标。矮窗工具改为横排。',
+      '一条停车状态无需占用完整列表列。距车标保留视野，底部避让手势区',
+      '缩放后再折叠，地图不能露出空边。复位后应看到车标和更新时间。当前画面不提供实时车控',
+    );
+    add(
+      'journey.map',
+      '.cp-stage:not(.cp-location) .cp-map,.cp-stage:not(.cp-location) .cp-base',
+      '站点地图与离线示意',
+      'map',
+      '窄屏地图在上，容器 ≥ ' + HimaLayout.limits.stationMap.width + ' 时与站点信息并列。窄窗宿主高 > '+HimaLayout.limits.stationMap.overlayMinHeight+' 时底图延伸到标题后方。',
+      '浅色窄窗保留历史截屏。深色全程和浅色宽窗按历史截图分层绘制道路和地名，地名字号保持 13，避让站点、工具与抽屉。展开时列表按结果收高，站点标记避开列表，原生交付需地图 SDK',
       '缩放 1 至 2.6 倍并限制平移，不调用实时导航或向车辆发送位置',
     );
     add(
@@ -726,11 +1093,28 @@
       'touch',
     );
     add(
+      'journey.parkingGuide',
+      '[data-journey=parkingSteps] .j-banner,[data-journey=sitePhoto] .j-banner',
+      '充电站说明图','image',
+      '扣除标题栏和底部系统区后等比居中，空余填深色，保留说明的最后一行。无需另配横稿。',
+      'E617、E620 是服务介绍与降锁步骤，不能作为停车位实景使用',
+      '切到方形外屏再转向，手势条不压图。返回原站点。',
+    );
+    add(
+      'journey.eventBanner',
+      '[data-journey=event] .j-body>.j-banner',
+      '活动详情头图',
+      'image',
+      el=>window.HimaArt?.forElement(el)?.strategy||'保留活动标题完整，操作独立放在底部。',
+      'E1750 截图含旧返回键，样图单独遮去。新稿不含导航图标，保持约 1.88∶1。',
+      '小窗不截主标题，展开后左侧头图和右侧报名信息对齐，页面仅有一个可点击的返回键',
+    );
+    add(
       'journey.picture',
       '.journey .j-banner,.journey .j-car',
-      '真机素材',
+      '业务配图',
       'image',
-      '等比展示真机切片。家充桩图保留安装步骤，按钮独立布局。',
+      (el)=>window.HimaArt?.forElement(el)?.strategy||'等比展示已核实的切片，按钮独立布局。',
       '保留车型、内饰和配置差异',
       '切车型后底图与车型名称匹配',
     );
@@ -741,7 +1125,9 @@
       'grid',
       (el) =>
         {
-          const g = el.closest('.j-grid,.j-parts,.j-pair'), style = getComputedStyle(g);
+          let g = el.closest('.j-grid,.j-parts,.j-pair');
+          while(g.parentElement && getComputedStyle(g).display==='contents')g=g.parentElement;
+          const style = getComputedStyle(g);
           const tracks = style.gridTemplateColumns;
           return (tracks === 'none' ? '按内容排列' : '当前 ' + tracks.split(' ').length + ' 列，实际列宽 ' + tracks) +
             '，列距 ' + style.columnGap + '，行距 ' + style.rowGap + '。测量层为组件容器，已扣除内边距。';
@@ -763,7 +1149,7 @@
       '.j-card,.j-empty,.j-body,.j-flow',
       '详情内容',
       'stack',
-      '阅读流最大宽 560。图文与保养组在 720 起可并排，时段可扩列。',
+      '阅读流最大宽 ' + HimaLayout.limits.contact.max + '。图文与保养组在 ' + HimaLayout.limits.detail.width + ' 起可并排，时段可扩列。',
       '保持表单单列，给并行比较保留空间',
       '空状态、离线与有效内容分别检查，末项不被底栏覆盖',
     );
@@ -806,9 +1192,10 @@
         (os === 'harmony' ? 'TitleBar 单行模板 ' : '标题行 ') +
         L.titleHeight +
         unit +
-        '，另加顶部避让。' +
+        (vertical ? '。项目预览中侧边工具在'+(L.axis==='left'?'左，标题行右':'右，标题行左')+
+          '侧留 ' + L.titleEdge + unit + ' 圆角间距。原生读取安全区。' : '，另加顶部避让。') +
         material(),
-      '短窗需要更多阅读高度',
+      vertical ? '返回移到侧边后，标题与尾部按钮仍需避开外框圆角' : '短窗需要更多阅读高度',
       '弱光、关闭材质和深色下仍能辨认标题',
       'material',
     );
@@ -904,7 +1291,7 @@
       '.discover-promo',
       '推荐首屏',
       'grid',
-      wide ? '左图宽取内容区 58% 和横幅宽度上限中的较小值，右侧排快捷入口' : short ? '推广与快捷区等宽并排' : '先轮播后入口',
+      wide ? '左图宽取内容区 58% 和横幅宽度上限中的较小值，右侧排快捷入口' : L.low ? '先分配横幅实际宽度，剩余空间给入口。方形外屏图宽上限 154，其他短窗取内容宽 40% 和图宽上限的较小值' : '先轮播后入口',
       '避免展开后横幅挤走信息流',
       '搜索占独立一行，快捷区无重叠',
     );
@@ -921,8 +1308,8 @@
       'hero',
       L.shortPane ? '可用高度不足 ' + HimaLayout.limits.content.tight + ' 且宽不足 ' + HimaLayout.limits.content.width[2] + '，左侧 16∶9 图，右侧快捷入口横滑' :
         '容器 16∶9，宽度受可用高度约束，图片等比放入',
-      '完整保留活动文案',
-      '横向切图时不带动一级导航',
+      '活动文案完整可见。改变姿态时保留当前素材，避免松手时轮换',
+      '横向切图不带动一级导航。展开、折回或取消后，当前图重新展示一个完整周期。减少动态时只手动切换',
       'image',
     );
     add(
@@ -930,7 +1317,7 @@
       '.quick-rail,.quick-action',
       '快捷入口',
       wide ? 'grid' : 'scroll',
-      wide ? '三列两行，六项左右对齐' : L.shortPane ? '短窗并排，入口宽 60，保留横向滚动' : '单行，基准宽 80，最大宽 88，空间不足横滑',
+      wide ? '三列两行，六项左右对齐' : L.shortPane ? '短窗并排，入口宽 60，保留横向滚动' : L.low ? '横幅右侧单排六项，单项至少 68，不足横滑' : '单行，基准宽 80，最大宽 88，空间不足横滑',
       '维持六项入口的阅读顺序',
       '最后一项可见或可滑到，图文同一热区',
     );
@@ -960,7 +1347,7 @@
       'grid',
       inFlow,
       '限制卡片密度并保证标题宽度',
-      '两列保留瀑布流，其他列数按行排布，单列居中',
+      '双列保留原分组。三至五列按卡片实际高度补齐空位，置顶内容占两列。图片晚到时复核行跨度，翻转停在双屏也不能叠卡。手动单列居中。',
     );
     add(
       'discover.picture',
@@ -970,7 +1357,7 @@
       (el) =>
         el.closest('.single-layout') ? '单列展示，限高 320，完整放入图框' : '按卡片宽度等比缩放，高度随原图',
       '避免车身被裁切，保留图中文字',
-      '换列后仍绑定相同文章',
+      '一图多列复用。加载前按源图宽高预留位置，换列后仍绑定相同文章',
       'image',
     );
     add(
@@ -987,9 +1374,9 @@
       '.feed-meta',
       '作者信息',
       'row',
-      '缩小作者可用宽度，优先保证点赞热区',
+      '按头像、身份标签和点赞所需宽度分配空间，作者名超长时在尾部省略',
       '用户名长度不固定',
-      '计数完整，头像不挤压操作',
+      '窄外屏下身份标签和计数均完整，点进详情保留作者全名',
     );
     add(
       'discover.card',
@@ -1033,7 +1420,7 @@
       '.brand-cards,.brand-cards button',
       '品牌入口',
       'grid',
-      wide ? '六个入口通栏等分' : '手机三列两行，缩小图片并保留文字',
+      wide ? '六个入口通栏等分，按钮与图片一起按 3∶4 缩放' : '三列两行，每行按图片实际宽度 × 4/3 重算高度',
       '品牌图片需要清楚可辨',
       '六项均可达，按钮文字不压图',
     );
@@ -1070,7 +1457,7 @@
       '.device-campaign,.device-campaign-more,.device-campaign-hero',
       '车型专题',
       'image',
-      wide || short ? '主图和说明各半，图高受窗口约束' : '主图等比在前，说明在后',
+      L.low ? '左侧保留车身与标题，右侧依次放搜索、车型和两项操作，低高度收起重复副标题' : wide ? '主图按原比例居中，图高受窗口约束，说明和操作独占另一栏' : '主图按安全高度等比缩放，下方保留车型名与两个独立按钮',
       '避免竖版海报拉满展开屏',
       '保留整车，操作区与图像无交叠',
       'image',
@@ -1090,18 +1477,20 @@
       '.shop-content,.shop-section',
       '精选分区',
       'grid',
-      wide
-        ? '海报最多占正文 46%，其余空间扣除沟槽后三款车型等分，商品组跨满正文'
+      el => wide && !el.closest('.shop-content')
+        ? '频道列表净宽 '+L.rackWidth+unit+'，两侧各 '+L.rackInset+unit+'。每组四件，四列时为两行价签和底栏留高。此频道商品顺序待核。'
+        : wide
+        ? '海报与三张车型方卡等高。首组净宽 '+L.shopWidth+'，两侧各 '+L.shopInset+'。根据安全区、导航和商品标题价格反算宽度，优先完整露出第一排价格'
         : '手机直接展示活动商品双列，省略头图与车型入口',
-      '入口只占首区，给商品足够列宽',
-      '切换频道后商品不继承半栏宽度',
+      '四列时保留单卡最小宽 '+HimaLayout.limits.cards.products+'。可用高度不足时允许纵向滚动，不缩小文字。',
+      '切入推荐，检查车型卡与活动齐平，首组价格在底栏上方或可完整滚出',
     );
     add(
       'shop.banner',
       '.shop-banner',
       '精选头图',
       'image',
-      wide ? '正文宽的 46% 与限高 × 4/3 取小值，海报等比完整展示' : '图片等比放入，限高随窗口高度变化，上限 300',
+      wide ? '行高 = (正文净宽 − 3 道沟槽) ÷ (1176/886 + 3)。头图原比例展示，三款车型保持方形' : '不展示扩展头图，保留商品列表',
       '压缩低窗首屏占用',
       '不裁掉海报内文字',
       'image',
@@ -1111,7 +1500,7 @@
       '.product-rail,.product-rail button',
       '车型专属',
       wide ? 'row' : 'scroll',
-      wide ? '头图旁剩余宽度扣两道沟槽，三张方卡等分' : '单项 92 至 160，保留横滑',
+      wide ? '项目扩展。历史素材头图旁剩余宽度扣两道沟槽，三张方卡等分' : '窄屏收起扩展入口，保留商品列表',
       '避免大屏图标拉伸',
       '三款车型图文一一对应',
     );
@@ -1120,7 +1509,7 @@
       '.products',
       '商品栅格',
       'grid',
-      L.shortPane ? '短窗单列，缩略图和文字分区，商品整行可点' : '每组 4 件，目标卡宽 ≥ ' + HimaLayout.limits.cards.products + '，按 1、2 或 4 列排满。列间 ' + gap + '、行间 16，当前 ' + products + ' 列',
+      L.low ? '短窗 '+products+' 列横卡，缩略图和文字分区，商品整行可点' : '每组 4 件，目标卡宽 ≥ ' + HimaLayout.limits.cards.products + '，按 1、2 或 4 列排满。列间 ' + gap + '、行间 '+HimaLayout.limits.shop.rowGap+'，当前 ' + products + ' 列',
       '每组只有四件，限制四列避免右侧空轨',
       '变宽不留第五、第六个空列',
     );
@@ -1129,7 +1518,9 @@
       '.select-page .product > img',
       '商品缩略图',
       'image',
-      L.shortPane ? '左侧 76 方形画框，商品完整呈现' : '按卡片宽度等比显示，缩略图随商品 ID 更新',
+      el => el.closest('[data-product-id=ads]')
+        ? 'E1778 订阅缩略图，方形图框，完整展示标志和三辆车。频道内排序待核'
+        : L.shortPane ? '左侧 76 方形画框，商品完整呈现' : L.low ? '左侧方图，边长取容器宽度 13%，限制在 56 至 106，完整呈现商品' : '按卡片宽度等比显示，缩略图随商品 ID 更新',
       '避免折叠重排后图片和详情错配',
       '对照价格、标题及打开的商品',
       'image',
@@ -1139,7 +1530,9 @@
       '.select-page .product > span,.replica-price',
       '商品价格',
       'stack',
-      '价格独占文字行，在详情页与购买操作保持同栏',
+      el => wide && el.closest('.select-page .tab-panel:not([data-panel="0"])')
+        ? '四列双排时，每行预留 '+HimaLayout.limits.shop.namePrice+unit+' 给标题与价格，净宽上限 '+L.rackWidth+unit+'。高度不足就纵向滚动'
+        : '价格独占文字行，在详情页与购买操作保持同栏',
       '核心决策信息不参与图片缩放',
       '货币符号与金额均可见',
     );
@@ -1148,7 +1541,7 @@
       '.product',
       '商品卡',
       'stack',
-      L.shortPane ? '短窗改为一行一件，保留商品标题和价格' : '占一格，缩略图等比，标题与价格纵排',
+      L.low ? '短窗每行 '+products+' 件，保留商品标题和价格' : '占一格，缩略图等比，标题与价格纵排',
       '图、标题和价格绑定同一商品 ID',
       '从第二组进入详情仍是原商品',
     );
@@ -1285,9 +1678,10 @@
       '.car-content',
       '爱车布局',
       'grid',
-      two + (wide ? '。左车况与展示，右车控与设置' : short ? '，车况与车图先并排' : '，车况先于操作'),
+      L.spread ? spreadRule+'按 1.15∶1∶0.9 分为车况、常用控制和设置。'
+        : two + (wide ? '。左车况与展示，右车控与两列设置。'+spreadRule+pairHeightRule() : short ? '，左侧车况和车图，右侧五项快捷操作，设置在第二行' : L.low ? '，车况和车图并排，快捷操作单独一行' : '，车况先于操作'),
       '车辆状态与操作分区，避免左侧行高撑开右侧',
-      '展开后每屏五项车控同排，折叠后设置可滚达',
+      '展开后每屏五项车控同排，折叠后设置可滚达。Mate XT 慢拖并折回，核对位置和电量先移到空调下方，设置移至右栏，卡片不相交。',
     );
     add(
       'car.status',
@@ -1313,7 +1707,7 @@
       '.range',
       '续航与电量',
       'stack',
-      '里程、单位、电量与进度条同组，' + (mode === 2 || H < 480 ? '压缩里程字号至 34' : '优先显示里程大字'),
+      '里程、单位、电量与进度条同组，' + (short || L.shortPane ? '压缩里程字号至 30' : mode === 2 || L.low ? '压缩里程字号至 34' : '优先显示里程大字'),
       'D19-E1 增程车型同时显示电量与燃油，纯电车型只显示电量。未知数据用双横线，不能把未知写成零。',
       '横屏检查 km 和电量条，不靠颜色传递状态',
     );
@@ -1322,9 +1716,15 @@
       '.car-model,.car-placeholder',
       '整车展示',
       'image',
-      (wide ? '放入左栏' : short || L.shortPane ? '放在车况右侧' : '放在续航下方') + '，等比完整显示，限高按可用宽高重算',
+      (el) => {
+        const photo=el.querySelector('img');
+        if(!photo || el.matches('.car-placeholder'))return '下载入口留在车况下方。素材缺失时不借用其他车型图片。';
+        if(!el.closest('[data-adaptive-viewport]'))return '原版车图 '+measuredSize(photo,'px')+'，保持采集画面的车身与地平线比例。';
+        return (wide ? '左栏' : L.low ? '车况右侧' : '续航下方')+'图框 '+measuredSize(el)+'，图像 '+measuredSize(photo)+
+          '。图宽 = min(框内宽，框内高 × 原图宽高比)，双轴居中，明暗复用 1 张。';
+      },
       '大图不能挤走车控或裁掉车身。D19-E621 的 M8 Ultra 离线画面仅显示地平线，未知续航和电量用双横线。',
-      '切屏不重载车辆，缺资源显示下载入口',
+      '切屏不重载车辆，缺资源显示下载入口。锁定车图从双屏慢拖到三屏，图框宽度保持在两端实测值之间，车身不拉伸。转成短横屏，检查图片四边都在父框内，轮胎下缘完整。',
       'image',
     );
     add(
@@ -1347,8 +1747,10 @@
       '.control-rail,.control',
       '车辆控制',
       wide ? 'grid' : 'scroll',
-      wide
-        ? '右栏五等分，多余项横滑，单格宽 = (栏宽 − 4 × 4) / 5，高 ≥ 84'
+      L.spread ? '中栏五等分，多余项横滑。单格宽 = (栏宽 − 左右各 4 − 4 × 2) / 5，高 ≥ 84。'+spreadRule
+        : short ? '低高度右栏五等分，保留横滑。单格宽 = (栏宽 − 左右各 4 − 4 × 2) / 5。'
+        : wide
+        ? '右栏五等分，多余项横滑，单格宽 = (栏宽 − 左右各 4 − 4 × 4) / 5，高 ≥ 84'
         : '已选项保持单行，空间不足横滑，热区 ≥ ' + hit,
       '固定车控顺序避免换行后误触，图标与文字同一热区',
       '展开后无 4+1，折回可访问前备箱。高亮仅为演示',
@@ -1359,7 +1761,8 @@
       '.info-grid',
       '车辆功能',
       'grid',
-      wide ? '右栏内空调最小宽 170，剩余宽度按 1.15∶1 分配' : '每格最低 164，间距 12，不足两格改一列',
+      L.spread ? '中栏按空调、位置、电量顺排，空调操作独占一行，位置与电量卡不缩成窄条。'
+        : wide ? '右栏内空调最小宽 170，剩余宽度按 1.15∶1 分配' : '每格最低 164，间距 12，不足两格改一列',
       '温度加减需要两个独立触控区',
       '按钮不盖数值，位置和电量完整',
     );
@@ -1415,18 +1818,19 @@
       '.service-content',
       '服务布局',
       'grid',
-      two + (wide ? '。左充电与维保，右门店与服务入口' : ''),
+      L.serviceColumns===3 ? serviceRule+'左侧充电、中间门店，下方维保跨两栏。右栏为独立工具网格。'
+        : two + (wide ? '。首行充电和门店等高，维保与服务入口标题对齐。'+serviceRule+pairHeightRule() : ''),
       '相同任务保持同栏，避免跨行找入口',
-      '两栏各自紧邻标题，单栏恢复原顺序',
+      '左右标题基线对齐，三栏时维保按钮避开底部页签，单栏恢复原顺序',
     );
     add(
       'service.charge',
       '.charging-card,.charging-card > img',
       '充电卡片',
       'image',
-      L.shortPane ? '短窗左图右操作，宣传图保持完整，扫码和站点入口独立' : (short ? '宣传图等比限高 152' : '宣传图随服务栏宽度等比呈现') + '，功能区单独占行',
+      L.low ? '短窗左图右操作，宣传图保持完整，扫码和站点入口独立' : '宣传图随服务栏宽度等比呈现，功能区单独占行',
       '图上文字和操作需要分开',
-      '宣传图不遮扫码入口',
+      '宣传图不遮扫码入口。锁定横幅并展开第三屏，复用同一张图，宽度在两个停点之间连续变化。',
       'image',
     );
     add(
@@ -1434,19 +1838,27 @@
       '.charging-actions,.charging-actions button',
       '充电快捷操作',
       'row',
-      L.shortPane ? '横幅右侧三等分，文字可换行，保留平台点击区域' : '三项等分，每项高度 ≥ 64',
+      L.low ? '横幅右侧三等分，文字可换行，保留平台点击区域' : wide ? '三项等分，单项高 ≥ 56。按同排较高的卡片伸展下方操作区。' : '三项等分，每项高度 ≥ 64',
       '高频操作保持固定顺序',
       '三项文字完整且可独立点击',
       'touch',
     );
     add(
       'service.maintenance',
-      '.maintenance,.progress-track',
+      '.maintenance,.progress-track,.maintenance-note',
       '维保进度',
       'bar',
-      'E1404 / E1405 蓝条约 77%，网页用已用天数 281 / 365 推算。E1492 逾期显示红条，保留预约入口',
+      (el)=>{
+        const card=el.closest('.maintenance');
+        const spread=card.closest('[data-adaptive-viewport]') && L.serviceColumns===3;
+        const measure=node=>measuredSize(node,card.closest('[data-adaptive-viewport]')?unit:'px');
+        return (spread?'跨两栏，进度在左，预约列占内宽 21%，最小 100。净高 '+L.dashboardRoom+unit+
+          '，余量留给卡片内距与行距，右栏工具与维保卡底部对齐。':'')+
+          '卡片 '+measure(card)+'，去预约 '+measure(card.querySelector('.book-service'))+'。'+
+          'D19-E45、E1492 逾期显示红条，提醒独立排在进度下方，允许换行。仅“去预约”触发预约。正常状态参照 E1404、E1405 按已用天数 281 / 365 推算蓝条。';
+      },
       '避免剩余天数在半栏丢失',
-      '同时显示里程与天数',
+      '切到 M6，里程、天数和提醒都要完整，预约按钮单独可点。展开第三屏时，先向右留出按钮空间，再上移。卡片上下沿跟随相邻行，途中按钮不盖进度条，卡底不被截断。切回 M8 隐藏提醒。',
     );
     add(
       'service.store',
@@ -1472,18 +1884,20 @@
       '.service-grid,.service-grid button',
       '服务工具',
       'grid',
-      '每格至少 ' + (wide ? 76 : 74) + '，列距 8，行距 16，空间不足换行',
+      L.serviceColumns===3 ? serviceRule+'工具在右，内部三列，行距 12，列距 6。每项至少高 58。末行只有一项时横排图标与标签。'
+        : wide ? '工具四列，列距 4，行距 '+(Math.round((4+L.pairPad/2)*10)/10)+unit+'，最小行高 48，单独的末项横排通栏。大字允许换行，末行可滚至页签上方。' : '单栏服务工具随栏宽换行，保留原顺序。',
       '按本栏宽度排版，避免套用全屏列数',
-      '最后一行能滚到导航上方',
+      '最后一行能滚到导航上方。由两栏转到三栏，工具区先移出门店下方，再升到右栏。锁定同一入口慢拖，核对组内四列改三列，图标不压扁，标签不重叠。折回时顺序不变。',
     );
     add(
       'mine.page',
       '.mine-content',
       '我的布局',
       'grid',
-      L.accountGroups === 2 ? '左侧资料与快捷卡和右栏等高，右侧两个功能组并排，下方设置支持组五项等分。按原组顺序聚焦。' : wide ? '左右 2∶3，左栏至少 256，资料吸顶，右栏滚动' : '资料、快捷入口与设置按序纵排',
-      '个人上下文保持稳定，功能列表可更长',
-      '操作末项时资料不压右侧',
+      L.accountGroups===3 ? '资料、车辆、订单与三组功能分别上下对齐。' :
+        wide ? '上排左侧资料、右侧车辆与订单。两组功能左右并排，设置与帮助通栏。' : '资料、快捷入口与设置按序纵排',
+      '正文宽 '+L.content+unit+'，扣除系统、标题和导航后可用高约 '+L.dashboardRoom+unit+'。按净宽与安全区内高选择列数，避免一列空置、另一列超出视口。',
+      '按资料、快捷卡和三组功能的顺序聚焦，缩放字号时高度随文字增长，最后一项可滚出导航区。',
     );
     add(
       'mine.profile',
@@ -1509,8 +1923,10 @@
       '.shortcuts,.shortcuts button',
       '个人快捷入口',
       'grid',
-      wide || L.W < 355 ? '单列显示车辆和订单' : '两张卡片并排',
-      '展开后左侧资料栏比整窗窄',
+      (el)=>!el.closest('[data-adaptive-viewport]') ? '原版中车辆和订单并排。' :
+        L.accountQuickColumns===1 ? (wide?'右侧车辆和订单分两行，与左侧资料卡等高。':'受净宽或字号限制，车辆和订单各占一行。') :
+          L.accountGroups===3?'车辆和订单分居第二、三列，顶边与资料卡对齐。':'车辆和订单并排，右侧图标与文字分开。',
+      '保持入口顺序，快捷卡复用矢量图标，浅色与深色都不额外交图。',
       '文字可读，图标不占标题空间',
     );
     add(
@@ -1518,9 +1934,45 @@
       '.mine-content .settings-list:last-child,.mine-content .settings-list:last-child button',
       '设置与支持',
       'grid',
-      L.accountGroups === 2 ? '第三组横跨右侧两列，五个等宽入口，图标在上，名称在下' : '第三组保持原有顺序，整行可点',
-      '保留原有分组，设置和帮助在宽屏首屏可见',
-      '切为窄窗后五项都能按原顺序滚动到达',
+      L.accountGroups===3 ? '第三组与前两组并排，每项独占一行，行首图标，行尾箭头。' :
+        wide ? '第三组横跨两栏，五个等宽入口，图标在上，名称在下。' : '第三组保持原有顺序，整行可点。',
+      '按正文净宽重排，设置和帮助保留在同一个分组中。',
+      '双屏慢拖至三屏，五项从底部横排进入右栏，文字跟随各自图标，不得交叉。折回后仍能按原顺序滚动到达。',
+    );
+    add(
+      'mine.groups',
+      '.mine-content .settings-list,.mine-content .settings-item',
+      '个人与车主服务',
+      'list',
+      (el)=>{
+        const list=el.closest('.settings-list');
+        const [,,pair,spread]=HimaLayout.limits.content.width;
+        if (!list.closest('[data-adaptive-viewport]'))return '原版按组纵排，一行一个入口。';
+        return '安全区内高达 '+HimaLayout.limits.content.height[0]+unit+' 时，以正文净宽 '+pair+' / '+spread+unit+
+          ' 分为两栏或三栏，其他情况纵排。当前 '+L.accountGroups+' 栏，组宽高 '+measuredSize(list)+'，首项 '+measuredSize(list.firstElementChild)+'。';
+      },
+      '先扣导航占位，以免将 Android 侧栏占用的宽度也分给正文。分组内部顺序不变。',
+      '拖动至三屏，原两组仍保留在左侧和中间，第三组进入右侧。换回双屏，最后一项仍可点击。',
+    );
+    add(
+      'car.settings',
+      '.car-content .settings-list,.car-content .settings-item',
+      '车辆设置',
+      L.carSettingsColumns===2 ? 'grid':'list',
+      (el) => {
+        const extra=el.closest('[data-vehicle=m6]')!=null;
+        const list=el.closest('.settings-list');
+        if(!list.closest('[data-adaptive-viewport]'))return '原版按车型顺序纵排，整行可点。';
+        const dimensions='设置区 '+measuredSize(list)+'，首项 '+measuredSize(list.querySelector('.settings-item:not([hidden])'))+'。';
+        if(L.carSettingsColumns===2)
+          return '双栏内按原顺序分成两列。扣除系统栏、标题和导航后参考高度 '+L.carRoom+unit+
+            '，'+(extra?'M6 十项五行，行高至少 48':'M8 八项四行，行高至少 52')+'。'+dimensions+'整格可点，大字换行、超高整体滚动。';
+        return (L.spread?'独立第三栏，与车况和控制栏底边对齐，余量均分给各行。':'沿正文')+
+          '单列，行高 ≥ '+(L.spread&&extra?56:64)+'，尾部保留箭头。'+dimensions;
+      },
+      '右侧没有独立设置栏时利用横向余量，避免功能长期落在浮动页签下面。M6 和 M8 各自保留可用功能。',
+      '切换车辆与展开状态，逐项核对名称和状态。锁定数字车钥匙，从双屏拖到三屏，组内两列变一列，图标不压扁，状态不挤出行框。末项可完整滚到导航外并可点击。',
+      'touch',
     );
     add(
       'shell.settings',

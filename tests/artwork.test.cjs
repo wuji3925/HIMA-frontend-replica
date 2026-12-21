@@ -81,6 +81,14 @@ test('one source and one alignment can preserve a selected subject, or request c
   assert.deepEqual(plan(views(),null,3).minPixels,[1920,1080]);
   assert.equal(plan(views(),[2000,0,20,20]),null);
   assert.equal(plan([null]),null);
+  const {fileBudget,budgetText}=require('../media-rules.js');
+  const files=fileBudget(new Map([
+    ['art.discover',[{asset:'a'},{asset:'a'},{asset:'b'}]],
+    ['art.event',[{asset:'a'},{asset:'c'}]],
+    ['art.chrome',[{asset:null}]],
+  ]));
+  assert.deepEqual(files,{references:5,uniqueFiles:3});
+  assert.match(budgetText(files),/5 处图片引用，跨组件去重 3 份/);
   const result=inventory(new Map([['art.discover',[{asset:'a'},{asset:'a'},{asset:'b'}]]]));
   assert.equal(result[0].slots,3);
   assert.equal(result[0].uniqueFiles,2);

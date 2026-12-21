@@ -39,6 +39,11 @@ fs.mkdirSync(out,{recursive:true});
     await load('page=discover&model=xt&os=harmony&art=discover');
     await guideReady();
     assert.equal(await page.locator('#artTitle').textContent(),'发现轮播');
+    const checkMediaHeadings=async()=>{
+      const names=await page.locator('#artList h4').allTextContents();
+      assert.equal(new Set(names).size,names.length,'repeated media headings '+names);
+    };
+    await checkMediaHeadings();
     const count=await page.locator('#artList [data-art]').count();
     assert.equal(count,await page.evaluate(()=>HimaArt.art.length));
     await noOverflow();await photo('guide');
@@ -143,6 +148,7 @@ fs.mkdirSync(out,{recursive:true});
     assert(!md.includes('sample-do-not-export'));
     await click('#artReset');await guideReady();
     await page.fill('#artSearch','banner');
+    await checkMediaHeadings();
     assert.ok(await page.locator('#artList [data-art]').count()>=5);
     await page.fill('#artSearch','');
     for (const key of Object.keys(recorded.rules)) {
@@ -217,7 +223,18 @@ fs.mkdirSync(out,{recursive:true});
     await click('#platforms [data-os=harmony]');
     const d=JSON.parse(await save('exportSpec','design.json'));
     assert.equal(d.artwork.catalog.length,count);
-    assert.equal(Object.keys(d.artwork.windows.viewports).length,10);
+    const renderCases=require('./review-windows.cjs');
+    const presets=renderCases.filter(c=>!c.rotated && !c.fold && !c.split && !c.edge && !c.contentEdge && !c.big);
+    assert.equal(Object.keys(d.artwork.windows.viewports).length,presets.length);
+    assert.equal(recorded.windows,renderCases.length);
+    for(const c of presets) {
+      const k=c.model+(c.pose?':'+c.pose:'');
+      const ref=d.artwork.windows.viewports[k];
+      assert.deepEqual([ref.width,ref.height],[c.width,c.height],k);
+      assert(Object.values(recorded.groups).some(group=>group.includes(k)),k);
+    }
+    assert.deepEqual(recorded.groups.harmony,['xt:2','xt:1','xt']);
+    assert.deepEqual(recorded.groups.trifold,['tri:1','tri']);
     assert.ok(d.rules.some(r=>r.artwork.includes('art.discover')));
     assert.ok((await save('exportMd','design.md')).includes('art.showroom'));
     console.log(engine,count,'rules, measured layouts, crop, annotation, upload isolation, exports and material fallback PASS');

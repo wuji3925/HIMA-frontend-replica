@@ -12,6 +12,11 @@
   const subjectFields = [...$('subjectFields').querySelectorAll('input')];
   let selecting = false, stroke, auditFrames=[];
   const initial = new URL(location.href).searchParams;
+  // The generated groups are the same ones printed in ARTWORK.md.
+  const selector=$('artSet');
+  const firstOption=selector.firstElementChild;
+  for(const [key,label] of Object.entries(sizes?.titles || {}))
+    selector.insertBefore(new Option(label,key),firstOption);
   const initialSet = initial.get('artSet');
   let restore = initial.has('art') ? initial : null;
   const matchesEntry=()=>restore && 'art.'+restore.get('art')===selected.id;
@@ -21,10 +26,16 @@
       measureFrame = 0;
       const rules = current();
       const count = [...rules.keys()].filter(id=>art.find(a=>a.id===id)?.count).length;
-      $('mediaCount').textContent = (count ? '当前页 '+count+' 类配图' : '当前页无固定配图') + ' · 共 ' + art.length + ' 类';
+      const {uniqueFiles}=HimaArt.fileBudget(rules);
+      $('mediaCount').textContent = uniqueFiles ? '本页 '+count+' 类配图 · 去重 '+uniqueFiles+' 份' :
+        (count ? '本页 '+count+' 类配图' : '本页无固定配图')+' · 共 '+art.length+' 类';
     });
   }
-  const rank = r => active.has(r.id) ? (r.count ? 0 : 1) : 2;
+  // The catalogue is ordered by journey. Keep each media family together
+  // even when a filter finds entries on several different pages.
+  $('mediaHeading').nextElementSibling.textContent='HIMA 交付建议 · '+art.length+' 类组件 · 各端共用母图';
+  const families=[...new Set(art.map(r=>r.group))];
+  const rank = r => active.has(r.id) ? (r.count ? 0 : 1) : 2+families.indexOf(r.group);
   function list() {
     const nav = $('artList'), query = $('artSearch').value.toLowerCase().trim();
     const items = art.filter(a=>[a.title,a.group,a.id,a.ratio,a.strategy, /横幅|海报/.test(a.group)?'banner kv':'']
@@ -32,13 +43,16 @@
     nav.replaceChildren();
     let prev = '';
     for (const item of items) {
-      const section = active.has(item.id) ? '当前页面' : item.group;
+      const section = active.has(item.id) ? '当前页面 · 按组件去重' : item.group;
       if (section !== prev) nav.append(node('h4',section));
       prev = section;
       const b=node('button','');
       b.dataset.art = item.id;
       b.setAttribute('aria-pressed',String(selected?.id===item.id));
-      b.append(node('span',item.title),node('small',item.count ? '1 张' : '0 张'));
+      const used=report.inventory.find(entry=>entry.id===item.id);
+      const quantity=used?.uniqueFiles ? used.uniqueFiles+' 份' : item.count ? '1 张/项' : '0 张';
+      b.title=used?.uniqueFiles ? '本页 '+used.slots+' 处引用 · '+quantity+'图片 · '+item.advice : item.advice;
+      b.append(node('span',item.title),node('small',quantity));
       b.onclick = () => show(item);
       nav.append(b);
     }
@@ -50,7 +64,7 @@
     $('artFile').value = '';
     $('artLocalInfo').textContent = '本地图片仅在当前页面预览';
   }
-  function show(rule) {
+  function show(rule,element=null) {
     clearLocal();
     selected=rule;
     for (const b of $('artList').querySelectorAll('button'))
@@ -88,13 +102,15 @@
       budget.className='art-inventory';
       currentView.append(label,selector,node('small',''),budget);
       const banner = document.querySelector('#screen .banner-carousel');
-      const chosen = matchesEntry() && restore.has('artItem') ? +restore.get('artItem') : -1;
+      const picked=HimaArt.imageFor(element,rule);
+      const chosen = matchesEntry() && restore.has('artItem') ? +restore.get('artItem') :
+        picked ? matches.findIndex(m=>m.element===picked) : -1;
       const index = matches[chosen] ? chosen :
         rule.id === 'art.discover' && matches[+banner?.dataset.slide] ? +banner.dataset.slide : 0;
       selector.value = index;
       selector.onchange = () => {
         clearLocal();
-        choose(matches[+selector.value]);
+        choose(matches[+selector.value],true);
       };
       example = matches[index];
     } else example = null;
@@ -112,29 +128,43 @@
     }
     choose(example);
   }
-  function choose(item) {
+  function choose(item,retainSet=false) {
     example = item;
     if (example) {
       const m=example.measurement;
       $('artCurrent').querySelector('small').textContent = (m?m.source.join(' × ')+' px → ':'') +
         summary(m) + '　槽位单位 ' + BenchHost.layout().unit;
     }
-    reset();
+    reset(retainSet);
   }
-  function reset() {
+  // A guide built before the latest measurements can still open. Name the
+  // representative frame when the selected asset or occurrence was unobserved.
+  function measurement(id=selected.id) {
+    if(id===selected.id && example) {
+      const group=active.get(id);
+      const n=group.slice(0,group.indexOf(example)+1).filter(el=>el.asset===example.asset).length;
+      const exact=HimaArt.framesFor(sizes,report.scene,id,example.asset,n);
+      if(exact) return {...exact,exact:true};
+    }
+    const reference=sizes?.rules[id];
+    return reference?{...reference,exact:false}:null;
+  }
+  function reset(retainSet=false) {
     clearLocal();
     $('alignX').value=$('alignY').value=50;
     fit=selected.fit==='cover'?'cover':'contain';
     const url=example?.asset||selected.sample;
     $('artTest').hidden=!selected.count || !url;
-    const measured=sizes?.rules[selected.id];
+    const measured=measurement();
     configureBundle(selected);
     for(const option of $('artSet').options) {
       option.disabled=['bundle','all'].includes(option.value) ? !measured?.matrix : !['stress','reuse'].includes(option.value) &&
         !sizes?.groups[option.value]?.some(k=>measured?.samples[k]);
     }
-    const defaultSet=[...$('artSet').options].find(o=>!o.disabled && o.value===initialSet);
-    $('artSet').value=defaultSet?.value || (measured?'cross':'stress');
+    const enabled=[...$('artSet').options].filter(o=>!o.disabled);
+    const requested=retainSet===true ? $('artSet').value : initialSet;
+    const defaultSet=enabled.find(o=>o.value===requested);
+    $('artSet').value=defaultSet?.value || (measured?(enabled.some(o=>o.value==='cross')?'cross':'all'):'stress');
     $('artAudit').open=false;
     proof=null;
     $('artScale').value='2';
@@ -182,6 +212,7 @@
     source=image;
     image.onload = () => {
       if (source!==image || !image.naturalWidth || !dialog.open) return;
+      image.onload=null;
       const params=matchesEntry()&&!local ? restore : null;
       restore=null;
       if (params) readTrial(params);
@@ -198,9 +229,16 @@
         clearLocal();
         $('artLocalInfo').textContent='本地图片无法解码，已切回项目示例。';
         load(example?.asset||selected.sample);
-      } else loadState('error');
+      } else {
+        $('artPreviews').replaceChildren();
+        loadState('error');
+      }
     };
     image.src=url;
+    // A cached file can be ready before the load event. Otherwise reserve
+    // this rule's real slots, never a stale image or the previous crop result.
+    if (image.complete && image.naturalWidth) image.onload?.();
+    else if (image.onload) buildComparison(true);
   }
   $('artReload').onclick=()=>load(example?.asset||selected.sample);
   // Placement scope is independent of the file being tested. All previews use
@@ -228,7 +266,7 @@
   function measuredFrames(id) {
     const out=[];
     const rule=art.find(r=>r.id===id);
-    sizes.rules[id].matrix.forEach((slot,index)=>{
+    measurement(id).matrix.forEach((slot,index)=>{
       if (!slot) return;
       const c=sizes.cases[index];
       for(let axis=0;axis<slot.length;axis+=2) {
@@ -315,8 +353,8 @@
     button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
     render();
   };
-  function buildComparison() {
-    const set=$('artSet').value,sample=sizes?.rules[selected.id];
+  function buildComparison(waiting=false) {
+    const set=$('artSet').value,sample=measurement();
     const all=set==='all' && sample?.matrix, reuse=set==='reuse', bundle=set==='bundle';
     const stress=set==='stress'||!sample;
     $('artBundle').hidden=$('artReuse').hidden=!bundle;
@@ -355,13 +393,15 @@
       const cell=node('figure',''), view=node('div','');
       cell.dataset.target=o.key||o.label;
       cell.append(view,node('figcaption',o.label));
-      if(!o.slot) {
+      if(waiting && stress && !Number.isFinite(base)) {
+        cell.querySelector('figcaption').textContent='等待母图尺寸';
+      } else if(!o.slot) {
         view.append(node('small','此窗口未展示'));
         cell.append(node('small','无需额外图片'));
       } else {
         const [w,h]=o.slot;
-        const img=node('img','');
-        img.src=sourceName;img.alt=o.label;
+        const img=node(waiting?'span':'img','');
+        if (!waiting) { img.src=sourceName;img.alt=o.label; }
         img.style.cssText='width:min(100%,'+(w/h*100)+'cqh);aspect-ratio:'+w+' / '+h;
         view.append(img);
         cell.dataset.size=o.slot.join(',');
@@ -371,12 +411,23 @@
       }
       root.append(cell);
     }
-    $('artSampleNote').textContent=bundle ?
-      '按所选三类组件在 '+sizes.windows+' 组网页窗口中的实际画框试排。每列展示裁切最多的画框。仅验证同一主题的构图，文案和热区单独布局。' :
-      all ? '展示三个代表画框。按 '+sample.scene+' 的两套浏览器实测尺寸试排，计算涵盖下方所有已展示窗口。' :
+    const references=bundle?choices.map(c=>[c.value,measurement(c.value)]):[[selected.id,sample]];
+    const assigned=!reuse&&!stress?references.filter(([id])=>id===selected.id)[0]?.[1]:null;
+    const note=$('artSampleNote');
+    note.dataset.scope=assigned?.exact?'current':assigned?'reference':'example';
+    const label=assigned?.exact?'同页同态 · '+assigned.scene+' · '+assigned.asset.split('/').at(-1)+' 第 '+assigned.number+' 处。':
+      assigned?(example?'缺少同位置实测，':'')+'参考位置 · '+assigned.scene+' · '+assigned.asset.split('/').at(-1)+'。':'';
+    if (waiting) {
+      note.textContent='图框按目标组件的比例预留。图片就绪后，可查看裁切与共同可见区。';
+      return;
+    }
+    note.textContent=label+(bundle ?
+      '按 '+sizes.windows+' 组窗口试排。每列展示裁切最多的画框。'+references.filter(([id])=>id!==selected.id)
+        .map(([id,r])=>art.find(a=>a.id===id).title+'取 '+r.scene).join('，')+'。' :
+      all ? '展示三个代表画框。按两套浏览器实测尺寸计算，包含下方所有显示本图的窗口。' :
       reuse ? '同一主题跨组件试排，三个比例为设计示例。铺满前框选整车、标题和关键信息，检查可共用范围。' :
       stress ? '固定宽度的容器压测，用于判断强制改比例时的裁切。' :
-      '框尺寸取自 '+sample.scene+' · '+sample.asset.split('/').at(-1)+' 的 Chromium 网页实测。当前图片代入这组容器试排，自动高度以源图为准。';
+      '下方使用 Chromium 网页实测框。全窗口检查另列 WebKit 差异。自动高度以源图为准。');
   }
   $('artSet').onchange=()=>{$('artAudit').open=false;$('artAuditList').replaceChildren();buildComparison();render();};
   function resizeSource() {
@@ -491,7 +542,14 @@
       $('artLocalInfo').textContent='本地图片仅在当前页面预览';
     clearTimeout(linkTimer);
     if (!local) linkTimer=setTimeout(syncTrial,160);
-    proof={rule:selected.id,reuse:bundle?.reuse,source:local?'本地试图 · 不含原图或文件名':'项目示例',fit,alignment:pos,frames:measured,
+    const set=$('artSet').value;
+    const placements=['stress','reuse'].includes(set) ? [] :
+      (set==='bundle'?choices.map(c=>c.value):[selected.id]).map(id=>{
+        const r=measurement(id);
+        return {id,mode:r.exact?'current':'reference',scene:r.scene,asset:r.asset,occurrence:r.number||1,
+          matrixIndex:r.ref??null};
+      });
+    proof={rule:selected.id,placements,reuse:bundle?.reuse,source:local?'本地试图 · 不含原图或文件名':'项目示例',fit,alignment:pos,frames:measured,
       plan:planFor(measured,w,h),shared:union,set:$('artSet').value,scope:$('artSampleNote').textContent+' 关键内容应落入共同可见区域。'};
   }
   // Share only public catalog IDs, the current example index and crop geometry.
@@ -558,13 +616,13 @@
       $('artLocalInfo').textContent='请手动复制下方链接。';
     }
   };
-  function open(id) {
+  function open(id,element) {
     active=current();
     report=HimaArt.handoff();
     $('artSearch').value='';
     list();
     dialog.showModal();
-    show(art.find(r=>r.id===id) || art.find(r=>active.has(r.id) && r.count) || art.find(r=>active.has(r.id)) || art[0]);
+    show(art.find(r=>r.id===id) || art.find(r=>active.has(r.id) && r.count) || art.find(r=>active.has(r.id)) || art[0],element);
     $('artList').scrollTop=0;
     const button=$('artList').querySelector('[aria-pressed=true]');
     if (button) {
@@ -575,6 +633,7 @@
   function exportGuide(md) {
     const body = md ? ['# HIMA 配图指南', ...HimaArt.markdown(report), ...(proof ? [
       '## 当前裁切压测 · '+proof.rule, proof.scope,'对齐点 '+proof.alignment.map(n=>Math.round(n*100)+'%').join(' / '),
+      ...proof.placements.map(r=>'- '+r.id+' · '+(r.mode==='current'?'同页同态':'参考位置')+' · '+r.scene+' · '+r.asset+' 第 '+r.occurrence+' 处'),
       ...(proof.reuse ? [
         '同一活动可用 1 张母图。以下分组件设置'+(proof.reuse.applied?'已应用':'为建议')+'，建议原图至少 '+proof.reuse.minPixels.join(' × ')+' px。',
         ...proof.reuse.placements.map(item=>'- '+art.find(a=>a.id===item.id).title+'　'+renderChoice(item)+'，'+item.slots+' 组画框。')
@@ -588,7 +647,7 @@
   }
   dialog.addEventListener('keydown', e=>e.stopPropagation());
   $('mediaOpen').onclick=()=>open();
-  $('materialForSelection').onclick=e=>open(e.currentTarget.dataset.art);
+  $('materialForSelection').onclick=e=>open(e.currentTarget.dataset.art,BenchHost.selectedElement());
   $('artSearch').oninput=list;
   $('artClose').onclick=()=>dialog.close();
   function changeFit(value) {

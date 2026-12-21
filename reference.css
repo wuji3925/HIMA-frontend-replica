@@ -68,3 +68,6 @@
 #screen .booking .booking-close {width:100%;color:var(--os-brand,#1262ff)}
 #screen:not([data-adaptive-viewport]) .select-page .shop-content :is(.shop-banner,.product-rail){display:none}
 #screen:not([data-adaptive-viewport]) .shop-content .shop-section {padding-top:12px}
+
+/* D19-E151: vehicle shortcut uses its own two-tone palette outside the tab bar. */
+.mine-content .shortcuts i {--nav-primary:#5b9bf2;--nav-secondary:#b4d5fc;--nav-cutout:#f8fbff}

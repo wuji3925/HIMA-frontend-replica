@@ -23,8 +23,9 @@ const storeList = d => aitoStores(d) ? 'aito' :
   d.storeType === 1 && d.storeBrand === 5 ? 'aito-users' : d.storeType === 1 && !d.storeBrand ? 'users' : 'default';
 const storeProof = d => ({'aito':'D19-E868', 'aito-users':'D19-E866', users:'D19-E862'})[storeList(d)] ||
   (d.storeType || d.storeBrand || d.picking ? 1882 : 'D19-E859');
-window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, art, pair, shop, models }) => {
+window.installOwnerScenes = ({ add, storyList, btn, card, tiles, row, rows, foot, choice, art, pair, shop, models }) => {
   const sheets = [
+    'editSignature', 'avatarView',
     'oldBrand',
     'intention',
     'promise',
@@ -36,6 +37,7 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
     'bank',
     'repayment',
     'storeType',
+    'storeCity',
     'storeBrand',
     'paymentExit',
     'travelConsent',
@@ -58,10 +60,9 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
       label,
       ref,
       (d) =>
-        '<div class="hs-options">' +
-        items.map((name, i) => ['storeBrand','storeType'].includes(id)
-          ? btn(name, 'option:' + i, 'j-row').replace('<button ', '<button aria-pressed="' + (name === pick(d, id)) + '" ')
-          : row(name, pick(d, id) === name ? '✓' : '', 'option:' + i)).join('') +
+        '<div class="hs-options' + (['loanTerm','loanType','bank','repayment'].includes(id) ? ' hs-finance-options' : '') + '">' +
+        items.map((name, i) => btn(name, 'option:' + i, 'j-row')
+          .replace('<button ', '<button aria-pressed="' + (name === pick(d, id)) + '" ')).join('') +
         '</div>' + (['storeBrand','storeType'].includes(id) ? btn('取消','back','hs-cancel') : ''),
     );
   add(
@@ -79,11 +80,15 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
               (k === 'repayment' && !d.repayment ? row('贷款金额(元)', '319800') : ''),
           )
           .join('') +
-        (d.repayment ? row('调整首付比例', '35%') + '<meter min="0" max="99" value="35"></meter>' : '') +
+        (d.repayment ? '<div class="hs-ratio">' + row('调整首付比例', '35%') +
+          '<div role="meter" aria-label="首付比例样本" aria-valuemin="0" aria-valuemax="98" aria-valuenow="35"></div>' +
+          '<small>0%</small><small>98%</small></div>' : '') +
         '<p>历史页面样本，仅展示已采集的组合。</p></div><footer class="j-foot hs-total">' +
         btn(
-          '计算结果　' +
-            (known ? (d.repayment ? '预计月供 ¥17,754　查看详情' : '预计月供 ¥27,314') : '此组合未采集'),
+          '<span>计算结果</span>' + (known
+            ? '<u>查看详情</u><small>首付金额¥' + (d.repayment ? '111,930' : '0') + '</small>' +
+              '<small>预计月供 <b>' + (d.repayment ? '¥17,754' : '¥27,314') + '</b></small>'
+            : '<small>此组合未采集</small>'),
           known && d.repayment ? 'estimate' : 'stop',
         ) +
         '</footer>'
@@ -174,24 +179,13 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
       '</div>'
     );
   });
-  add(
-    'storeCity',
-    '选择城市',
-    493,
-    () =>
-      '<div class="hs-options">' +
-      ['安徽省', '北京市', '重庆市', '福建省', '甘肃省', '广东省']
-        .map(
-          (x) =>
-            '<details><summary>' +
-            x +
-            '</summary>' +
-            (x === '广东省' ? row('深圳市', '✓', 'back') : '<p>城市列表待采集</p>') +
-            '</details>',
-        )
-        .join('') +
-      '</div>',
-  );
+  add('storeCity','选择城市',493,() =>
+    '<div class="hs-options cp-places">' +
+    [['A','安徽省'],['B','北京市'],['C','重庆市'],['F','福建省'],['G','甘肃省','广东省']].map(([key,...items])=>
+      '<section data-letter="'+key+'"><small>'+key+'</small>'+
+      items.map(name=>name==='广东省'?'<details><summary>广东省</summary>'+row('深圳市','✓','back')+'</details>':
+        btn(name,'notSampled')).join('')+'</section>').join('')+
+    '<aside aria-label="已采集城市索引"></aside></div>');
   const nearby = [
     '深圳市龙岗区坂田街道雪岗路天安云谷产业园2期4栋1楼119-1、120',
     '广东省深圳市龙华区观盛五路9号',
@@ -321,17 +315,18 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
   add(
     'manual',
     '车主指南',
-    (d) => (d.manualBook ? 1618 : d.v8Guide ? 755 : 1600),
+    (d) => (d.manualBook ? 1618 : d.v8Guide ? 571 : 1600),
     (d) =>
-      '<div class="hs-manual"><div>' +
-      btn('☰', 'manualModels') +
+      '<div class="hs-manual' + (d.v8Guide ? ' hs-v8' : '') + '"><div>' +
+      btn(svg('guideMenu'), 'manualModels').replace('<button ', '<button aria-label="选择车型" ') +
       btn(
-        (d.v8Guide ? pick(d, 'manualVersion') : 'M6 增程版') + ' ▾',
+        d.v8Guide ? pick(d, 'manualVersion') : 'M6 增程版',
         d.v8Guide ? 'manualVersion' : 'manualModels',
       ) +
-      btn(svg('search'), 'manualSearch') +
+      btn(svg('search'), 'manualSearch').replace('<button ', '<button aria-label="搜索手册" ') +
       '</div>' +
-      art(d.v8Guide ? 'manual8' : 'manual6', '指南车型') +
+      art(d.v8Guide ? 'manual-v8.jpg' : 'manual6', d.v8Guide ? '享界 V8 车主指南' : '问界 M6 车主指南')
+        .replace('<img ', '<img width="1176" height="508" ') +
       btn('亮点功能', 'book:0', !d.manualBook ? 'on' : '') +
       btn('用户手册', 'book:1', d.manualBook ? 'on' : '') +
       '</div>' +
@@ -349,17 +344,17 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
               row('后视镜'),
           )
         : card(
-            '<details open><summary>新手入门</summary>' +
+            '<details open><summary>' + svg('guideTouch') + '新手入门' + svg('chevron') + '</summary>' +
               tiles([
                 btn(art('firstDrive', '首次用车') + '首次用车，快速上手', 'intro'),
-                btn(art('center', '中控屏') + '中控屏基础操作', 'center'),
+                btn(art(d.v8Guide ? 'center-v8.jpg' : 'center', '中控屏') + '中控屏基础操作', 'center'),
               ]) +
               '</details>' +
-              row('智慧互联') +
-              row('辅助驾驶') +
-              row('精彩应用') +
-              row('智慧感知') +
-              row('OTA 升级', '', 'manualOTA'),
+              row(svg('guideConnect') + '智慧互联') +
+              row(svg('wheel') + '辅助驾驶') +
+              row(svg('optionsGrid') + '精彩应用') +
+              (d.v8Guide ? '' : row(svg('guideMic') + '智慧感知')) +
+              row(svg('guideUpgrade') + 'OTA 升级', '', 'manualOTA'),
           )),
   );
   add('manualModels', '车型选择', 758, () =>
@@ -379,28 +374,32 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
       )
       .join(''),
   );
+  // Only the visible paragraphs are transcribed. E573 shows a loading frame:
+  // the M6 and V8 directory thumbnails are not evidence of a loaded video.
   const chapters = [
-    ['intro', 570, '首次用车，快速上手', 'firstDrive', '启动车辆', '进入车辆后，车辆自动解锁并上电。'],
-    ['center', 573, '中控屏基础操作', 'center', '自定义工具栏', '长按工具栏可编辑卡片与文件夹，拖动图标调整顺序。'],
-    [
-      'manualOTA',
-      1247,
-      'OTA 升级最新系统',
-      'upgrade',
-      '系统更新',
-      '新版本推送后，中控屏顶部状态栏会显示升级提醒。',
-    ],
+    ['intro', 570, '首次用车，快速上手', 'firstDrive',
+      '<p>欢迎使用本款智能汽车，我们将为您带来更舒适的驾乘体验、更智慧的移动出行。</p>' +
+      '<p>当您携带遥控钥匙靠近车辆时，车辆将自动解锁。打开车门，车辆上电启动。</p>' +
+      '<p>踩住刹车，推动挡把到 D 挡后。松开刹车，车辆前进。</p>' +
+      '<p>关闭所有车窗和车门，携带遥控钥匙离开车辆后，车辆下电并上锁。</p>' +
+      '<b class="lesson-method">方法</b><p>请先在中控屏进入<b>设置 &gt; 车辆控制 &gt; 车锁</b>，点击<b>近车自动解锁</b>或<b>离车自动上锁</b>，开启或关闭近车自动解锁或离车自动上锁功能。</p>' +
+      '<b class="lesson-warning">警告</b><p>为保证行车安全，驾驶员请勿在驾驶过程中操作。</p>'],
+    ['center', 573, '中控屏基础操作', null,
+      '<p>焕新鸿蒙座舱中控屏搭载丰富桌面管理功能，支持自定义工具栏、卡片、文件夹等功能。桌面可自由排布，整洁省空间，操作一触即达、极简高效，助您打造专属个性界面，满足多样化驾驶需求。</p>' +
+      '<ul><li><b>自定义工具栏</b>：长按工具栏（除Home、空调外），将出现工具栏待选区。长按并拖动快捷按钮调整位置。点击 <i>+</i>，按钮将显示在工具栏。点击 <i>−</i>，可将按钮从工具栏移除。更多详情请参阅<em>中控屏简介</em>。</li>' +
+      '<li><b>卡片</b>：长按卡片并拖动至另一个同尺寸卡片上，生成卡片堆叠。在堆叠卡片处向下长滑，即可展开堆叠卡片。在桌面双指捏合或长按桌面空白处进入桌面编辑，点击<b>卡片</b>进入<b>卡片中心</b>。找到所需卡片，点击<b>添加至桌面</b>。更多详情请参阅<em>卡片</em>。</li></ul>'],
+    ['manualOTA', 1247, 'OTA 升级最新系统', 'upgrade',
+      '<p>系统有新版本推送时，中控屏顶部状态栏会显示升级提醒图标，点击可下载最新版本。</p>' +
+      '<p>下载完成后，再次点击升级提醒图标，选择<b>立即更新</b>或<b>预约更新</b>。</p>' +
+      '<p>您也可在<b>设置</b>中的<b>系统</b>页面，点击<b>系统更新</b>，进行版本更新。</p>' +
+      '<b class="lesson-tip">提示</b><p>系统支持自动更新，点击<b>设置 &gt; 系统 &gt; 系统更新 &gt; 系统更新设置</b>，打开<b>自动更新</b>开关，系统根据设置的时间自动进行升级。更多详情请参阅<em>系统更新</em>。</p>' +
+      '<b class="lesson-warning">警告</b><p>为保证行车安全，驾驶员请勿在驾驶过程中进行操作及设置，如需使用请驻车并确保环境安全。</p>'],
   ];
-  for (const [key, ref, title, image, heading, text] of chapters)
-    add(
-      key,
-      title,
-      ref,
-      () =>
-        art(image, title) +
-        card('<h3>' + title + '</h3><b>' + heading + '</b><div>' + text + '</div>') +
-        '<p>指南节选 · 内容以当前车辆手册为准</p>',
-    );
+  for (const [key, ref, title, image, text] of chapters)
+    add(key, title, ref, () =>
+      (image ? art(image, title) : '<div role="img" aria-label="截图中的媒体加载状态" class="lesson-loading"></div>') +
+      '<article class="lesson-text"><h3>' + title + '</h3>' + text +
+      '<small>截图节选 · 内容以当前车辆手册为准</small></article>');
   add('manualSearch', '车主指南', 762, () =>
     card(
       '<input type="search" aria-label="搜索手册" placeholder="搜索…" class="hs-query"><div hidden>' +
@@ -506,36 +505,51 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
       '<h3>享界 V8</h3>' + btn(art('videoGrid', '视频缩略图'), 'film', 'hs-media') + art('photoGrid', '外观图集'),
   );
   add('film', '享界 V8 视频', 2024, () => art('film', '视频首帧') + '<p>仅采到画面，暂无视频文件</p>');
-  add(
-    'popular',
-    '本周热门活动',
-    81,
-    () =>
-      art('popular', '本周热门活动') +
-      card(row('智界三周年｜分享你与智界的故事') + row('双12年终回馈', '', 'event') + row('金秋焕新')),
-  );
-  add(
-    'profile',
-    '个人主页',
-    1686,
-    () =>
-      '<div class="hs-profile">鸿蒙智行车友<p>关注　 粉丝　 获赞</p></div>' +
-      card(
-        row('动态　 相册') + row('五一智驾逍遥游') + art('streetPhoto', '街景') + row('隐私管理', '', 'privacy'),
-      ),
-  );
-  add(
-    'favorites',
-    '我的收藏 (31)',
-    1693,
-    () => card(row('车友分享', '关注') + art('cityPhoto', '城市夜景')) + card('鸿蒙智行用车分享'),
-  );
-  add(
-    'myPosts',
-    '我的发布 (7)',
-    1697,
-    () => card(row('五一智驾逍遥游', '已通过') + art('streetPhoto', '街景')) + card('出行记录'),
-  );
+  add('popular','本周热门活动',81,() =>
+    art('popular','本周热门活动') + storyList('本周热门活动','参与活动，发帖、互动赢积分！',11,[
+      ['weekly-1','智界三周年｜分享你与智界的故事','官方活动福利官','1.3w'],
+      ['weekly-2','双12年终回馈','官方好物推荐官','11.4w','event'],
+      ['weekly-3','尚界 Z7｜永远对下一公里充满好奇 车主Vlog征集活动…','官方活动福利官','9722'],
+      [null,'享界 V8｜享把快乐带回家'],
+    ]));
+  // D19-E151..158. Public previews reuse the existing thumbnail. Keep
+  // unsaved text in the active input, out of URLs, exports and local storage.
+  const ownerAvatar='<img class="cp-person" src="./assets/reference/profile-avatar.jpg" alt="车主头像">';
+  const motto='自强不息，厚德载物';
+  const personalBy=(name='',badge='',passed=false)=>'<div class="cp-social-author">'+
+    (name ? '<i class="cp-person cp-initial">'+name[0]+'</i>' : ownerAvatar)+
+    '<strong'+(name?'':' data-owner-name')+'>'+name+'</strong>'+
+    (badge?'<b>'+badge+'</b>':'')+(passed?'<small>已通过</small>':
+      name?btn('关注','notSampled','cp-follow'):'')+'</div>';
+  const figures=(date,values)=>'<div class="cp-figures"><time>'+date+'</time>'+
+    ['eye','thumb','star','comment'].map((icon,i)=>'<span>'+svg(icon)+values[i]+'</span>').join('')+'</div>';
+  const chaozhou=passed=>'<article class="cp-moment">'+personalBy('','M6',passed)+
+    '<h3>五一智驾速通潮汕</h3><p>小六子好啊，896线用着放心，高速堵高速的，我玩我的完全不累。<br>完美安排，避开了南澳岛5小时上岛，转战汕头又进…</p>'+
+    art('street-photo.jpg','潮州街景')+figures('05/06 08:52',['48','7','收藏','评论'])+'</article>';
+  add('profile','个人主页','D19-E152 / E1686',()=>
+    '<section class="cp-personal"><div>'+btn(ownerAvatar,'avatarView','cp-photo')+
+    '<div><strong data-owner-name></strong><b>M6</b></div></div>'+
+    btn(svg('edit')+'<span></span>','editSignature','cp-signature')+
+    '<small>加入鸿蒙智行的第679天</small><div class="cp-counts"><span>46 关注</span><span>21 粉丝</span><span>121 获赞</span></div></section>'+
+    '<section class="cp-updates"><div class="cp-profile-tabs"><b>动态</b>'+btn('相册','notSampled')+'</div>'+
+    chaozhou(false)+'</section>');
+  add('favorites','我的收藏（31）',1693,()=>
+    '<article class="cp-moment">'+personalBy('新能源情报科')+
+    '<h3>最新全国新能源购车补贴政策汇总（1211更新）</h3><p>持续更新，请收藏。本文仅供参考，具体请以…</p><p>点击这里可搜索查询</p>'+
+    art('cityPhoto','城市夜景')+figures('2024/10/15 17:08',['28.5w','558','637','157'])+'</article>'+
+    '<article class="cp-moment">'+personalBy('车友','M5')+
+    '<h3>鸿蒙座舱带给我的烦恼</h3><p>爱车开了两年，对智驾能力非常满意。不过，始终被一个问题困扰。问界 m5 鸿蒙座舱的音量管理，非常不智能。…</p>'+
+    '<div class="cp-topics"><span>#OTA常用常新体验报告</span><span>#问界M5</span></div></article>');
+  add('myPosts','我的发布（7）',1697,()=> chaozhou(true)+
+    '<article class="cp-moment">'+personalBy('','M6',true)+
+    '<p>S9文章　'+btn('链接','notSampled')+'<br>mate80pm　'+btn('链接','notSampled')+'</p></article>');
+  function addProfileViews() {
+    add('editSignature','编辑个性签名','D19-E155',()=>
+      '<div class="cp-edit-signature" role="dialog" aria-label="编辑个性签名"><h3>编辑个性签名</h3>'+
+      '<label><input aria-label="个性签名" maxlength="16" type="text"><small></small></label>'+
+      '<div>'+btn('取消','back')+btn('确定','applySignature')+'</div></div>');
+    add('avatarView','头像大图','D19-E157',()=>btn(ownerAvatar,'back','cp-avatar-full'));
+  }
   add(
     'browsing',
     '浏览记录',
@@ -587,24 +601,21 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
     1589,
     () => art('course', '课程封面') + row('已通过车道巡航辅助（LCC）考试') + '<p>截图示例，未进行实际考试</p>',
   );
-  add(
-    'pointsGoods',
-    '积分精选好物',
-    430,
-    () =>
-      '<div class="j-parts">' +
-      ['华为家充桩 7kW', 'HUAWEI Pura X View', 'HUAWEI Mate 90 RS', '充放电一体枪']
-        .map((t, i) => btn(art('redeem' + i, t) + t, i === 1 ? 'pointsDetail' : 'stop'))
-        .join('') +
-      '</div>',
-  );
+  add('pointsGoods','积分精选好物',430,() =>
+    '<div class="j-parts">' + [
+      ['华为家充桩 7kW','3800'], ['HUAWEI Pura X View','6999'], ['HUAWEI Mate 90 RS …','18999'],
+      ['充放电一体枪 适配全系','1399'], ['HUAWEI Mate XT 2 …','21999'], ['爱奇艺会员','58.5'],
+    ].map(([t,price],i)=>btn(art('reward-'+i+'.jpg',t)+'<span>'+t+'</span><b>¥'+price+'</b>',
+      i===1?'pointsDetail':'notSampled','cp-reward')).join('')+'</div>');
   add(
     'pointsDetail',
     '积分商品详情',
     642,
     () =>
       art('pointPhone', 'HUAWEI Pura X View') +
-      card(row('HUAWEI Pura X View', '¥6999') + row('已选', '灵湛蓝 12GB+512GB') + row('服务', '官方正品')) +
+      card('<div class="cp-points-product"><h3>【鸿蒙智行专享】HUAWEI Pura X View 12GB+512GB 幻夜黑</h3>' +
+        '<b>¥6999</b>　<small>最多可使用2,991积分</small></div>' +
+        row('已选', '幻夜黑 12GB+512GB　数量×1') + row('服务', '官方正品')) +
       foot('立即购买', 'stop'),
   );
   add(
@@ -625,7 +636,9 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
       ['互动消息', '点赞', '评论', '@我', '新增关注'],
       ['聊天', '私信'],
     ]
-      .map(([label, ...items], i) => card(items.map((name, j) => toggle(name, i + '-' + j, d)).join(''), label))
+      .map(([label, ...items], i) => ([0,2,3].includes(i)?'<div class="hs-note-pack">':'')+
+        card(items.map((name, j) => toggle(name, i + '-' + j, d)).join(''), label)+
+        ([1,2,5].includes(i)?'</div>':''))
       .join('');
   add('notifications', '通知设置', 2410, notificationGroups);
   add('chargeAlerts', '通知设置', 255, notificationGroups);
@@ -650,14 +663,14 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
     '意见反馈',
     feedbackRef,
     (d) =>
-      card(row(d.category || '维修保养', '', 'stop'), '问题类型 *') +
+      '<div class="hs-note-pack">'+card(row(d.category || '维修保养', '', 'stop'), '问题类型 *') +
       card(
         '<textarea aria-label="问题描述" placeholder="请至少用10个字描述问题，并添加截图，这有助于问题快速解决" maxlength="500"></textarea><p data-count>0/500</p>',
         '问题描述 *',
       ) +
-      card(btn('＋', 'stop','capture-attach') + '<p>最大数量为4，单张图片不超过10M，单个视频不超过200M</p>', '添加图片或视频') +
+      '</div><div class="hs-note-pack">'+card(btn('＋', 'stop','capture-attach') + '<p>最大数量为4，单张图片不超过10M，单个视频不超过200M</p>', '添加图片或视频') +
       card(row('2026/12/15 01:25'), '问题发生大致时间') +
-      '<label class="j-row"><input type="checkbox">共享应用日志，以便更准确诊断问题</label>' +
+      '<label class="j-row"><input type="checkbox">共享应用日志，以便更准确诊断问题</label></div>' +
       foot('提交', 'validateFeedback'),
   );
   add('feedbackSave', '是否保存已填写内容？', d => d.category === '其他' ? 552 : 508, () =>
@@ -759,9 +772,11 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
     };
     flow.onpointerdown = (e) => {
       if (e.button || !e.isPrimary || e.target.closest('.hs-series,.hs-return')) return;
-      const h = node.clientHeight;
+      const outer=getComputedStyle(node),panel=getComputedStyle(flow);
+      const h = node.clientHeight-parseFloat(outer.paddingTop)-parseFloat(outer.paddingBottom);
       drag = { id:e.pointerId, start:e.clientY, height:flow.offsetHeight, h,
-        scale:node.getBoundingClientRect().height / h || 1, scroll:flow.scrollTop,
+        rest:h*Number(panel.getPropertyValue('--rest')), open:h*Number(panel.getPropertyValue('--open')),
+        scale:node.getBoundingClientRect().height / node.clientHeight || 1, scroll:flow.scrollTop,
         inHeader:!!e.target.closest('.hs-head'), moved:false };
     };
     flow.onpointermove = (e) => {
@@ -773,9 +788,9 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
         flow.setPointerCapture(e.pointerId);
         flow.classList.add('hs-dragging');
       }
-      const top = drag.h * .942;
+      const top = drag.open;
       const adjusted = drag.inHeader ? delta : delta + drag.scroll;
-      const height = Math.min(top, Math.max(drag.h * .60, drag.height + adjusted));
+      const height = Math.min(top, Math.max(drag.rest, drag.height + adjusted));
       flow.style.setProperty('--sheet-height', height + 'px');
       if (!drag.inHeader) flow.scrollTop = Math.max(0, adjusted + drag.height - top);
     };
@@ -802,6 +817,33 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
     }, { passive:false });
   }
   function mount(node, d, id) {
+    // Reopening a short bank list must expose the previous choice below
+    // the sticky title. Do not recenter while the person scrolls the list.
+    if (node.querySelector('.hs-finance-options')) {
+      const list = node.querySelector('.j-flow');
+      const checked = list.querySelector('[aria-pressed=true]');
+      const heading = list.querySelector('.j-heading');
+      if (checked && heading && checked.offsetTop + checked.offsetHeight > list.clientHeight) {
+        list.scrollTop = Math.max(0, checked.offsetTop - heading.offsetHeight - 8);
+      }
+    }
+    if(id==='profile' || id==='myPosts') {
+      const header=node.querySelector('.replica-route-bar');
+      const label=id==='profile'?'隐私管理':'发布';
+      header.insertAdjacentHTML('beforeend','<button class="cp-bar-action cp-profile-link" aria-label="'+label+
+        '" data-go="'+(id==='profile'?'privacy':'createPost')+'">'+svg(id==='profile'?'gear':'edit')+'</button>');
+      for(const el of node.querySelectorAll('[data-owner-name]'))
+        el.textContent=document.querySelector('.mine-page .profile-top strong')?.textContent || '鸿蒙智行车友';
+      if(id==='profile')node.querySelector('.cp-signature span').textContent=d.signature??motto;
+    }
+    if (id==='editSignature') {
+      const field=node.querySelector('input');
+      field.value=d.signature??motto;
+      const count=()=>node.querySelector('.cp-edit-signature small').textContent=field.value.length+'/16';
+      field.oninput=count;count();
+      field.onkeydown=e=>{if(e.key==='Enter' && !e.isComposing) node.querySelector('[data-go=applySignature]').click()};
+    }
+    if (id==='avatarView')node.querySelector('.cp-avatar-full').setAttribute('aria-label','关闭头像大图');
     if (id === 'models') mountModelSheet(node, d);
     if (id === 'bill' || id === 'billSummary') {
       const bar = node.querySelector('.replica-route-bar');
@@ -859,6 +901,11 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
       history.back();
     };
     switch (action) {
+      case 'applySignature':
+        if(id!=='editSignature')return false;
+        d.signature=node.querySelector('.cp-edit-signature input').value.trim().slice(0,16);
+        previous();
+        return true;
       case 'feedbackForm':
       case 'feedbackCategory':
         d.category = action === 'feedbackForm' ? '维修保养' : himaFeedbackCategories[Number(val)][0];
@@ -947,7 +994,7 @@ window.installOwnerScenes = ({ add, btn, card, tiles, row, rows, foot, choice, a
     draw();
     return true;
   }
-  return { sheets, mount, handle };
+  return { sheets, mount, handle, addProfileViews };
 };
 
 // Canonical parents for direct links. A tab replaces its sibling, a new sheet pushes a level.
@@ -1045,12 +1092,18 @@ window.OwnerRoutes = (() => {
     software: 'orders',
     purchase: 'orders',
     timeline: 'purchase',
+    oldHistory: 'purchase',
+    noHistory: 'purchase',
+    purchaseDetail: 'purchase',
+    purchaseHistory: 'purchaseDetail',
+    purchaseMap: 'purchaseDetail',
     mall: 'orders',
     mallDetail: 'mall',
     after: 'mall',
     occupancy: 'orders',
     serviceOrders: 'orders',
     repairOrders: 'orders',
+    editSignature:'profile', avatarView:'profile',
     privacy: 'settings',
     security: 'settings',
     brands: 'settings',
@@ -1200,6 +1253,7 @@ window.OwnerRoutes = (() => {
     repayment: 1,
     storeType: 2,
     storeBrand: 5,
+    manualVersion: 1,
     review: 8,
     period: 11,
     stationIndex: 1,
@@ -1225,8 +1279,9 @@ window.OwnerRoutes = (() => {
       d.v = garage.find((x) => carId(x) === 'max');
     if (v === 'more') d.airMore = true;
     if (v === 'ratio' || id === 'estimate') d.repayment = 1;
-    if (v === 'book' || ['trunk', 'window'].includes(id)) d.manualBook = true;
-    if (id === 'manualVersion' || s?.get('guide') === 'v8') d.v8Guide = true;
+    if (v === 'book' || ['trunk', 'window'].includes(id) ||
+        (chain.includes('manual') && s?.get('guideTab') === 'book')) d.manualBook = true;
+    if (id === 'manualVersion' || (id === 'manualModels' && !s?.has('guide')) || s?.get('guide') === 'v8') d.v8Guide = true;
     if (id === 'alerts' && v === 'max') d.v = garage.find(x => carId(x) === 'max');
     if (id === 'stores' && ['aito','users','aito-users'].includes(v)) {
       d.storeBrand = v === 'users' ? 0 : 5;
@@ -1272,7 +1327,7 @@ window.OwnerRoutes = (() => {
     return chain;
   }
   function serialize(s, d, id) {
-    for (const k of [...Object.keys(range), 'vehicle', 'trial', 'guide', 'shopIndex', 'fromStore']) s.delete(k);
+    for (const k of [...Object.keys(range), 'vehicle', 'trial', 'guide', 'guideTab', 'shopIndex', 'fromStore']) s.delete(k);
     s.delete('topic');
     if (d?.category && ['feedbackForm','feedbackSave'].includes(id)) s.set('topic', feedbackRef(d));
     s.delete('periodLabel');
@@ -1290,7 +1345,11 @@ window.OwnerRoutes = (() => {
       )
     )
       s.set('vehicle', carId(d.v));
-    if (d.v8Guide) s.set('guide', 'v8');
+    if (chain.includes('manual')) {
+      if (d.v8Guide) s.set('guide', 'v8');
+      else if (id === 'manualModels') s.set('guide', 'm6');
+      if (d.manualBook && id !== 'manual') s.set('guideTab', 'book');
+    }
     if (chain.includes('drive')) {
       const trial = himaTrialModels.indexOf(d.model);
       const shop = trialStores.indexOf(d.driveStore);
@@ -1298,8 +1357,10 @@ window.OwnerRoutes = (() => {
       if (shop >= 0) s.set('shopIndex', shop);
       if (d.trialFromStore) s.set('fromStore', '1');
     }
-    for (const k of Object.keys(range))
+    for (const k of Object.keys(range)) {
+      if (k === 'manualVersion' && !(chain.includes('manual') && d.v8Guide)) continue;
       if (d[k] || (['intent', 'stationIndex'].includes(k) && d[k] === 0)) s.set(k, d[k]);
+    }
   }
   function selectCar(v) {
     if (v && garage.includes(v) && v !== garage[0]) {

@@ -35,6 +35,14 @@
   inkFilter.setAttribute('width', '0'); inkFilter.setAttribute('height', '0');
   inkFilter.setAttribute('aria-hidden', 'true'); inkFilter.style.position = 'absolute';
   inkFilter.innerHTML = '<defs><filter id="os7-status-ink" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.2126 -0.7152 -0.0722 1 0"/></filter></defs>';
+  // The three garage assets and the sentry picture are opaque samples.
+  // Only their light studio background should recede in the dark preview.
+  // Real transparent vehicle assets do not need this approximation.
+  const vehicleFilter = document.createElementNS(inkFilter.namespaceURI, 'filter');
+  vehicleFilter.id = 'hima-dark-vehicle';
+  vehicleFilter.setAttribute('color-interpolation-filters','sRGB');
+  vehicleFilter.innerHTML = '<feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -0.9 -1.3 -0.8 2.49 0" />';
+  inkFilter.querySelector('defs').append(vehicleFilter);
   body.append(inkFilter);
 
   // One continuous nav material; SVG foregrounds avoid raster background seams.

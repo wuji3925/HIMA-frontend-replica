@@ -206,6 +206,13 @@
   margin: 30px auto;
   font-size: 15px;
 }
+.o-paper .o-diagram {display:block;height:auto;object-fit:contain}
+.o-paper .o-caption {display:block;color:var(--font-secondary);font-size:13px;line-height:1.36}
+.o-paper .o-inline-tip {margin-top:12px}
+.o-paper .o-passage {margin-block:14px 0}
+#screen .journey[data-journey=ota] .o-prose h3 {
+  font-size:16px;line-height:1.45;margin:16px 0 4px;color:var(--font-primary);
+}
 .o-paper h3 {
   font-size: 16px;
   color: #0974bb;
@@ -340,11 +347,11 @@
   margin-left: auto;
   color: var(--faint);
 }
-[data-journey='announcements'] .o-paper > p {
+[data-journey='announcements'] .o-topic-lead > p {
   font-size: 13px;
   color: var(--font-secondary);
 }
-[data-journey='announcements'] .o-paper > span {
+[data-journey='announcements'] .o-topic-lead > span {
   font-size: 11px;
   border: 1px solid;
   border-radius: 8px;
@@ -359,6 +366,7 @@
 #screen .o-full .j-flow {
   container-type: size;
 }
+#screen .o-full .j-flow:has(.o-show) {overflow-anchor:none}
 .o-show {
   --hero-w: min(100cqw, 47.42cqh);
   margin: auto;
@@ -454,9 +462,12 @@
   padding: 16px 16px 60px;
   margin: auto;
 }
+.o-links { display: contents; }
+.o-links > button { width: 100%; }
 .o-details > img,
 .o-details button img {
   width: 100%;
+  height: auto;
   border-radius: 10px;
 }
 .o-details h3 {
@@ -779,6 +790,7 @@
   z-index: 1;
 }
 #screen .o-tabs button {
+  flex: none;
   color: #aaa;
   white-space: nowrap;
   height: 68px;

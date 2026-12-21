@@ -17,7 +17,9 @@
     `<div class="j-tabs">${ids.map(([name, id]) => btn(name, id === current ? 'stay' : 'tab:' + id, id === current ? 'on' : '')).join('')}</div>`;
   const choice = (text, type, value, selected, disabled = false) =>
     `<button data-go="${type}:${value}" aria-pressed="${selected}" ${disabled ? 'disabled' : ''}>${text}</button>`;
-  const art = (name, label) => `<img class="j-banner" src="./assets/journeys/${name}.webp${['charger','ads'].includes(name) ? '?v=24' : ''}" alt="${label}">`;
+  const art = (name, label) => name.endsWith('.jpg')
+    ? '<img class="j-banner" src="./assets/journeys/' + name + '" alt="' + label + '">'
+    : `<img class="j-banner" src="./assets/journeys/${name}.webp${['charger','ads'].includes(name) ? '?v=24' : ''}" alt="${label}">`;
   const carPic = (v) =>
     art(v.managed ? 'm6card' : v.default ? 'ultra' : 'maxcard', v.model).replace('j-banner', 'j-car');
   const vehicle = (v) =>
@@ -71,7 +73,7 @@
     (d) => (d.v.managed ? 1370 : 1401),
     ({ v }) =>
       statusTabs('tires') +
-      `<div class="j-tires"><i></i>${tires.map((n) => `<div aria-label="${n}">${v.managed ? '<b class="warn">ⓘ 低压</b><br>0.0 bar<br>正常<br>0℃' : '正常<br>' + (n.endsWith('前') ? '2.4' : '2.5') + ' bar<br>正常<br>19℃'}</div>`).join('')}</div><p>${v.managed ? '状态更新 2026/02/04 10:32' : '状态更新 2026/03/24 18:53'}</p>`,
+      `<div class="j-tires"><i><img src="./assets/journeys/tire.webp" width="494" height="1080" alt="轮位示意"></i>${tires.map((n) => `<div aria-label="${n}">${v.managed ? '<span><b class="warn">ⓘ 低压</b> <br>0.0 bar</span><br><span>正常 <br>0℃</span>' : '<span>正常 <br>' + (n.endsWith('前') ? '2.4' : '2.5') + ' bar</span><br><span>正常 <br>19℃</span>'}</div>`).join('')}</div><p>${v.managed ? '状态更新 2026/02/04 10:32' : '状态更新 2026/03/24 18:53'}</p>`,
   );
   add(
     'alerts',
@@ -207,7 +209,7 @@
       `<div class="j-seats">${art(v.managed ? 'seats6' : 'seats', '座椅布局')}${Array.from(
         { length: v.managed ? 4 : 6 },
         (_, i) =>
-          `<div style="left:${i % 2 ? 63 : 37}%;top:${[33, 33, 64, 64, 91, 91][i]}%">${['加热', '通风']
+          `<div style="--x:${(i < 4 ? [30,70] : [37.5,62.5])[i%2]}%;top:${(v.managed ? [32.5,32.5,68,68] : [33.5,33.5,64,64,91,91])[i]}%">${['加热', '通风']
             .slice(0, i < 4 ? 2 : 1)
             .map((n) => `<button aria-label="${i + 1}号座椅${n}" data-go="offline"></button>`)
             .join('')}</div>`,
@@ -221,7 +223,7 @@
     (d) => (d.v.managed ? 1533 : 1469),
     ({ v }) =>
       pair(
-        `<div class="j-power"><strong>${v.charge ?? '--'}<small>%</small></strong>未充电<br>请插入充电枪${art(v.managed ? 'power6' : 'power', '电池位置')}${btn('开始充电', 'offline')}</div>`,
+        `<div class="j-power"><strong>${v.charge ?? '--'}<small>%</small></strong><span class="battery-phase">未充电<br>请插入充电枪</span>${art(v.managed ? 'power6' : 'power', '电池位置')}${btn('开始充电', 'offline')}</div>`,
         card('<div class="capture-limit">' + svg('batteryLimit') + '充电上限' + (v.managed ? 0 : 100) + '%</div>' +
           '<div class="capture-scale">50%' + meter(100) + '100%</div><div class="capture-ticks"><span>日常</span><span>长途</span></div>') +
           card(
@@ -248,7 +250,10 @@
         ['穿戴钥匙', 'wear'],
       ],
       id,
-    ) + art(id === 'key' ? 'key2263' : id, '未开通');
+    ) + art(id === 'key' ? 'key2263' : id, '未开通') +
+    '<section class="key-cover"><div><b>未开通</b><small>' +
+      (id==='key'?'本机支持蓝牙和NFC':'支持添加华为穿戴智能手表为钥匙') +
+      '</small></div>'+art('key-emblem.jpg','问界')+'</section>';
   add(
     'key',
     '数字车钥匙',
@@ -317,6 +322,10 @@
     (d) =>
       card('<div class="capture-auth">' + (d.target || garage.find(i=>i.managed)).model + '<small>暂无车牌号</small>' + carPic(d.target || garage.find(i=>i.managed)) + btn('添加授权','stop','j-link') + '</div>') + card(rows(['01','02'].map(i=>['授权用户 '+i+'　家庭用户<br><small>授权范围：远程控制、数字钥匙、车辆位置<br>授权有效期：永久</small>'])), '有效授权（2）'),
   );
+  function controlLabel(s, vehicle) {
+    const label=s==='泊车代驾辅助' ? '泊车<wbr>代驾辅助' : s;
+    return svg(railSymbol(s,vehicle)) + '<br><span' + (s.length > 5 ? ' class="long-name"' : '') + '>' + label + '</span>';
+  }
   add(
     'controls',
     '自定义控制',
@@ -326,9 +335,7 @@
         tiles(
           d.rail.map((s, i) =>
             btn(
-              svg(railSymbol(s,d.v)) +
-                '<br>' +
-                s,
+              controlLabel(s,d.v),
               'remove:' + i,
             ).replace('<button ', '<button draggable="true" data-reorder="' + i + '" '),
           ),
@@ -338,7 +345,7 @@
       ) +
       card(
         tiles(
-          d.all.filter((s) => !d.rail.includes(s)).map((s) => btn(svg(railSymbol(s,d.v)) + '<br>' + s, 'append:' + s)),
+          d.all.filter((s) => !d.rail.includes(s)).map((s) => btn(controlLabel(s,d.v), 'append:' + s)),
           3,
         ),
         '更多控制',
@@ -451,18 +458,60 @@
         ]),
       ) + foot('取消', 'back'),
   );
-  add(
-    'home',
-    '华为家充桩',
-    1806,
-    () => art('charger', '华为家充桩') + '<footer class="j-foot">' + btn('查看安装流程', 'install','capture-install') + btn('立即定购', 'stop', 'j-primary') + btn('扫码添加', 'stop') + '</footer>',
-  );
-  add(
-    'install',
-    '家充桩安装流程',
-    1807,
-    () => art('install', '下单购买、安装电表、带桩上门安装') + '<footer class="j-foot">' + btn('立即购买','stop','j-primary') + btn('扫码添加','stop') + '</footer>',
-  );
+  // E1806 and E1807 show the two indicators and the same actions. The
+  // swipe interaction and simultaneous two-page presentation are web choices.
+  const chargerSlides=[
+    ['home','charger','华为家充桩','安全可靠、预约充电、上门安装、先锋设计'],
+    ['install','install','查看安装流程','下单购买、安装电表、带桩上门安装'],
+  ];
+  function chargerView(page) {
+    const panels=chargerSlides.map(([id,src,label,alt]) =>
+      '<button class="cc-page" aria-pressed="'+(page===id)+'" aria-label="'+label+'" data-go="chargerPage:'+id+'">' +
+      art(src,alt).replace('<img ','<img draggable="false" width="1176" height="1640" ')+
+      '</button>').join('');
+    const markers=chargerSlides.map(([id,src,label]) =>
+      '<button data-go="chargerPage:'+id+'" aria-label="'+label+'" aria-pressed="'+(page===id)+'"></button>').join('');
+    return '<div class="cc-viewport"><div class="cc-strip">'+panels+'</div></div>'+
+      '<footer class="j-foot"><div class="cc-switch" role="group" aria-label="家充桩海报">'+markers+'</div>'+
+      btn('<span>是否满足安装家充桩条件？</span>免费勘测','notSampled','cc-consult')+
+      btn('立即定购','stop','j-primary')+btn('扫码添加','notSampled','cc-scan')+'</footer>';
+  }
+  add('home','华为家充桩',1806,()=>chargerView('home'));
+  add('install','家充桩安装流程',1807,()=>chargerView('install'));
+  // Let an upward pan belong to the reading area, and use the actual scaled
+  // width for horizontal movement. Do not create a new history entry per swipe.
+  function chargerPan(viewport) {
+    let from;
+    const strip=viewport.firstElementChild;
+    viewport.onpointerdown=e=>{
+      if(e.button || !e.isPrimary || getComputedStyle(strip).display==='grid')return;
+      from={id:e.pointerId,x:e.clientX,y:e.clientY,width:viewport.getBoundingClientRect().width};
+    };
+    viewport.onpointermove=e=>{
+      if(!from || e.pointerId!==from.id)return;
+      const dx=e.clientX-from.x,dy=e.clientY-from.y;
+      if(!from.drag) {
+        if(Math.max(Math.abs(dx),Math.abs(dy))<5)return;
+        if(Math.abs(dx)<=Math.abs(dy)){from=null;return;}
+        from.drag=true;
+        viewport.setPointerCapture(from.id);
+      }
+      const next=strip.querySelector('[aria-pressed=false]');
+      const forward=next===strip.lastElementChild?dx<0:dx>0;
+      from.target=forward && Math.abs(dx)>Math.min(64,from.width*.17)?next:null;
+      if(document.body.dataset.motion==='reduce' || matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+      strip.classList.add('tracking');
+      strip.style.setProperty('--pan',Math.max(-100,Math.min(100,dx/from.width*100))*(forward?1:.08)+'%');
+    };
+    viewport.onpointerup=viewport.onpointercancel=viewport.onlostpointercapture=e=>{
+      if(!from || e.pointerId!==from.id)return;
+      const {drag,target}=from;from=null;
+      if(!drag)return;
+      if(target && e.type==='pointerup')target.click();
+      strip.classList.remove('tracking');
+      strip.style.removeProperty('--pan');
+    };
+  }
   const models = himaTrialModels;
   const posters = { 0:['drive','D19-E17'], 1:['drive-r7','D19-E21'], 3:['drive-new-m7','D19-E870'], 6:['drive-m6','D19-E875'] };
   const poster = name => {
@@ -471,7 +520,9 @@
       ([2,7].includes(i) ? art('trial' + i, name) : '') + '<p>当前车型海报待采集</p>');
     const switcher = [0,1,6].includes(i) ? '<div class="hs-poster-offer">' +
       btn('一键预约', 'trialForm') + btn('获取最新购车优惠', 'notSampled') + '</div>' : '';
-    return '<div class="trial-art" data-model="' + i + '">' + art(posters[i][0], name) + switcher + '</div>';
+    return '<div class="trial-copy"><strong>' + name + '</strong>' +
+      btn('填写试驾信息' + svg('chevron'), 'trialForm') + '</div>' +
+      '<div class="trial-art" data-model="' + i + '">' + art(posters[i][0], name) + switcher + '</div>';
   };
   add(
     'drive',
@@ -574,17 +625,18 @@
           ),
         ),
         '常见问题',
-      ) + row('客服邮箱'),
+      ) + '<div class="j-row help-email"><span>客服邮箱</span>' + svg('chevron') + '</div>',
   );
-  add(
-    'points',
-    '我的积分',
-    1675,
-    () =>
-      card('<h3>0 积分</h3>' + row('积分规则', '', 'rules')) +
-      art('points', '玩转积分') +
-      row('积分精选好物', '更多', 'pointsGoods') +
-      art('redeem0', '华为家充桩'),
+  // E1675. Only complete merchandise rows, with one thumbnail per product.
+  add('points', '我的积分', 1675, () =>
+    '<div class="cp-credit"><div><b>0</b> 当前积分</div>' + art('points','玩转积分 · 积分获取及使用攻略') + '</div>' +
+    '<section class="cp-redemptions">' + row('积分精选好物', '更多', 'pointsGoods') +
+    card([
+      ['points-guard', '底盘护板套件 适配M6', '3298', ['满额赢好礼','官方正品','原车孔位']],
+      ['reward-0', '华为家充桩 7kW', '3800', ['满额赢好礼','3C认证','原厂正品']],
+      ['points-etc', '隐藏式内置ETC M9/M8/M7/M6…', '499', ['内置美观','无需安装','长期有效']],
+    ].map(([key,title,price,tags])=>'<div class="cp-perk">'+art(key+'.jpg','')+'<div><span>'+title+
+      '</span><div>'+tags.map(t=>'<small>'+t+'</small>').join('')+'</div><b>¥'+price+'</b></div></div>').join('')) + '</section>',
   );
   add('rules', '积分规则', 1680, () => card(row('积分有效期提示', '请在应用内查看有效期') + row('违约行为')));
   const eventTabs = (id) =>
@@ -618,22 +670,27 @@
       card(row('活动场次', '2026/09/25 – 2026/10/11') + row('报名人数', '1'), '订单信息') +
       foot('取消报名', 'stop'),
   );
-  add(
-    'event',
-    '双12年终回馈',
-    1750,
-    () =>
-      art('event', '双12年终回馈') +
-      card(row('活动时间', '2026/12/03 – 2026/12/31') + row('活动商品', '', 'offers'), '双12年终回馈') +
-      foot('立即报名', 'stop'),
+  add('event', '双12年终回馈', 1750, () =>
+    art('event', '双12年终回馈') +
+    '<section class="cp-feature cp-signup"><h3>双12年终回馈</h3>' +
+    '<dl><dt>活动时间</dt><dd>2026/12/03 10:00–2026/12/31 23:59</dd>' +
+    '<dt>报名时间</dt><dd>2026/12/03 10:00–2026/12/31 23:59</dd></dl>' +
+    '<h4>已有4640人报名参加</h4><h4>活动发起人</h4><p>官方好物推荐官 <em>官方</em></p>' +
+    '<h4>活动介绍</h4>双 12 活动【满额赢好礼】【分享赢好礼】需报名方可参与。' +
+    row('活动商品', '', 'offers') + '</section>' + foot('立即报名', 'stop'),
   );
   add(
     'offers',
     '双12年终回馈',
     1751,
     () =>
-      art('deals', '活动商品') +
-      tiles(['车载精品', '数码智能'].map((n) => btn(n, 'stop'))) +
+      art('deals-prizes.jpg','双12活动 · 限时直降、分享赢好礼、满额赢好礼') +
+      '<section class="cp-promotion"><h3>活动商品</h3><h4>双12　限时直降专区</h4><div class="cp-specials">' +
+      [['mirror','流媒体后视镜 适配R7 2026款','600','2,580','1,980'],
+        ['charger','充放电一体枪','181','1,580','1,399']].map(([key,name,discount,old,price])=>
+        '<section><small>限时直降 ¥'+discount+'</small>'+art('deals-'+key+'.jpg',name)+
+        '<div>'+name+'</div><div><s>¥'+old+'</s> <b>¥'+price+'</b></div></section>').join('')+
+      '</div></section>' +
       foot('立即报名', 'stop'),
   );
   add(
@@ -643,7 +700,8 @@
     (d) =>
       art('ads', 'HUAWEI ADS') +
       card(
-        '<div class="capture-ads">' + art('ads','') + '<div><strong>' + (d.plan ? '¥720' : '¥4999') +
+        '<button type="button" class="ads-close" aria-label="关闭订购面板" data-go="back"><span>×</span></button>' +
+        '<div class="capture-ads"><img class="j-banner" src="'+asset('product-ads')+'" alt=""><div><strong>' + (d.plan ? '¥720' : '¥4999') +
           '</strong><br>ADS高阶功能包（适用搭载 HUAWEI ADS 的问界车型）</div></div><p>已选：' + (d.plan ? '包月' : '包年') + '</p><h3>规格</h3>' +
           tiles(['包年', '包月'].map((t, i) => choice(t, 'plan', i, d.plan === i))) +
           row((d.target?.model || d.v.model) + '<br>•••••••••••••••••', '切换', 'choose') + '<p>* 温馨提示：默认显示爱车当前车辆，请确认车辆信息正确</p>',
@@ -674,16 +732,14 @@
         ]),
       ),
   );
-  add(
-    'topic',
-    '话题',
-    1757,
-    () =>
-      art('topic', '智界三周年') +
-      card(
-        '<h3>#我和智界三周年的故事</h3>' + row('最新　 最热') + row('四季行路，记录我和智界R7这一年', '', 'post'),
-      ) +
-      foot('参与话题', 'stop'),
+  add('topic', '话题', 1757, () =>
+    art('topic', '智界三周年') +
+    '<section class="cp-feature cp-topic"><h3>#我和智界三周年的故事</h3>' +
+    '<p>回忆不停，征集继续！我和智界三周年的故事征集活动第二期如约而至。第一期里，我们收获了许多初见时的怦然心动、相伴中的默契日常，以及数不清的难忘瞬间。还有哪些珍藏片段，在脑海中掀起波澜？</p>' +
+    '<small>670次参与</small><div class="cp-rank"><b>最新</b> 最热</div>' +
+    btn('<div>杰妮 <em>R7</em></div><h4>四季行路，记录我和智界R7这一年</h4>每天80公里的通勤路，从家车位到公司车位，全程交给乾崑智驾，早高峰的疲惫、下雨天的慌乱，都被稳稳…'+
+       '<p>#我和智界三周年的故事</p>', 'post', 'cp-topic-post') + '</section>' +
+    foot('参与话题', 'stop'),
   );
   add('guide', '购车攻略', 2057, () =>
     card(
@@ -758,26 +814,58 @@
   add(
     's9t',
     '试驾报告',
-    1551,
+    '1551 / E1552 / E1553 / E1554',
     () =>
-      '<h3>享界 S9T</h3>' +
-      art('s9t', '试驾车型') +
-      art('driveStats', '行驶信息') +
-      '<h3>了解更多配置</h3>' +
-      art('equipment', '车辆配置') +
-      foot('分享试驾报告', 'stop'),
+      '<section class="report-panel rp-welcome"><div class="rp-summary">' +
+      '<h2>您好</h2><p>请查收您的专属试驾报告<br>有任何疑问，请联系您的专属顾问</p>' +
+      btn('<span class="rp-avatar"></span><span>专属顾问<small>华为智能生活馆 · 重庆光环花园城</small></span>'+svg('phone'),'stop','rp-agent') +
+      '</div>'+art('s9t','鸿蒙智行 · 开启智慧出行新时代')+'</section>' +
+      '<section class="report-panel rp-drive"><div class="rp-summary">' +
+      '<time>2026年02月18日</time><p>您在<br>华为智能生活馆 · 重庆光环花园城</p>' +
+      '<p>体验了</p><h2>享界S9T 浩宇蓝</h2></div>' +
+      art('report-s9t.jpg','享界 S9T 浩宇蓝 · 横纵 9 系，巅峰享境')+'</section>' +
+      '<section class="report-panel rp-stats"><div class="rp-summary">' +
+      '<p>本次试驾</p><h2>行驶了 -- 公里，耗时 -- 分钟</h2><p>百公里平均电耗 -- kWh</p>' +
+      '<div class="rp-savings">相较燃油车，一年<br>可节省的费用约为 <b>16,000<small>元</small></b></div></div>' +
+      art('driveStats','人生如旅 随心所驭 · 平均时速 -- km/h')+'</section>' +
+      '<section class="report-panel rp-more"><div class="rp-summary"><p>感谢您试驾 享界S9T</p><h2>了解更多配置</h2></div>' +
+      '<div class="rp-config"><div class="rp-features">' +
+      ['华为辅助驾驶系统','寰宇美学','百变轿旅大空间','全新鸿蒙座舱','全新华为途灵平台','更多创新配置'].map((text,i)=>
+        btn(art('report-feature-'+i+'.jpg',text),'notSampled')).join('')+
+      '</div>'+btn('立即定制我的享界 '+svg('chevron'),'notSampled','rp-build')+'</div>' +
+      btn('立即解锁隐藏福利','notSampled','rp-benefits')+
+      '<div class="rp-end">'+btn('邀请好友试驾','notSampled')+btn('分享试驾报告','stop')+'</div></section>',
   );
+  // Text and diagrams stay together in reading order. Each figure belongs
+  // to a separate observed section, including markers within the diagram.
+  const lessonSection = (heading, image, alt, text) =>
+    '<section class="lesson-section"><div class="lesson-lead">' + heading + '</div>' +
+    '<figure>' + art(image, alt) + '<figcaption>*画面仅供参考，请以产品实物为准</figcaption></figure>' +
+    '<div class="lesson-detail">' + text + '</div></section>';
+  const manualEnd = '<small>截图节选 · 未采集段落略去，内容以当前车辆手册为准</small>';
   add('trunk', '打开或关闭后备箱', 1612, () =>
-    card(
-      '<h3>打开或关闭后备箱</h3>您可以通过遥控钥匙、下车车锁、中控屏、后备箱按键打开或关闭后备箱。' +
-        art('trunk', '后备箱按键位置'),
-    ),
+    '<article class="lesson-text">' +
+    lessonSection('<h3>打开或关闭后备箱</h3><p>您可以通过遥控钥匙、手机车钥匙、中控屏、后备箱按键打开或关闭后备箱。</p>' +
+      '<h4>后备箱按键打开或关闭后备箱</h4><b>打开后备箱</b>', 'boot-key.jpg', '后备箱开启按键与位置',
+      '<b class="lesson-method">方法</b><p>当车辆解锁后，按下后备箱开启按键打开后备箱；当车辆闭锁后，按下后备箱开启按键，若车辆尾门区域检测到遥控钥匙，可打开后备箱；打开过程中再次按压后备箱开启按键可暂停打开后备箱。</p>') +
+    '<div class="lesson-excerpt"><h4>后备箱防夹功能</h4><p>如果后备箱打开或关闭时碰到阻碍物，将停止当前动作并反转一段距离，移除阻碍物后请尝试打开或关闭后备箱。</p>' +
+    '<b class="lesson-warning">警告</b><ul><li>打开或关闭后备箱时，应确保后备箱开闭路径内无阻碍物（人员或物品），以防止在打开或关闭过程中造成人员受伤或损坏车辆。</li>' +
+    '<li>切勿使用身体任何部位或其他物品测试后备箱防夹功能。</li><li>后备箱吸合过程中，防夹功能不可用，切勿使用身体任何部位或其他物品阻碍后备箱关闭。</li></ul></div>' +
+    lessonSection('<h4>后备箱储物空间</h4>', 'boot-storage.jpg', '后备箱储物空间与挂钩位置',
+      '<ol><li>挂钩 ×2</li><li>后备箱储物盒</li></ol>') + manualEnd + '</article>',
   );
   add('window', '打开或关闭车窗', 1620, () =>
-    card(
-      '<h3>打开或关闭车窗</h3>可通过遥控钥匙或手机车钥匙、中控屏等方式控制车窗。<h3>车窗按键</h3>' +
-        art('window', '车窗按键位置'),
-    ),
+    '<article class="lesson-text">' +
+    lessonSection('<h3>打开或关闭车窗</h3><p>您可以通过车门上的车窗按键、手机车钥匙、中控屏打开或关闭车窗。</p>' +
+      '<h4>车窗按键</h4><p>您可以使用驾驶员车门上的车窗按键操作所有车窗，乘客可以使用自己所在侧车门上的车窗按键，操作对应车窗。</p>',
+      'window-keys.jpg', '驾驶员车门车窗按键 1 至 4',
+      '<ol><li>车窗按键-左前</li><li>车窗按键-右前</li><li>车窗按键-右后</li><li>车窗按键-左后</li></ol>') +
+    lessonSection('<h4>通过中控屏打开或关闭车窗</h4>', 'window-panel.jpg', '中控屏车窗调节选项',
+      '<b class="lesson-method">方法</b><p>在中控屏进入<b>设置 &gt; 车辆控制</b>，点击车窗，展开车窗调节选项（全开、通风或全关）。</p>') +
+    lessonSection('<h4>开启或关闭离车上锁自动关闭车窗</h4>', 'window-lock.jpg', '离车上锁自动关闭车窗设置',
+      '<b class="lesson-method">方法</b><p>在中控屏进入<b>设置 &gt; 车辆控制 &gt; 车锁</b>，点击<b>离车上锁自动关闭车窗</b>开启或关闭离车上锁自动关闭车窗功能。</p>' +
+      '<b class="lesson-tip">提示</b><p>为确保您的车辆及个人物品安全，请确认车窗关闭之后再离开。</p>') +
+    manualEnd + '</article>',
   );
   add('scan', '详情', 2477, () =>
     card(
@@ -787,10 +875,21 @@
         row('开通即插即充', '', 'stop'),
     ),
   );
-  const paths = installOwnerPaths({ add, btn, row, rows, card, tiles, foot, tabs, choice, art, empty, pair });
-  const scenes = installOwnerScenes({ add, btn, card, tiles, row, rows, foot, choice, art, pair, shop, models });
+  // E81 and D19-E102–103 use the same 394 × 294 editorial slot.
+  // The partially observed thumbnail has no substitute photograph.
+  const storyList = (title,intro,count,items) =>
+    '<section class="cp-feature"><h3>'+title+'</h3><p>'+intro+'</p><small>共'+count+'篇内容</small>' +
+    '<div class="cp-stories">' + items.map(([asset,headline,by,stat,go])=>{
+      const body = (asset ? art(asset+'.jpg','') : '') + '<span><span class="story-title">'+headline+'</span>'+
+        (by?'<span class="cp-byline"><span>'+by+'</span><span>'+stat+'浏览</span></span>':'')+'</span>';
+      return go ? btn(body,go,'cp-story') : '<div class="cp-story">'+body+'</div>';
+    }).join('') + '</div>' + (items.length===count?'<p class="cp-finish">— 没有更多内容了 —</p>':'') + '</section>';
+  const paths = installOwnerPaths({ add, storyList, btn, row, rows, card, tiles, foot, tabs, choice, art, empty, pair });
+  const scenes = installOwnerScenes({ add, storyList, btn, card, tiles, row, rows, foot, choice, art, pair, shop, models });
   HimaOriginal.register(add);
   add('shopCatalog','全部分类',HimaShopCatalog.evidence,HimaShopCatalog.render);
+  paths.addOrderDetails();
+  scenes.addProfileViews();
   Object.defineProperty(catalog, 'excerpt', { enumerable: false });
   const extraControls = {
     充电口: 'bolt',
@@ -901,6 +1000,31 @@
       ...controlsFor(garage[0]),
     };
   }
+  // E755. Use pre-projection coordinates for the live page and both
+  // painted panels. The second panel may be edge-on, with no screen width.
+  function positionGuide(menu) {
+    const manual = menu.previousElementSibling;
+    const anchor = manual?.querySelector('.hs-manual [data-go=manualVersion]');
+    if (!anchor?.offsetWidth) return;
+    let x = 0, y = anchor.offsetHeight;
+    for (let el = anchor; el && el !== manual; el = el.offsetParent) {
+      x += el.offsetLeft - el.scrollLeft;
+      y += el.offsetTop - el.scrollTop;
+    }
+    // On a taller cover the V8 page ends on the brown photo surface. On
+    // shorter covers the light chapter card may still be behind the handle.
+    const chapters = manual.querySelector('.j-body > .j-card');
+    const flow = manual.querySelector('.j-flow');
+    if (chapters && flow) {
+      const edge = flow.clientHeight + flow.scrollTop - 10;
+      let top = 0;
+      for (let el = chapters; el && el !== flow; el = el.offsetParent) top += el.offsetTop;
+      const onCard = edge >= top && edge < top + chapters.offsetHeight;
+      if (menu.hasAttribute('data-edge-card') !== onCard) menu.toggleAttribute('data-edge-card', onCard);
+    }
+    menu.style.setProperty('--guide-x', x + 'px');
+    menu.style.setProperty('--guide-y', y + 'px');
+  }
   function open(initial, context) {
     if (initial === 'excerpt' && !context?.excerpt) return;
     const d = context || defaults(initial);
@@ -922,6 +1046,38 @@
       'estimate',
       'price',
     ].includes(initial);
+    // A route can also be opened from the tree. Prepare the same source row
+    // as a tap, even if a different number of columns will be visible on return.
+    const returningTo={
+      purchaseDetail:'[data-go=purchaseDetail]',
+      purchaseHistory:'[data-go=purchaseHistory]',
+      purchaseMap:'[data-go=purchaseMap]',
+      oldHistory:'[data-go=oldHistory]',
+      noHistory:'[data-go=noHistory]',
+      timeline:'[data-go=timeline]',
+    }[id];
+    if (returningTo) {
+      const parent=screen.querySelector('.journey:not([hidden])');
+      const target=parent?.querySelector(returningTo);
+      if (target) {
+        const flow=parent.querySelector('.j-flow');
+        const inset=parent.querySelector('.j-foot');
+        const reveal=()=>{
+          const wrap=flow.getBoundingClientRect(), item=target.getBoundingClientRect();
+          const bottom=inset?.getBoundingClientRect().top ?? wrap.bottom;
+          const zoom=wrap.width/flow.clientWidth;
+          if (zoom>0 && (item.bottom>bottom || item.top<wrap.top))
+            flow.scrollTop+=((item.top+item.bottom-wrap.top-bottom)/2)/zoom;
+        };
+        reveal();
+        const tail=flow.scrollHeight-flow.clientHeight-flow.scrollTop<=2 && flow.scrollTop>0;
+        parent.restoreOrder=()=>{
+          if(tail) flow.scrollTop=flow.scrollHeight;
+          else reveal();
+          delete parent.restoreOrder;
+        };
+      }
+    }
     const node = HimaRoutes.preview(catalog[id].title, '');
     node.classList.add('journey');
     node.journeyState = d;
@@ -939,6 +1095,9 @@
       const saved = [...node.querySelectorAll('input')].map((e) => [e.value, e.checked]);
       const switched = node.dataset.journey && node.dataset.journey !== id;
       node.dataset.journey = id;
+      const composition = window.HimaLayout?.surfaces[id];
+      if (composition) node.dataset.composition = composition;
+      else delete node.dataset.composition;
       const ref = typeof item.ref === 'function' ? item.ref(d) : item.ref;
       node.dataset.evidence = (typeof ref === 'string' && ref.startsWith('D19-')
         ? ref + '　' + item.title + ' · 12 月 19 日截图'
@@ -960,6 +1119,11 @@
           'discount',
           'guideArticle',
           'chargeGuide',
+          'event',
+          'topic',
+          'popular',
+          'offers',
+          'pointsGoods',
           'paymentSetup',
           'paymentDates',
           'messages',
@@ -996,15 +1160,36 @@
       if (id === 'stationDC' && d.stationIndex === 1) node.dataset.evidence = 'E1869 万科城站概况 · 直流空态无对应截图';
       if (id === 'date' && d.day === 15 && d.slot) node.dataset.evidence = 'E1418 仅有未选时段 · 选中效果为本地模拟';
       const [body, footer] = item.render(d).split('<footer');
-      const heading = id === 'nearby'
+      const bar=node.querySelector('.replica-route-bar');
+      bar?.querySelector('.cp-bar-action')?.remove();
+      if (id==='home' || id==='install') {
+        bar.querySelector('strong').textContent=item.title;
+        bar.insertAdjacentHTML('beforeend','<button class="cp-bar-action cc-more" data-go="notSampled" aria-label="更多"><i></i></button>');
+      }
+      if (id==='s9t') {
+        const share='<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.65">' +
+          '<circle cx="14" cy="4" r="2.8"/><circle cx="4" cy="20" r="2.8"/><circle cx="22" cy="20" r="2.8"/>' +
+          '<path d="M12 6 5 18M7 20H19"/></svg>';
+        bar.insertAdjacentHTML('beforeend',btn(share,'stop','cp-bar-action').replace('<button ','<button aria-label="分享试驾报告" '));
+      }
+      if (id==='points' || id==='mall')
+        bar.insertAdjacentHTML('beforeend',id==='points'?btn('积分规则','rules','cp-bar-action'):btn('退货/退款','after','cp-bar-action'));
+      const heading = id === 'storeCity'
+        ? '<div class="j-heading hs-store-head">' +
+          btn(svg('chevron'), 'back', 'hs-return').replace('<button ', '<button aria-label="返回" ') +
+          '<h3>选择城市</h3></div>'
+        : id === 'nearby'
         ? '<div class="j-heading hs-store-head">' +
           btn(svg('chevron'), 'back', 'hs-return').replace('<button ', '<button aria-label="返回" ') +
           '<h3>' + (d.provinces ? '所有门店' : '附近门店') + '</h3>' +
           (d.provinces ? '' : btn('所有门店' + svg('chevron'), 'allStores')) + '</div>'
+        : id === 'manualModels'
+        ? '<div class="j-heading">' + btn(svg('guideMenu'), 'back').replace('<button ', '<button aria-label="收起车型选择" ') + '</div>'
         : id === 'models'
         ? '<div class="j-heading hs-head"><button type="button" class="hs-grip"></button>' +
           btn(svg('chevron'), 'back', 'hs-return').replace('<button ', '<button aria-label="返回" ') +
           '<h3>' + item.title + '</h3></div>'
+        : ['purchaseMap','editSignature','avatarView'].includes(id) ? ''
         : ['storeBrand','storeType'].includes(id)
         ? '<div class="j-heading"><h3>' + item.title + '</h3></div>'
         : sheet
@@ -1019,6 +1204,45 @@
           (footer ? '<footer' + footer : ''),
       );
       const flow = node.querySelector('.j-flow');
+      if(id==='home' || id==='install')chargerPan(flow.querySelector('.cc-viewport'));
+      if(id==='s9t') {
+        // The second slide shares the first row in both wider layouts.
+        // Retain its identity even when the scroll position there is zero.
+        const panels=[...flow.querySelectorAll('.report-panel')];
+        const top=el=>Math.round((el.getBoundingClientRect().top-flow.getBoundingClientRect().top) *
+          flow.offsetWidth/flow.getBoundingClientRect().width);
+        let mark,restored;
+        // WebKit can snap to the next chapter after a temporary fold layout.
+        // The reader owns snapping, never the preview or the returning clone.
+        const reading=()=>{flow.dataset.reading='';};
+        for(const type of ['wheel','touchstart','pointerdown','keydown'])
+          flow.addEventListener(type,reading,{passive:true});
+        node.saveReaderPosition=()=>{
+          delete flow.dataset.reading;
+          if(!flow.clientWidth || Math.abs(flow.scrollTop-restored)<2) return;
+          const tail=flow.scrollHeight>flow.clientHeight && flow.scrollHeight-flow.scrollTop-flow.clientHeight<=2;
+          const i=panels.findIndex(el=>top(el)+el.offsetHeight>Math.min(flow.clientHeight*.36,112));
+          const at=tail?3:Math.max(0,i);
+          mark={at,tail,fraction:Math.max(0,-top(panels[at]))/panels[at].offsetHeight};
+        };
+        node.restoreReport=()=>{
+          if(!mark || !flow.clientWidth) return;
+          const part=panels[mark.at];
+          const target=flow.scrollTop+top(part)+mark.fraction*part.offsetHeight;
+          flow.scrollTop=mark.tail?flow.scrollHeight:Math.round(target<24?0:target);
+          restored=flow.scrollTop;
+        };
+      }
+      if (id==='storeCity') {
+        const list = flow.querySelector('.cp-places');
+        list.querySelector('aside').innerHTML = [...list.querySelectorAll('section')].map(section =>
+          '<button aria-label="定位到 '+section.dataset.letter+'">'+section.dataset.letter+'</button>').join('');
+        list.querySelectorAll('aside button').forEach((button,i)=>button.onclick=()=>{
+          const text = list.querySelectorAll('section')[i];
+          flow.scrollTop = (text.getBoundingClientRect().top-list.getBoundingClientRect().top) /
+            (flow.getBoundingClientRect().height/flow.offsetHeight);
+        });
+      }
       flow.scrollTop = switched ? 0 : y;
       if (id === 'date' && d.slot && !sc) {
         const chosen = node.querySelector('[data-go="slot:' + d.slot + '"]');
@@ -1061,7 +1285,10 @@
       HimaOriginal.mount(node, d, id);
       window.HimaIntegration?.mount(node, d, id);
       node.querySelectorAll('input').forEach((e, i) => {
-        if (saved[i] && !switched) [e.value, e.checked] = saved[i];
+        if (saved[i] && !switched) {
+          [e.value, e.checked] = saved[i];
+          if (id === 'destination' && e.matches('.cp-input')) e.oninput?.();
+        }
       });
       if (id === 'controls') {
         const move = (from, to) => {
@@ -1127,6 +1354,46 @@
       }
     }
     draw();
+    if (id === 'manualVersion') {
+      node.positionBackdrop = () => positionGuide(node);
+      node.positionBackdrop();
+    }
+    if(id==='purchaseMap'){
+      // One logical scroll position for the exposed centre card and the
+      // return action. Measure the settled sheet, ignoring animated transforms.
+      const detail=node.previousElementSibling;
+      const link=detail?.querySelector('[data-go=purchaseMap]');
+      if (link) {
+        const flow=detail.querySelector('.j-flow');
+        const sheet=node.querySelector('.j-flow');
+        // Only this open sheet owns the offsets. Capture before resizing,
+        // otherwise a taller pane has already clamped the old scroll position.
+        const positions=new Map();
+        const key=()=>[flow.clientWidth,flow.clientHeight,sheet.offsetTop,link.offsetHeight].join('/');
+        node.rememberBackdrop=()=>{
+          if(!flow.clientWidth)return;
+          positions.set(key(),flow.scrollTop);
+          if(positions.size>16) positions.delete(positions.keys().next().value);
+        };
+        node.positionBackdrop=()=>{
+          const space=sheet.offsetTop-flow.offsetTop;
+          if(space<link.offsetHeight)return;
+          let y=0;
+          for(let el=link;el && el!==flow;el=el.offsetParent)y+=el.offsetTop;
+          const saved=positions.get(key());
+          if(saved!=null && y>=saved && y+link.offsetHeight<=saved+space) {
+            flow.scrollTop=saved;
+            return;
+          }
+          const top=y-flow.scrollTop;
+          if(top<0 || top+link.offsetHeight>space)
+            flow.scrollTop=y-Math.round((space-link.offsetHeight)*.64);
+          else if(flow.scrollTop && flow.scrollHeight-flow.clientHeight<=Math.max(6,flow.clientHeight*.04))
+            flow.scrollTop=0;
+        };
+      }
+      node.positionBackdrop?.();
+    }
     // Use one travel distance for the scrolling content and the separate fixed footer.
     if (sheet) node.style.setProperty('--sheet-travel', node.querySelector('.j-flow').offsetHeight + (node.querySelector('.j-foot')?.offsetHeight || 0) + 'px');
     if (id === 'paymentSetup')
@@ -1207,6 +1474,26 @@
         return open(action, d);
       }
       switch (action) {
+        case 'chargerPage': {
+          if(!['home','install'].includes(id) || id===val)return;
+          const old=node.querySelector('.cc-strip');
+          const single=getComputedStyle(old).display!=='grid';
+          const offset=old.getBoundingClientRect().left - old.parentElement.getBoundingClientRect().left;
+          const delta=offset/old.getBoundingClientRect().width+(val==='home'?0:1);
+          const focus=b.closest('.cc-switch') && b.matches(':focus-visible');
+          id=val;
+          draw();
+          const strip=node.querySelector('.cc-strip');
+          if(single && document.body.dataset.motion!=='reduce' && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+            strip.classList.add('tracking');
+            const to=val==='home'?0:-100;
+            const move=strip.animate([{transform:'translateX('+(to+delta*100)+'%)'},{transform:'translateX('+to+'%)'}],
+              {duration:Math.max(96,Math.abs(delta)*235),easing:'cubic-bezier(.22,.76,.25,1)'});
+            move.onfinish=move.oncancel=()=>strip.classList.remove('tracking');
+          }
+          if(focus)node.querySelector('.cc-switch [aria-pressed=true]').focus({preventScroll:true});
+          return;
+        }
         case 'tab':
           id = val;
           d.period = 0;
@@ -1525,7 +1812,7 @@
     compare: '参数对比',
     drive: '预约试驾表单',
   };
-  window.Journeys = { open, catalog, defaults, labelsById, paintRail };
+  window.Journeys = { open, catalog, defaults, labelsById, paintRail, positionGuide };
   if (window.HimaBench) {
     HimaBench.start();
     return;
@@ -1562,7 +1849,7 @@
         Promise.all([...node.querySelectorAll('img')].map((img) => img.decode().catch(() => {}))).then(() => {
           if (!node.isConnected || node.hidden) return;
           if (sample==='storage') node.openCapturedDiscussion?.();
-          else node.querySelector('[data-comments]').click();
+          else node.openComments(true);
         });
       }
     });

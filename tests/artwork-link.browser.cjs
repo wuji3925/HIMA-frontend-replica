@@ -81,26 +81,75 @@ const local=/^http:\/\/(127\.0\.0\.1|localhost)\b/.test(root);
       const seen=p.waitForRequest(pattern);
       await choose('shopping');await seen;
       assert.ok(await p.locator('#artPending').isVisible());
+      assert.ok(await p.locator('#artPreviews figure[data-size] span').first().isVisible());
+      const pendingBox=await p.locator('#artTest').boundingBox();
+      if(process.env.OUT) {
+        const dest=process.env.OUT+'/';
+        require('fs').mkdirSync(dest,{recursive:true});
+        await p.locator('#artDetail').screenshot({path:dest+engine+'-art-download.jpg'});
+      }
+      assert.ok(pendingBox.height>=360,'loading must not collapse the guide');
+      const loadingBar=await p.locator('#artPending').boundingBox();
+      assert.ok(Math.abs(loadingBar.y-pendingBox.y)<1,'loading text must stay inside the panel');
+      assert.ok(await p.locator('#artSet').isHidden());
+      assert.ok(await p.locator('#artProof').isHidden());
       assert.equal(await p.locator('#artPreviews img').count(),0);
       assert.ok(await p.locator('#artExportJSON').isDisabled());
       assert.ok(await p.locator('#artShare').isHidden());
       await choose('charge');await ready();
       release();await p.waitForLoadState('networkidle');
       assert.match((await view()).asset,/service-banner\.png/);
-      // Use a different resource so the cancelled load's memory cache cannot
-      // satisfy the failure probe in WebKit.
-      const broken='**/research/20261102/assets/campaign-hero.png';
+      // Use a source outside Discover. WebKit can serve the hidden V8
+      // channel from its image cache even when the network is intercepted.
+      const broken='**/journeys/report-feature-0.jpg';
       await p.route(broken,r=>r.fulfill({status:503,headers:{'Cache-Control':'no-store'},body:''}),{times:1});
-      const failed=p.waitForResponse(r=>r.url().endsWith('campaign-hero.png') && r.status()===503);
-      await choose('campaign');await failed;
+      const failed=p.waitForResponse(r=>r.url().endsWith('report-feature-0.jpg') && r.status()===503);
+      await choose('drive-feature');await failed;
       await p.locator('#artReload').waitFor();
+      assert.equal(await p.locator('#artPreviews figure').count(),0);
       assert.equal(await p.locator('#artPreviews img').count(),0);
       assert.ok(await p.locator('#artProof').isHidden());
       await p.click('#artReload');await ready();
-      assert.match((await view()).asset,/campaign-hero\.png/);
+      assert.match((await view()).asset,/report-feature-0\.jpg/);
       assert.ok(await p.locator('#artExportJSON').isEnabled());
       assert.ok(await p.locator('#artShare').isVisible());
       console.log(engine,'invalid input, stale image cancellation, no stale measurements and retry PASS');
+      // The toolbar wraps on a narrow host. Measure the actual image frames
+      // on both sides of a delayed response, not only the loaded screenshot.
+      for(const width of [1440,768,320]) {
+        const s=await b.newPage({viewport:{width,height:width>800?960:780}});
+        s.on('pageerror',e=>errors.push(e.message));
+        let resume;
+        const gate=new Promise(r=>resume=r);
+        try {
+          const url=root+'os7.html?page=discover&os=harmony&model=xt&pose=1&art=shopping&artSet=cross';
+          await s.route(pattern,async r=>{await gate;await r.continue();},{times:1});
+          await s.goto(url,{waitUntil:'domcontentloaded'});
+          const frames=stage=>s.evaluate(async stage=>{
+            const panel=document.getElementById('artDetail');
+            if(panel.scrollWidth>panel.clientWidth+1) throw Error(stage+': horizontal overflow');
+            await document.fonts.ready;
+            return [...document.querySelectorAll('#artPreviews figure>div')].map(node=>{
+              const b=node.getBoundingClientRect();
+              return [b.x,b.y,b.width,b.height];
+            });
+          },stage);
+          await s.locator('#artPending').waitFor();
+          const loading=await frames('pending');
+          assert.equal(loading.length,3);
+          const shot=phase=>process.env.OUT && s.locator('#artDetail').screenshot({
+            path:process.env.OUT+'/'+engine+'-'+width+'-'+phase+'.jpg'
+          });
+          await shot('pending');
+          resume();
+          await s.locator('#artTest[aria-busy=false] #artPreviews img').first().waitFor();
+          await s.evaluate(()=>Promise.all(Array.from(document.querySelectorAll('#artPreviews img'),i=>i.decode())));
+          const shown=await frames('shown');
+          await shot('ready');
+          assert.deepEqual(shown,loading,'artwork shifted while loading at '+width);
+        } finally {resume();await s.close();}
+      }
+      console.log(engine,'stationary image frames on slow load (320, 768, 1440) PASS');
     }
     assert.deepEqual(errors,[]);
   } finally {await b.close();}

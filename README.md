@@ -4,9 +4,27 @@
 
 在验收台的复刻页面直接操作，切换「原版 / 目标适配」或设备后可继续同一任务。试试从服务页点「去预约」，选择项目和排期，在联系人页切端填写，再去我的订单查看或取消。所有交易、车控和预约仅在本机演示。[验收路径及证据边界](./ADAPTIVE.md) · [页面台账](./APP_COVERAGE.md)
 
-## 2026-12-20 三端布局与配图
+## 2026-12-21 三折叠逐页复核
 
-[折叠与三端实现](./FOLD_ADAPTATION.md) · [26 类组件配图清单](./ARTWORK.md) · [试排一张图](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?page=discover&os=harmony&model=xt&art=discover&artSet=bundle) · [M6 快捷控制](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?page=car&vehicle=m6&model=xt&pose=2) · [充电补能分类](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?page=select&sample=shopCatalog&stateId=energy&os=android&model=fold7)
+[79 秒操作回放](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4) · [直接看智选购车展开与折回](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=43.8) · [分段说明与修订证据](./FOLD_REVIEW.md#按操作回放)
+
+[259 个状态 × 25 档窗口](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold/contact/ledger.html#service-0&scope=triple&grid=1) · [七页改前改后与车型对照](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold/contact/index.html#car-0&scope=triple)
+
+在总览输入页面名或证据编号，点「三折叠对照」并排看五档。勾选「带标注打开」后点缩略图，进入该页、该状态和对应的工程窗口。验收台的「折叠图册」也会定位到当前状态。示例页可继续看改前改后与分镜。点击「缺同态图」可逐一核对 9 条仅有相关截图和 4 条尚无截图的记录。
+
+[服务双屏](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?os=harmony&model=xt&pose=1&page=service&motion=full) · [爱车三屏](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?os=harmony&model=xt&pose=0&page=car&motion=full) · [家充桩两张海报](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?os=harmony&model=xt&pose=1&page=service&sample=install) · [打开折叠图册](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold/index.html#key=service-0&mode=fold&model=xt) · [滑动对照](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold/index.html#key=service-0&mode=diff&model=xt&pose=0&wipe=1&at=48) · [逐图核对尺寸](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold/index.html#key=service-0&mode=fold&model=xt&marks=1&sizes=1) · [复核方法](./FOLD_REVIEW.md)
+
+[TriFold 展开到换边](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold/index.html#key=service-0&mode=motion&model=tri&frame=7) · [反向同一位置](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold/index.html#key=service-0&mode=motion&model=tri&frame=15) · [屏幕像素、应用窗口和停点依据](./FOLD_ADAPTATION.md#先核对屏幕和窗口)
+
+分镜图册可选 15 组预设和 25 档窗口，七组页面覆盖爱车、服务、家充、购车、精选、公告和车主指南。查看[半程的 V8 版本菜单](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold/index.html#key=manualVersion-default&mode=motion&model=xt&frame=10)，或[在验收台拖动](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?page=service&sample=manualVersion&os=harmony&model=xt&pose=1&motion=full)。完整 259 个状态的图册可在本机[按步骤生成](./FOLD_ADAPTATION.md#生成本机截图与翻转对照册)。
+
+在 Mate XT 下点「单屏」「双屏」「三屏」，或拖动下方滑杆。手机上点放大画布，选择左侧、中间或右侧查看局部。停在双屏时，可继续展开右侧屏幕，松手后操作当前业务。点「可视化标注」再点一张图片，核对所在栏、图文行、图框裁切与当前窗口可见范围。锁定充电横幅再拖动，紫框跟随图框并显示两端尺寸。红色斜线表示图片和固定页签或操作区的交集。[逐帧看双屏停点](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold/index.html#key=service-0&mode=motion&model=xt&frame=10)，切换页面会保留当前帧。
+
+[并排查看单、双、三屏的栅格与避让](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold/index.html#key=service-0&mode=fold&model=xt&grid=1) · [核对门店与充电横幅的裁切和净露出](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold/index.html#key=service-0&mode=fold&model=xt&marks=1&sizes=1)。在验收台开启标注后点「折叠图册」，会一并打开栅格。每档下方可点「查看标注」回到对应的可操作页面。
+
+### 三端布局与配图
+
+[折叠与三端实现](./FOLD_ADAPTATION.md) · [61 类组件配图清单](./ARTWORK.md) · [试排一张图](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?page=discover&os=harmony&model=xt&art=discover&artSet=bundle) · [M6 快捷控制](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?page=car&vehicle=m6&model=xt&pose=2) · [充电补能分类](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?page=select&sample=shopCatalog&stateId=energy&os=android&model=fold7)
 
 拖动画布下方滑杆预览折叠、展开，在同一页面切换系统。点击尺寸旁的放大按钮体验操作，按 Esc 返回。打开组件配图指南，可把同一张图投到三个组件，逐窗口检查裁切和出图像素。三端适配均为网页原型，原生材质、真实折叠铰链和手势时间线需在设备上复验。
 

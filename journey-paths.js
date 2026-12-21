@@ -1,5 +1,5 @@
 // Screenshot-backed scenes shared by both previews. No map SDK, device permissions or network requests.
-window.installOwnerPaths = ({ add, btn, row, rows, card, tiles, foot, tabs, choice, art, empty, pair }) => {
+window.installOwnerPaths = ({ add, storyList, btn, row, rows, card, tiles, foot, tabs, choice, art, empty, pair }) => {
   const stations = [
     {
       name: '深圳金园公寓A区西侧负一层交流站',
@@ -18,6 +18,25 @@ window.installOwnerPaths = ({ add, btn, row, rows, card, tiles, foot, tabs, choi
       ref: 1869,
     },
   ];
+  // E220 exposes these two complete list cards, but no map coordinate,
+  // tariff breakdown or order flow. Never add them to the routable stations.
+  const listOnly = [
+    {
+      name: '深圳金园公寓A2区负一层交流站',
+      dist: 0.28,
+      price: '0.45',
+      count: '40/62',
+      tags: ['华为', '积分充电', '内部站点', '车友充过', '交流慢充'],
+    },
+    {
+      name: '深圳金园公寓C区地面超充站',
+      dist: 0.31,
+      price: '0.81',
+      dc: true,
+      count: '12/12',
+      tags: ['华为', '高压快充', '华为超充', '即插即充', '积分充电', '直流快充'],
+    },
+  ];
   window.HimaIntegration?.registerStations(stations);
   const filters = [
     ['资源类型', '直流快充', '华为超充', '交流慢充'],
@@ -31,31 +50,40 @@ window.installOwnerPaths = ({ add, btn, row, rows, card, tiles, foot, tabs, choi
     '<div class="cp-tags">' +
     s.tags
       .slice(0, -1)
-      .map((n) => '<span>' + n + '</span>')
+      .map((n) => (n === '积分充电' ? '<span class="cp-points-tag">' : '<span>') + n + '</span>')
       .join('') +
     '</div>';
-  const stationCard = (s, i) =>
+  const stationCard = (s, extra) =>
     btn(
-      `<strong>${s.name}</strong><small>${s.dist.toFixed(2)}km</small>${tags(s)}<div><em>直流</em> -/-　<b>交流</b> ${s.count} <strong>¥${s.price}<small>/度起</small></strong></div>`,
-      i ? 'station' : 'nearStation',
-      'cp-station',
+      '<div class="cp-site-title"><strong>'+s.name+'</strong><small>'+s.dist.toFixed(2)+'km</small></div>'+
+      tags(s)+'<div class="cp-site-power"><span><em>直流</em> '+(s.dc?s.count:'-/-')+'</span>'+
+      '<span><b>交流</b> '+(s.dc?'-/-':s.count)+'</span><strong>¥'+s.price+'<small>/度起</small></strong></div>',
+      s.i == null ? 'stationPreview' : s.i ? 'station' : 'nearStation',
+      'cp-station' + (extra?' cp-more-result':''),
     );
   const results = (d) => {
-    const list = stations
-      .map((s, i) => ({ ...s, i }))
+    const list = [{...stations[0],i:0}, ...listOnly, {...stations[1],i:1}]
       .filter((s) => (d.tags || []).every((t) => s.tags.includes(t)) && s.name.includes(d.query || ''));
     if (d.sort === 2) list.sort((a, b) => Number(a.price) - Number(b.price));
     else if (d.sort === 1) list.sort((a, b) => a.dist - b.dist);
+    // Keep the active pin first when opening the list, resizing or returning.
+    // Do not remount the first card during the drawer gesture.
+    const pin = d.pin;
+    if (pin != null) list.sort((a,b) => Number(b.i === pin) - Number(a.i === pin));
+    const extra = s => pin != null ? s.i !== pin : s.i == null && !d.tags?.length && !d.query;
     return (
-      list.map((s) => stationCard(s, s.i)).join('') ||
+      list.map(s => stationCard(s, extra(s))).join('') ||
       '<p>样本站点中没有匹配结果</p>' + btn('清空筛选', 'clearStations', 'j-link')
     );
   };
   const map = (
     car = false,
-  ) => `<div class="cp-map ${car ? 'cp-car' : ''}" aria-label="${car ? '历史停车位置' : '充电地图'}"><div class="cp-base"></div>
+  ) => `<div class="cp-map ${car ? 'cp-car' : ''}" ${window.HimaMapPlans?'data-diagram':''} aria-label="${car ? '历史停车位置' : '充电地图'}"><div class="cp-base">${window.HimaMapPlans?.[car?'parking':'district']||''}</div>
 ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i)).join('')}
 <div class="cp-tools">${car ? btn(svg('bolt') + '充电', 'stationMap') + btn(svg('car') + '位置', 'center') : ''}${btn('＋', 'zoom:1') + btn('−', 'zoom:-1') + btn(svg('location') + '定位', 'center')}${car ? btn(svg('sound') + '闪灯鸣笛', 'offline') : ''}</div><small>历史画面 · 非实时</small></div>`;
+  const listToggle = (d, mini=false) =>
+    '<button class="cp-near-toggle'+(mini?' cp-mini-more':'')+'" aria-expanded="'+!!d.expanded+
+    '" data-go="drawer">'+(mini?'':'附近推荐 ')+'<span>展开</span><span>收起</span></button>';
   const banner = () => btn('ⓘ 开通信用支付，享受先充后付体验　 去开通 ›', 'paymentSetup', 'cp-ad');
   add(
     'location',
@@ -74,8 +102,8 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
     (d) => (d.expanded ? 220 : 602),
     (d) => `<div class="cp-stage">${map()}<div class="cp-drawer" data-expanded="${!!d.expanded}">${banner()}
 <div class="cp-list"><button class="cp-grab" aria-label="展开或收起站点列表" aria-expanded="${!!d.expanded}" data-go="drawer"><i></i></button>
-<div class="cp-search">${btn(svg('search') + '搜索目的地和充电站', 'destination')}${btn('排序', 'sorting', 'cp-mini-sort')}${btn(svg('filter') + '筛选', 'filters')}</div>
-<div class="cp-sort"><span>附近推荐</span>${btn(order[d.sort || 0] + ' ▾', 'sorting')}</div>
+<div class="cp-search">${btn(svg('search') + '搜索目的地和充电站', 'destination')}${listToggle(d,true)}${btn('排序', 'sorting', 'cp-mini-sort')}${btn(svg('filter') + '筛选', 'filters')}</div>
+<div class="cp-sort"><span><i>深圳市龙岗区坂田街道</i>附近推荐</span>${listToggle(d)}${btn(order[d.sort || 0] + ' ▾', 'sorting')}</div>
 <div class="cp-chips">${['直流快充', '华为超充', '即插即充', '积分充电', '停车优惠', '交流慢充'].map((t) => choice(t, 'quickFilter', t, (d.tags || []).includes(t))).join('')}</div>
 <div class="cp-results">${results(d)}</div></div></div></div>`,
   );
@@ -84,7 +112,8 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
     '搜索目的地和充电站',
     604,
     (d) =>
-      '<input type="search" class="cp-input" aria-label="搜索目的地和充电站" placeholder="搜索目的地和充电站" autocomplete="off"><div class="cp-results"></div>',
+      '<label class="cp-destination">' + svg('search') +
+      '<input type="search" class="cp-input" aria-label="搜索目的地和充电站" placeholder="搜索目的地和充电站" enterkeyhint="search" autocomplete="off"></label><div class="cp-results"></div>',
   );
   add(
     'sorting',
@@ -301,18 +330,18 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
         ]),
       ) + foot('确定', 'savePeriod', true).replace('上一步', '取消'),
   );
-  add(
-    'chargeGuide',
-    '充电指南',
-    2473,
-    () =>
-      art('guideHero', '充电指南') +
-      card(
-        row('鸿蒙智行智能充电服务', '2026年11月28日更新', 'guideArticle') +
-          row('先充电，后付费', '信用支付', 'paymentSetup') +
-          row('华为家充桩', '', 'home'),
-      ),
-  );
+  add('chargeGuide','充电指南','D19-E102 / D19-E103 / D19-E108',() =>
+    art('guideHero','充电指南') + storyList('充电指南','充电指南、家充桩选购使用指导、充电分享',9,[
+      ['guide-1','鸿蒙智行智能充电服务（2026年11月28日更新）','官方充电小顾问','187.8w','guideArticle'],
+      ['guide-2','先充电，后付费！一步开启“不花钱”的充电体验（20…','官方充电小顾问','19.2w'],
+      ['guide-3','为什么等车期间要安装家充桩','官方充电小顾问','104.2w'],
+      [null,'华为家充桩｜鸿蒙智行官方…','官方充电小顾问','40.8w'],
+      ['guide-5','购买家充桩，如何不踩雷？','官方充电小顾问','7.5w'],
+      ['guide-6','交流慢充无法拔枪怎么办？','官方充电小顾问','1.9w'],
+      ['guide-7','超充快充无法拔枪怎么办','官方充电小顾问','8.6w'],
+      ['guide-8','车辆补能｜充电服务操作指南','官方产品经理','3.0w'],
+      ['guide-9','车辆补能｜华为家充桩操作指南','官方充电小顾问','1.7w'],
+    ]));
   const bills = [
     ['2026/08/23 16:58:56', '22.02', '25.44', '456'],
     ['2026/08/07 20:43:36', '43.75', '31.68', '452'],
@@ -370,73 +399,99 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
   }
   add('bill', '订单详情', 'D19-E777 / D19-E778', () => receipt(0));
   add('billSummary', '订单详情', 'D19-E780 / D19-E781', () => receipt(1));
-  const itemLine = (asset, name, value) =>
-    `<div class="cp-item">${art(asset, name)}<div>${name}<p>${value}</p></div></div>`;
-  add(
-    'software',
-    '软件订单',
-    1452,
-    () =>
-      [
-        ['2026/05/22 15:57', 'package', '无麦K歌 适配 M6/M9/M8/M7 一次性购买', '499'],
-        ['2026/03/09 10:30', 'membership', '爱奇艺黄金 VIP 会员年卡', '258'],
-      ]
-        .map(([date, img, name, sum]) =>
-          card(
-            row(date, '交易关闭') +
-              itemLine(img, name, '×1') +
-              row('订单编号', sum === '499' ? '1779••••21946' : '1773••••76533') +
-              row('合计', '¥' + sum),
-          ),
-        )
-        .join('') + '<p>没有更多订单了</p>',
-  );
-  add('occupancy', '占位订单', 2091, () => empty('没有订单'));
-  add('purchase', '购车订单', 2064, () =>
+  const endOrders = '<p class="cp-end">— 没有更多订单了 —</p>';
+  add('software', '软件订单', 'D19-E161 / E1452', () =>
     [
-      ['v8Max', '享界 V8 Max · 800V 增程', '¥331,800'],
-      ['v8Ultra', '享界 V8 Ultra · 800V 增程', '¥365,800'],
-      ['cyan', '问界 新M8', '暂无报价'],
-    ]
-      .map(([img, n, value], i) =>
-        card(
-          row('交易关闭') +
-            itemLine(img, n, value) +
-            `<div class="cp-links">${btn('订单历史', ['timeline', 'noHistory', 'oldHistory'][i], 'cp-link')}${btn('再次订购', 'showroom', 'cp-link')}</div>`,
-        ),
-      )
-      .join(''),
-  );
-  for (const [key, ref, closed, submitted] of [
-    ['timeline', 2067, '2026/12/15 10:23:19', '2026/12/14 16:22:52'],
-    ['oldHistory', 126, '2026/10/27 18:42:01', '2026/10/27 16:25:47'],
-  ]) {
-    add(
-      key,
-      '订单历史',
-      ref,
-      () =>
-        row('订单编号', ref === 2067 ? '2873••••0508' : '2873••••9795') +
-        `<ol class="cp-time"><li>交易关闭<p>${closed}</p></li><li>提交订单<p>${submitted}</p></li></ol>`,
-    );
+      ['2026/05/22 15:57','package','无麦K歌 适配M6/M9/M8/M7 一次性购买','499','1779••••1946'],
+      ['2026/03/09 10:30','membership','爱奇艺黄金VIP会员年卡 年卡黄金VIP会员','258','1773••••6533'],
+    ].map(([date,img,name,sum,number]) => card(
+      '<div class="cp-placed">'+date+'<span>交易关闭</span></div>'+
+      '<div class="cp-item">'+art(img,name)+'<div>'+name+'<p>x1</p></div><span>¥'+sum+'</span></div>'+
+      '<div class="cp-number">订单编号　'+number+'</div>'+
+      '<div class="cp-total">合计　<span>¥'+sum+'</span></div>',
+    )).join('')+endOrders);
+  add('occupancy', '占位订单', 2091, () => empty('没有订单'));
+  // D19-E784, E788–794 and E177. Separate matching vehicles are separate orders.
+  // Only the last S9 has an observed detail path. No phone, name or order ID from the captures.
+  const m6Long=['m6','问界 M6 Max+ 长续航版 · 纯电 · 后驱 · 五座 · 钛空银 · 电光橙 · 21英寸黑曜风刃轮毂 · 有副…','303,800'];
+  const lastS9=['s9','享界 S9 Max · 纯电 · 四驱 · 五座 · 100度 · 浩宇蓝 · 琥珀棕 · 21英寸星辉锻铣轮毂 · 标准套件 · 无智能投影巨幕系统 · 有后排零重力座椅套装 · 物理外后视镜 · 无智慧电动门'];
+  const closedOrders=[
+    ['v8max','享界 V8 Max · 800V 增程 · 后驱 · 七座 · 56度电池包 · 旷野金 · 摩卡棕 · 19英寸六芒星恒轮…','331,800','timeline'],
+    ['v8ultra','享界 V8 Ultra · 800V 增程 · 后驱 · 七座 · 56度电池包 · 云雾白 · 摩卡棕 · 19英寸六芒星恒轮…','365,800','noHistory'],
+    ['newm8','问界 新M8',null,'oldHistory'],
+    ['h5','尚界 H5 Pro · 增程 · 后驱 · 五座 · 原野绿 · 琥珀棕 · 20英寸多辐星璨轮毂 · 有科技选装','176,800'],
+    ['rx','智界 RX Ultra+ · 纯电 · 四驱 · 五座 · 闪蝶蓝 · 赤影白 · 22英寸五辐锋影轮毂 · 有主驾智能环抱…'],
+    ['h5max','尚界 H5 Max+ · 增程 · 后驱 · 五座 · 原野绿 · 琥珀棕 · 20英寸多辐星璨轮毂 · 有科技选装','196,800'],
+    ['m6ice','问界 M6 Max · 纯电 · 后驱 · 五座 · 流光青 · 电光橙 · 21英寸黑曜风刃轮毂 · 无后排娱乐屏…','253,800'],
+    ['m6','问界 M6 Max+ · 纯电 · 后驱 · 五座 · 钛空银 · 电光橙 · 21英寸黑曜风刃轮毂 · 无后排娱乐屏套…','273,800'],
+    m6Long,m6Long,
+    ['h5green','尚界 H5 Pro · 增程 · 后驱 · 五座 · 原野绿 · 凝夜紫 · 20英寸多辐轮毂 · 有科技选装'],
+    ['r7','智界 R7 Ultra · 纯电 · 四驱 · 五座 · 暗夜紫 · 标配黑曜套件 · 赤茶橘 · 21英寸黑曜双十辐高性…','335,800'],
+    ['s9tblue','享界 S9T Ultra · 纯电 · 四驱 · 五座 · 100度电池包 · 浩宇蓝 · 松露棕 · 21英寸星辉锻铣轮毂 · 标…','408,800'],
+    ['z7t','尚界 Z7T Max+ · 五座 · 纯电 · 后驱 · 晚山新绿 · 20英寸双五辐炫金轮毂 · 有运动套件 · 闪金…','288,800'],
+    ['s9t','享界 S9T Ultra · 纯电 · 四驱 · 五座 · 100度电池包 · 星玫粉 · 星云红 · 21英寸星辉锻铣轮毂 · 标…','412,800'],
+    m6Long,
+    ['v9','七座 · 四驱 · 智界 V9 Ultra+ · 增程 · 有森林级车载制氧系统 · 有尊享零重力座椅 · 53度电池…'],
+    ['z7tultra','尚界 Z7T Ultra · 五座 · 纯电 · 四驱 · 晚山新绿 · 20英寸双五辐黑曜轮毂 · 有运动套件 · 闪金…','324,800'],
+    ['m9','问界 M9'],
+    ['z7tmax','尚界 Z7T Max · 五座 · 纯电 · 后驱 · 晚山新绿 · 20英寸双五辐星芒轮毂 · 有运动套件 · 缥云…','263,800'],
+    ['m8','问界 M8 Max · 增程 · 五座 · 长续航 · 无踏板 · 896线双光路图像级激光雷达 · 无智能激光投影…','395,800'],
+    ['s9', lastS9[1].split(' · 无智能')[0]+'…'], lastS9,
+  ];
+  function orderCar([img,name,value], detail=false) {
+    return art('order-'+img+'.jpg',name.split(' · ')[0])+'<span><span class="cp-trim">'+name+
+      '</span><span class="cp-quote">'+(value?'¥ '+value:'暂无报价')+'</span>'+(detail?'x1':'')+'</span>';
+  }
+  const actions = (history,repeat='stop') =>
+    btn('订单历史',history||'stop','cp-link')+btn('再次订购',repeat,'cp-link');
+  add('purchase','购车订单','D19-E784 / D19-E788 / D19-E789 / D19-E790 / D19-E791 / D19-E177 / D19-E792 / D19-E794',() =>
+    closedOrders.map((order,i)=>{
+      const last=order===lastS9;
+      return card('<div class="cp-status">交易关闭</div>'+
+        (last?btn(orderCar(order),'purchaseDetail','cp-auto'):'<div class="cp-auto">'+orderCar(order)+'</div>')+
+        '<div class="cp-links">'+actions(last?'purchaseHistory':order[3],i<3?'showroom':'stop')+'</div>');
+    }).join('')+endOrders);
+  const historyBody=(number,closed,submitted)=>
+    row('订单编号',number)+'<ol class="cp-time"><li>交易关闭<p>'+closed+
+      '</p></li><li>提交订单<p>'+submitted+'</p></li></ol>';
+  add('timeline','订单历史',2067,()=>historyBody('2873••••0508','2026/12/15 10:23:19','2026/12/14 16:22:52'));
+  add('oldHistory','订单历史','D19-E785 / D19-E786',()=>historyBody('2873••••8806','2026/10/27 17:43:04','2026/10/27 16:38:35'));
+  function addOrderDetails(){
+    const offers=[
+      [art('order-trunk.jpg','TPE后备箱垫'),'TPE后备箱垫 适配…','368'],
+      [art('order-mate.jpg','HUAWEI Mate X8'),'HUAWEI Mate X8','13999'],
+      ['<img class="j-banner" alt="华为家充桩" src="./assets/d19/wallbox.webp">','华为家充桩 7…','3800'],
+    ].map(([img,name,price])=>'<div>'+img+'<span>'+name+'</span><small>¥'+price+'</small></div>').join('');
+    add('purchaseDetail','订单详情','D19-E795 / D19-E797 / D19-E798',()=>
+      pair(
+        '<h2>交易关闭</h2>'+card('<div class="cp-auto">'+orderCar(lastS9,true)+'</div>')+
+        '<h3 class="cp-recommend">为您准备'+btn('更多 '+svg('chevron'),'stop')+'</h3><div class="cp-offers">'+offers+'</div>',
+        card('华为智能生活馆 · 深圳卓悦中心'+
+          '<p>营业时间　10:00–22:00</p><p>地址　广东省深圳市福田区福田街道岗厦社区福华路346号岗厦城 L1-L2</p>'+
+          '<div class="cp-contact">'+btn(svg('phone')+' 打电话','stop')+btn(svg('navigation')+' 14.67km','purchaseMap')+'</div>','体验中心')+
+        card(rows([['订单编号','2873••••7386'],['下单时间','2025/11/12 22:23:49'],['支付意向金','¥ 0'],['支付定金','¥ 3000']]),'订单信息')+
+        card(rows([['姓名','••'],['手机','•••••••••••']]),'购买人信息'),
+      )+'<footer class="j-foot cp-links">'+actions('purchaseHistory')+'</footer>');
+    add('purchaseHistory','订单历史','D19-E799 / D19-E800',()=>
+      historyBody('2873••••7386','2025/11/12 22:27:40','2025/11/12 22:23:49'));
+    add('purchaseMap','导航选择','D19-E803',()=>
+      btn('发送到车','stop')+btn('高德地图','stop')+btn('取消','back'));
   }
   add('noHistory', '订单历史', 2064, () => empty('这笔订单没有历史节点样本'));
-  add(
-    'mall',
-    '精选订单',
-    1449,
-    () =>
-      row('售后/退款', '', 'after') +
-      [
-        ['nova 15 Ultra 256GB', '4199'],
-        ['羊绒毛毯', '3480'],
-        ['nova 15 Pro', '3499'],
-      ]
-        .map(([t, sum], i) =>
-          card(row('交易关闭') + row(t, '¥' + sum, i ? 'stop' : 'mallDetail') + row('共计', '¥' + sum)),
-        )
-        .join(''),
-  );
+  add('mall','精选订单','D19-E163 / D19-E164 / D19-E165',() => [
+    ['2026/03/09 10:29','nova15u','【鸿蒙智行专享】nova 15 Ultra 256GB 带感绿 双卡…','4199'],
+    ['2026/03/09 10:28','blanket','尊享羊绒毛毯 浅棕色','3480'],
+    ['2026/01/30 14:56','nova15p','【鸿蒙智行专享】nova 15 Pro 256GB 好搭紫 双卡…','3499'],
+    ['2025/12/29 18:09','rope','【精选用户专享】鸿蒙智选 沃莱智能跳绳S2 曜石黑…','109'],
+    ['2025/12/05 18:33','mate80','【精选用户专享】HUAWEI Mate 80 Pro Max…','7999'],
+    ['2025/12/02 10:49','mate80','【精选用户专享】HUAWEI Mate 80 Pro 12GB+512GB…','6499'],
+    ['2025/10/25 17:55','scent','檀玛香氛（大师系列）适配智界 · 瑰意单支装','158'],
+  ].map(([stamp,key,name,price],i)=>card(
+    '<section class="cp-shipment"><div><time>'+stamp+'</time><span>交易关闭</span></div>'+
+    btn(art('order-'+key+'.jpg','')+'<span>'+name+'<small>×1</small></span><b>¥'+price+'</b>',
+      i?'notSampled':'mallDetail','cp-shipment-item')+
+    '<small>订单编号　•••••••••••••••</small><div>共计　<b>¥'+price+'</b></div></section>')).join('')+
+    '<p class="cp-finish">— 没有更多订单了 —</p>');
   add('mallDetail', '订单详情', 2085, () => '<p class="cp-limit">真机记录仅加载了标题，暂无详情内容</p>');
   add(
     'after',
@@ -569,7 +624,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
         card(
           row('出行时间', '<input type="time" aria-label="出行时间">') +
             row('周期', '单次') +
-            row('法定工作日', '<input type="checkbox" aria-label="法定工作日">') +
+            '<label class="j-row plan-weekday">法定工作日<small><input type="checkbox" aria-label="法定工作日"></small></label>' +
             row('名称', '<input aria-label="计划名称" placeholder="请输入" maxlength="20">'),
         ),
         [equipment.slice(0, 3), equipment.slice(3, 7), equipment.slice(7)]
@@ -614,8 +669,13 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
       bar.querySelector('.capture-search')?.remove();
       bar.append(node.querySelector('.j-flow .capture-search'));
     }
-    const search = node.querySelector('.cp-input');
+    // E604 has a single search line alongside Back. Keep this input in the
+    // route so focus, IME avoidance and the query survive a simulated fold.
+    const bar = node.querySelector('.replica-route-bar');
+    bar?.querySelector('.cp-destination')?.remove();
+    const search = node.querySelector('.j-flow .cp-input');
     if (search) {
+      bar.append(search.closest('.cp-destination'));
       search.oninput = () => {
         const text = search.value.trim();
         node.querySelector('.cp-results').innerHTML = text ? results({ query: text }) : '';
@@ -626,6 +686,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
     if (!mapEl) return;
     const drawer = node.querySelector('.cp-drawer'),
       grip = node.querySelector('.cp-grab');
+    const updateLabels = window.HimaMapPlans?.watch?.(mapEl);
     const mapState = (d[id] ||= { x: 0, y: 0, zoom: 1 });
     const paint = () => {
       const z = mapState.zoom;
@@ -641,14 +702,17 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
       mapEl.style.setProperty('--cp-y', y + 'px');
       mapEl.style.setProperty('--cp-zoom', z);
       mapEl.querySelectorAll('.cp-pin').forEach((el, i) => {
-        el.style.left = 50 + (i ? 16 : -15) * z + '%';
+        // Keep pins in the unoccluded part of the map on the wide floating-list layout.
+        el.style.setProperty('--pin-x', .5 + (i ? .16 : -.15) * z);
+        el.style.left = 'calc(var(--cp-reserve,0px) + (100% - var(--cp-reserve,0px)) * var(--pin-x))';
         el.style.top = 45 + (i ? -12 : 9) * z + '%';
       });
+      updateLabels?.();
     };
     paint();
     // Re-opening a child sheet can redraw the parent. Retain the selected station.
     if (drawer && stations[d.pin]) {
-      drawer.querySelector('.cp-results').innerHTML = stationCard(stations[d.pin], d.pin);
+      drawer.querySelector('.cp-results').innerHTML = results(d);
       mapEl.querySelectorAll('.cp-pin').forEach((p, i) => p.setAttribute('aria-pressed', String(i === d.pin)));
     }
     let suppress = false;
@@ -692,7 +756,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
     const expand = (active) => {
       d.expanded = active;
       drawer.dataset.expanded = String(active);
-      grip.setAttribute('aria-expanded', String(active));
+      drawer.querySelectorAll('[data-go="drawer"]').forEach(button=>button.setAttribute('aria-expanded', String(active)));
       node.dataset.evidence = 'r07 · E' + (active ? '220' : '602') + '　充电地图 · r02/r03 历史截图' +
         (d.pin == null ? '' : ' · 单站选择为本地模拟');
     };
@@ -721,7 +785,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
       drawer.addEventListener(
         'touchstart',
         (e) => {
-          touchStart = e.touches[0].clientY;
+          touchStart = grip.offsetWidth ? e.touches[0].clientY : null;
         },
         { passive: true },
       );
@@ -741,6 +805,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
         { passive: true },
       );
       drawer.onwheel = (e) => {
+        if (!grip.offsetWidth) return;
         const list = drawer.querySelector('.cp-results');
         if (e.deltaY > 0 && !d.expanded) expand(true);
         else if (e.deltaY < 0 && list.scrollTop === 0 && list.parentElement.scrollTop === 0 && d.expanded)
@@ -763,7 +828,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
         const i = Number(val);
         d.pin = i;
         d.stationIndex = i;
-        drawer.querySelector('.cp-results').innerHTML = stationCard(stations[i], i);
+        drawer.querySelector('.cp-results').innerHTML = results(d);
         drawer.querySelector('.cp-results').scrollTop = 0;
         expand(false);
         mapEl
@@ -774,7 +839,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
       if (key === 'center') {
         delete d.pin;
         delete d.stationIndex;
-        expand(d.expanded || false);
+        if (drawer) expand(d.expanded || false);
         Object.assign(mapState, { x: 0, y: 0, zoom: 1 });
         if (drawer) {
           drawer.querySelector('.cp-results').innerHTML = results(d);
@@ -792,6 +857,9 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
       history.back();
     }
     switch (action) {
+      case 'stationPreview':
+        notify('只有站点列表截图，暂无该站详情');
+        return true;
       case 'filters':
         d.pending = [...(d.tags || [])];
         return false;
@@ -847,7 +915,7 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
         if (!time.value) {
           time.focus();
           notify('请选择出行时间');
-        } else if (!node.querySelector('label.j-row input[type=checkbox]:checked')) notify('请选择备车项目');
+        } else if (!node.querySelector('label.j-row:not(.plan-weekday) input[type=checkbox]:checked')) notify('请选择备车项目');
         else notify('车辆不在线，未保存计划');
         return true;
       }
@@ -860,7 +928,9 @@ ${car ? '' : stations.map((s, i) => btn(s.count, 'locate:' + i, 'cp-pin pin' + i
   return {
     mount,
     handle,
+    addOrderDetails,
     sheets: [
+      'purchaseMap',
       'parking',
       'sorting',
       'filters',

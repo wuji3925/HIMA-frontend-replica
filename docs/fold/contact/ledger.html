@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鸿蒙智行 · 逐页截图总览</title>
+<style>
+:root{--blue:#165cd6;--ink:#152238;--muted:#576982;--border:#dce4ef;--title:158px}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fb;color:var(--ink);font:14px/1.45 -apple-system,"PingFang SC",system-ui,sans-serif}
+a{text-decoration:none;color:var(--blue)}
+button,select,input{color:inherit;background:white;font:inherit;border:1px solid var(--border);border-radius:8px;padding:8px 12px;max-width:100%;min-width:0}
+input{width:clamp(180px,20vw,320px)}
+button,select{cursor:pointer}
+button:hover:not(:disabled),select:hover,a:hover{color:var(--blue);background:#eff5ff}
+:focus-visible{outline:3px solid #407cff;outline-offset:-2px}
+button:disabled{opacity:.4;cursor:default}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:10px 24px;padding:17px 2vw;background:white;border-bottom:1px solid var(--border)}
+h1{font-size:17px;margin:0;letter-spacing:.02em}
+h1 i{display:inline-block;color:var(--blue);margin-right:16px;letter-spacing:.04em;font-size:20px;font-weight:800}
+header span,footer{color:var(--muted);font-size:13px}
+header a{margin-left:auto}
+#summary{display:contents}
+html[data-catalog] #summary{display:flex;align-items:center;gap:12px}
+#gaps{font-size:12px;color:#85410b;padding:4px 7px;background:#fff7ed;border-color:#f5dec4;flex:none;width:122px}
+#names a[data-gap] small{color:#8f440b;font-weight:600}
+#names .proof{margin-top:5px;font-size:11px;color:#52617b;line-height:1.4;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#names [data-gap] .proof{color:#86420f}
+#fullIndex:not([hidden])+#album{margin-left:0}
+#inspect{display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
+#inspect input{flex:none;width:16px;height:16px;accent-color:var(--blue)}
+#matrix[data-detail] #photos a[data-mini]{container-type:size}
+#progress{margin:auto 0 auto 10px;background:#ebf2ff;border-color:#c2d6ff;padding:3px 8px;color:#144eb0;font-size:12px}
+#progress:disabled{opacity:1;cursor:progress}
+#info{display:flex;align-items:center;justify-content:space-between}
+#photos[aria-busy=true] a[data-mini]{background:#f0f4fa}
+#photos .crop{display:block;flex:none;border-radius:clamp(5px,.75vw,14px);background-repeat:no-repeat;
+  box-shadow:0 2px 7px #0c224214,0 0 0 1px #18365715;max-width:100%;max-height:100%}
+#matrix[data-detail] #photos a[data-current] {box-shadow:inset 0 0 0 2px #2569df}
+html[data-catalog] #scope{min-width:164px}
+html[data-catalog] #photos a:focus-visible{outline:3px solid var(--blue)}
+@media(max-width:740px){#fullIndex,#album{font-size:12px}#inspect{font-size:13px}}
+main{max-width:2280px;margin:auto;padding:16px 2vw}
+nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#zoom{margin-left:auto}
+[hidden]{display:none!important}
+#scope{color:#164cac;background:#edf4ff;border-color:#cfdef6;max-width:240px;font-weight:570}
+#columns button{width:100%;padding:0;border:none;background:none;color:inherit;border-radius:0;font-size:inherit}
+#columns button:hover{color:var(--blue);text-decoration:underline}
+#photos .none{background:#eaf0f7;color:#677890;font-size:11px}
+#photos .none::before{content:'—';position:absolute;inset:0;display:grid;place-items:center}
+#matrix[data-detail] #photos{background:#dde5ef}
+#matrix[data-detail] #photos a{display:flex;align-items:center;justify-content:center;min-width:0;isolation:isolate;
+ background:#f5f8fc;padding:10px 8px;outline-offset:-4px;border-top:1px solid #d9e2ef;border-left:1px solid #d9e2ef}
+#matrix[data-detail] #photos a img{position:static;max-width:100%;max-height:100%;width:auto;height:auto;flex:none;
+ border-radius:clamp(8px,.93vw,17px);box-shadow:0 2px 8px #0c224214,0 0 0 1px #18365715}
+#matrix[data-detail] #photos a[data-selected]{background:#eaf2ff}
+#scroll:has(#matrix[data-detail]){height:calc(100dvh - 206px)}
+#matrix[data-detail] #photos a:hover{background:#e2edff}
+#matrix[data-detail] #photos a.none::before{content:'缺少改前截图'}
+#matrix[data-detail] #columns div{font-size:12px;min-height:54px}
+#matrix[data-detail] #names b{-webkit-line-clamp:5}
+#matrix[data-detail] #names a{padding:12px;gap:6px}
+#matrix[data-detail] #names b{font-size:14px}
+html[data-public] #group,html[data-public] #prev,html[data-public] #next{display:none}
+html[data-public] nav{gap:8px 10px}
+html[data-public] #zoom{margin-left:0}
+html[data-public] #track{margin-left:auto}
+#both{font-weight:550;color:var(--blue)}
+#both[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
+#scroll{scroll-padding-top:56px;scroll-padding-left:var(--title)}
+#matrix[data-detail] #photos a:is(:hover,:focus-visible){box-shadow:inset 0 0 0 3px var(--blue)}
+#focus{min-height:44px;display:flex;align-items:center;font-weight:500;font-variant-numeric:tabular-nums}
+#scroll{max-height:calc(100dvh - 206px);min-height:290px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#b3c3db transparent;
+ border:1px solid #cfdbe9;border-radius:12px;background:white}
+#matrix{display:grid;grid-template-columns:var(--title) minmax(0,1fr);width:100%;min-width:1270px}
+#columns,#photos,#names{display:grid;position:relative}
+#columns,#corner{background:#eef3f9;position:sticky;top:0;z-index:2;font-size:11px;color:#455978}
+#columns div{display:flex;align-items:stretch;justify-content:center;text-align:center;border-left:1px solid white;line-height:1.3;min-height:47px}
+#columns span{max-width:100%;white-space:pre-line}
+#columns div[data-os=harmony]{background:#e6efff;color:#114fa9}
+#columns div[data-os=android]{background:#e3f3f0;color:#115c4b}
+#corner,#names{position:sticky;left:0;background:white}
+#corner{display:grid;align-items:center;padding:0 14px;z-index:3;font-size:12px;background:#eef3f9}
+#names{z-index:1}
+#names a{display:flex;justify-content:center;flex-direction:column;min-height:0;padding:2px 10px;border-top:1px solid var(--border);color:var(--ink)}
+#names b{font-size:13px;line-height:1.32;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+#names small{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+#photos img{position:absolute;width:100%;height:100%;inset:0}
+#photos a{position:relative;display:block;min-height:0;outline-offset:-2px}
+#photos a:is(:hover,:focus-visible){background:#316ef510;outline:3px solid var(--blue)}
+#names a[aria-current=true],#names a:hover,#columns div.lit{background:#d5e6ff;color:#144eb0}
+footer{padding:10px 0}
+@media(max-width:740px){
+ :root{--title:clamp(80px,23.6vw,108px)}
+ header{padding:12px;gap:4px 16px}
+ header span{order:3;flex-basis:100%}
+ html[data-catalog] #summary{order:3;flex-basis:100%;gap:6px;justify-content:space-between}
+ html[data-catalog] #summary span{order:0;font-size:11px;flex:0 1 auto}
+ html[data-catalog] #gaps{width:110px;padding:4px}
+ h1{font-size:15px}h1 i{font-size:16px;margin-right:8px}
+ main{padding:10px}
+ nav{gap:6px}input,select{flex:1}input{flex-basis:100%}
+ button,select,input{font-size:13px;padding:7px}
+ #focus{font-size:12px;padding-block:5px}#scroll{max-height:calc(100dvh - 305px)}
+ #scope,#track{min-width:108px}#scope{max-width:100%}
+ #group{min-width:120px}
+ html[data-public] nav{gap:5px}
+ html[data-public] #scope{flex-basis:52%}
+ html[data-public] #track{margin-left:0}
+ #matrix[data-detail] #names a{padding:6px}
+ #matrix[data-detail] #photos a{padding:6px 4px}
+ #matrix[data-detail] #columns div{font-size:11px}
+ html[data-public] header{gap:5px 9px}
+ html[data-public] header a{font-size:12px}
+ html[data-public] h1{font-size:14px}
+ html[data-public] h1 i{margin-right:5px;font-size:15px}
+ #scroll:has(#matrix[data-detail]){height:calc(100dvh - 305px)}
+ #matrix[data-detail] #names b{font-size:13px}
+ #names a{padding:2px 6px}#names b{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header><h1><i>HIMA</i>逐页截图总览</h1><div id="summary"><span id="count"></span><select id="gaps" aria-label="定位缺少同态截图的页面" hidden></select></div><a id="fullIndex" href="./ledger.html" hidden>全部页面 ↗</a><a id="album" href="../index.html">逐页对照册 ↗</a></header>
+<main>
+<nav aria-label="定位到页面">
+<input type="search" id="search" placeholder="搜索页面、入口、状态或证据编号" aria-label="搜索页面、入口、状态或证据编号" list="states">
+<datalist id="states"></datalist>
+<button id="prev">上一组</button><select id="group" aria-label="选择分组"></select><button id="next">下一组</button>
+<button id="both" aria-pressed="false" title="并排查看 Mate XT 和 TriFold 的五档窗口">三折叠对照</button>
+<select id="scope" aria-label="筛选机型"><option value="all">全部机型</option><option value="triple">两款三折叠</option></select>
+<select id="track" aria-label="截图版本与外观"></select>
+<label id="inspect" hidden><input id="inspectToggle" type="checkbox">带标注打开</label>
+<button id="zoom" aria-pressed="false">原始大小</button>
+</nav>
+<div id="info"><div id="focus" role="status"></div><button id="progress" hidden>重新加载缩略图</button></div>
+<div id="scroll" role="region" aria-label="逐状态和机型排列的截图" tabindex="0">
+<div id="matrix">
+<div id="corner">状态 / 窗口</div><div id="columns"></div>
+<div id="names"></div><div id="photos"></div>
+</div></div>
+<footer>点机型列头放大，再点一次回到全部。点左侧页名看 Mate XT 翻转，点截图看对应窗口。蓝色为鸿蒙，绿色为 Android，灰色为 iOS。<span id="scopeNote"></span></footer>
+</main>
+<script>
+'use strict';
+const {profiles,states,tracks,height,rows,examples,catalog=false,highlights=[]}={"profiles":[{"os":"harmony","model":"xt","name":"Mate XT","label":"单屏","width":350,"height":776,"pose":2,"id":"xt2"},{"os":"harmony","model":"xt","name":"Mate XT","label":"双屏","width":712,"height":776,"pose":1,"id":"xt1"},{"os":"harmony","model":"xt","name":"Mate XT","label":"三屏","width":1107,"height":776,"pose":0,"id":"xt0"},{"os":"android","model":"tri","name":"Galaxy Z TriFold","label":"外屏","width":360,"height":840,"pose":1,"id":"tri1"},{"os":"android","model":"tri","name":"Galaxy Z TriFold","label":"内屏","width":1080,"height":792,"pose":0,"id":"tri0"},{"os":"harmony","model":"xmax","name":"Pura X Max","label":"外屏","width":459,"height":672,"pose":2,"id":"xmax2"},{"os":"harmony","model":"xmax","name":"Pura X Max","label":"内屏竖向","width":664,"height":939,"pose":1,"id":"xmax1"},{"os":"harmony","model":"xmax","name":"Pura X Max","label":"内屏横向","width":939,"height":664,"pose":0,"id":"xmax0"},{"os":"harmony","model":"purax","name":"Pura X","label":"外屏","width":326,"height":326,"pose":1,"id":"purax1"},{"os":"harmony","model":"purax","name":"Pura X","label":"内屏","width":440,"height":707,"pose":0,"id":"purax0"},{"os":"harmony","model":"x5","name":"Mate X5","label":"外屏","width":345,"height":801,"pose":1,"id":"x51"},{"os":"harmony","model":"x5","name":"Mate X5","label":"内屏","width":711,"height":798,"pose":0,"id":"x50"},{"os":"android","model":"fold7","name":"Galaxy Z Fold7","label":"外屏","width":360,"height":840,"pose":1,"id":"fold71"},{"os":"android","model":"fold7","name":"Galaxy Z Fold7","label":"内屏","width":720,"height":799,"pose":0,"id":"fold70"},{"os":"ios","model":"duo","name":"iPhone Duo","label":"外屏","width":466,"height":678,"pose":1,"id":"duo1"},{"os":"ios","model":"duo","name":"iPhone Duo","label":"内屏","width":951,"height":669,"pose":0,"id":"duo0"},{"os":"harmony","model":"pura70","name":"Pura 70","label":"直板","width":372,"height":818,"pose":0,"id":"pura700"},{"os":"harmony","model":"view","name":"Pura X View","label":"阔直板","width":440,"height":744,"pose":0,"id":"view0"},{"os":"android","model":"phone","name":"Android 标准直板","label":"普通","width":360,"height":800,"pose":0,"id":"phone0"},{"os":"android","model":"phone","name":"Android 标准直板","label":"宽屏","width":412,"height":915,"pose":1,"id":"phone1"},{"os":"ios","model":"p18","name":"iPhone 18 Pro","label":"直板","width":402,"height":874,"pose":0,"id":"p180"},{"os":"ios","model":"m18","name":"iPhone 18 Pro Max","label":"直板","width":440,"height":956,"pose":0,"id":"m180"},{"os":"ios","model":"pro","name":"iPhone 17 Pro Max","label":"直板","width":440,"height":956,"pose":0,"id":"pro0"},{"os":"ios","model":"iphone","name":"iPhone 15 Pro","label":"直板","width":393,"height":852,"pose":0,"id":"iphone0"},{"os":"ios","model":"se","name":"iPhone SE (第 3 代)","label":"直板","width":375,"height":667,"pose":0,"id":"se0"}],"states":[{"key":"discover-0","title":"发现","state":"推荐","entry":"一级导航 → 发现","route":"page=discover&channel=0","domain":"发现","evidence":"D19-E220 / D19-E968 / E1711","observation":"截图观察"},{"key":"discover-1","title":"发现","state":"动态","entry":"一级导航 → 发现","route":"page=discover&channel=1","domain":"发现","evidence":"E71","observation":"截图观察"},{"key":"discover-2","title":"发现","state":"广场","entry":"一级导航 → 发现","route":"page=discover&channel=2","domain":"发现","evidence":"D19-E221 / E1733 / E1754","observation":"截图观察"},{"key":"discover-3","title":"发现","state":"享界V8","entry":"一级导航 → 发现","route":"page=discover&channel=3","domain":"发现","evidence":null,"observation":"无对应截图"},{"key":"select-0","title":"精选","state":"推荐","entry":"一级导航 → 精选","route":"page=select&channel=0","domain":"精选","evidence":"D19-E192 / E1765","observation":"截图观察"},{"key":"select-1","title":"精选","state":"双12","entry":"一级导航 → 精选","route":"page=select&channel=1","domain":"精选","evidence":null,"observation":"无对应截图"},{"key":"select-2","title":"精选","state":"今日上新","entry":"一级导航 → 精选","route":"page=select&channel=2","domain":"精选","evidence":null,"observation":"无对应截图"},{"key":"select-3","title":"精选","state":"M7专属","entry":"一级导航 → 精选","route":"page=select&channel=3","domain":"精选","evidence":null,"observation":"无对应截图"},{"key":"car-0","title":"爱车","state":"首页","entry":"一级导航 → 爱车","route":"page=car&channel=0","domain":"爱车","evidence":"D19-E340 / D19-E1 / D19-E621 / E1463","observation":"截图观察"},{"key":"service-0","title":"服务","state":"首页","entry":"一级导航 → 服务","route":"page=service&channel=0","domain":"服务","evidence":"E1404 / D19-E45 / D19-E8","observation":"截图观察"},{"key":"mine-0","title":"我的","state":"首页","entry":"一级导航 → 我的","route":"page=mine&channel=0","domain":"我的","evidence":"D19-E151 / E5","observation":"截图观察"},{"key":"status-default","title":"车辆状态","state":"M8 Max+","entry":"爱车 → 车辆状态","route":"page=car&sample=status&stateId=default","domain":"爱车","evidence":"E1400","observation":"截图观察"},{"key":"status-ultra","title":"车辆状态","state":"M8 Ultra","entry":"爱车 → 车辆状态","route":"page=car&sample=status&stateId=ultra","domain":"爱车","evidence":"E1393","observation":"截图观察"},{"key":"status-m6","title":"车辆状态","state":"M6","entry":"爱车 → 车辆状态","route":"page=car&sample=status&stateId=m6","domain":"爱车","evidence":"E1368","observation":"截图观察"},{"key":"tires-default","title":"胎压","state":"M8 Max+","entry":"爱车 → 车辆状态 → 胎压","route":"page=car&sample=tires&stateId=default","domain":"爱车","evidence":"E1401","observation":"截图观察"},{"key":"tires-m6","title":"胎压","state":"M6 · 低胎压","entry":"爱车 → 车辆状态 → 胎压","route":"page=car&sample=tires&stateId=m6","domain":"爱车","evidence":"E1370","observation":"截图观察"},{"key":"alerts-default","title":"状态提醒","state":"M6 · 四轮胎压","entry":"爱车 → 车辆状态 → 提醒","route":"page=car&sample=alerts&stateId=default","domain":"爱车","evidence":"D19-E616 / E1371","observation":"截图观察"},{"key":"alerts-ultra","title":"状态提醒","state":"M8 Ultra · 三条提醒","entry":"爱车 → 车辆状态 → 提醒","route":"page=car&sample=alerts&stateId=ultra","domain":"爱车","evidence":"D19-E625","observation":"截图观察"},{"key":"alerts-max","title":"状态提醒","state":"M8 Max+ · 车门","entry":"爱车 → 车辆状态 → 提醒","route":"page=car&sample=alerts&stateId=max","domain":"爱车","evidence":"D19-E639","observation":"截图观察"},{"key":"report-default","title":"M6 行车周报","state":"默认","entry":"爱车 → 行车报告","route":"page=car&sample=report&stateId=default","domain":"爱车","evidence":"E1374","observation":"截图观察"},{"key":"reportMonth-default","title":"M6 行车月报","state":"本月","entry":"爱车 → 行车报告 → 月报","route":"page=car&sample=reportMonth&stateId=default","domain":"爱车","evidence":"E1376","observation":"截图观察"},{"key":"reportMonth-feb","title":"M6 行车月报","state":"2月","entry":"爱车 → 行车报告 → 月报","route":"page=car&sample=reportMonth&stateId=feb","domain":"爱车","evidence":"E1524","observation":"截图观察"},{"key":"stats-default","title":"M6 充电周报","state":"默认","entry":"爱车 → 充电统计","route":"page=car&sample=stats&stateId=default","domain":"爱车","evidence":"E1379","observation":"截图观察"},{"key":"statsMonth-default","title":"M6 充电月报","state":"本月","entry":"爱车 → 充电统计 → 月报","route":"page=car&sample=statsMonth&stateId=default","domain":"爱车","evidence":"E1380","observation":"截图观察"},{"key":"statsMonth-aug","title":"M6 充电月报","state":"8月","entry":"爱车 → 充电统计 → 月报","route":"page=car&sample=statsMonth&stateId=aug","domain":"爱车","evidence":"E1530","observation":"截图观察"},{"key":"months-default","title":"选择时间","state":"默认","entry":"爱车 → 行车报告 → 月报 → 选择时间","route":"page=car&sample=months&stateId=default","domain":"爱车","evidence":"E1521","observation":"截图观察"},{"key":"weeks-default","title":"选择时间","state":"默认","entry":"爱车 → 行车报告 → 选择时间","route":"page=car&sample=weeks&stateId=default","domain":"爱车","evidence":"E1513","observation":"截图观察"},{"key":"version-default","title":"M6 软件版本","state":"默认","entry":"爱车 → 车辆软件版本","route":"page=car&sample=version&stateId=default","domain":"爱车","evidence":"E1383","observation":"截图观察"},{"key":"air-default","title":"空调","state":"M8 Max+","entry":"爱车 → 空调","route":"page=car&sample=air&stateId=default","domain":"爱车","evidence":"E1464","observation":"截图观察"},{"key":"air-m6","title":"空调","state":"M6","entry":"爱车 → 空调","route":"page=car&sample=air&stateId=m6","domain":"爱车","evidence":"E1539","observation":"截图观察"},{"key":"air-more","title":"空调","state":"M6 · 更多","entry":"爱车 → 空调","route":"page=car&sample=air&stateId=more","domain":"爱车","evidence":"E2258","observation":"截图观察"},{"key":"seat-default","title":"座椅","state":"M8 Max+","entry":"爱车 → 空调 → 座椅","route":"page=car&sample=seat&stateId=default","domain":"爱车","evidence":"E1466","observation":"截图观察"},{"key":"seat-m6","title":"座椅","state":"M6","entry":"爱车 → 空调 → 座椅","route":"page=car&sample=seat&stateId=m6","domain":"爱车","evidence":"E1540","observation":"截图观察"},{"key":"battery-default","title":"充电管理","state":"M8 Max+","entry":"爱车 → 电量","route":"page=car&sample=battery&stateId=default","domain":"爱车","evidence":"E1469","observation":"截图观察"},{"key":"battery-m6","title":"充电管理","state":"M6","entry":"爱车 → 电量","route":"page=car&sample=battery&stateId=m6","domain":"爱车","evidence":"E1533","observation":"截图观察"},{"key":"sentry-default","title":"M6 哨兵模式","state":"默认","entry":"爱车 → 哨兵模式","route":"page=car&sample=sentry&stateId=default","domain":"爱车","evidence":"E2272","observation":"截图观察"},{"key":"key-default","title":"数字车钥匙","state":"默认","entry":"爱车 → 数字车钥匙","route":"page=car&sample=key&stateId=default","domain":"爱车","evidence":"E2263","observation":"截图观察"},{"key":"wear-default","title":"穿戴钥匙","state":"默认","entry":"爱车 → 数字车钥匙 → 穿戴钥匙","route":"page=car&sample=wear&stateId=default","domain":"爱车","evidence":"E1486","observation":"截图观察"},{"key":"permission-default","title":"权限管理","state":"默认","entry":"爱车 → 数字车钥匙 → 权限管理","route":"page=car&sample=permission&stateId=default","domain":"爱车","evidence":"E2265","observation":"截图观察"},{"key":"vehicles-default","title":"我的车辆(3)","state":"默认","entry":"我的 → 我的车辆","route":"page=mine&sample=vehicles&stateId=default","domain":"我的","evidence":"E1426","observation":"截图观察"},{"key":"auth-default","title":"被授权详情","state":"默认","entry":"我的 → 我的车辆 → 授权我的车辆","route":"page=mine&sample=auth&stateId=default","domain":"我的","evidence":"E1431","observation":"截图观察"},{"key":"manage-default","title":"授权管理","state":"默认","entry":"我的 → 我的车辆 → 我管理的车辆","route":"page=mine&sample=manage&stateId=default","domain":"我的","evidence":"E1433","observation":"截图观察"},{"key":"controls-default","title":"自定义控制","state":"M8 · 快捷控制","entry":"爱车 → 长按快捷控制","route":"page=car&sample=controls&stateId=default","domain":"爱车","evidence":"E1477","observation":"截图观察"},{"key":"controls-m6","title":"自定义控制","state":"M6 · 八项快捷控制","entry":"爱车 → 切换至问界 M6 → 横滑快捷控制至末尾 → 更多","route":"page=car&sample=controls&stateId=m6","domain":"爱车","evidence":"D19-E1000 / D19-E1001","observation":"截图观察"},{"key":"parts-default","title":"部件保养明细","state":"M8 Max+","entry":"服务 → 维保服务 → 更多","route":"page=service&sample=parts&stateId=default","domain":"服务","evidence":"E1405","observation":"截图观察"},{"key":"parts-m6","title":"部件保养明细","state":"M6","entry":"服务 → 维保服务 → 更多","route":"page=service&sample=parts&stateId=m6","domain":"服务","evidence":"E1493","observation":"截图观察"},{"key":"booking-default","title":"预约服务","state":"保养","entry":"服务 → 预约服务","route":"page=service&sample=booking&stateId=default","domain":"服务","evidence":"E1409","observation":"截图观察"},{"key":"booking-electrical","title":"预约服务","state":"机电","entry":"服务 → 预约服务","route":"page=service&sample=booking&stateId=electrical","domain":"服务","evidence":"E1410","observation":"截图观察"},{"key":"booking-body","title":"预约服务","state":"钣喷","entry":"服务 → 预约服务","route":"page=service&sample=booking&stateId=body","domain":"服务","evidence":"E1411","observation":"截图观察"},{"key":"booking-beauty","title":"预约服务","state":"美容","entry":"服务 → 预约服务","route":"page=service&sample=booking&stateId=beauty","domain":"服务","evidence":"E1412","observation":"截图观察"},{"key":"booking-m6","title":"预约服务","state":"M6 · 保养","entry":"服务 → 预约服务","route":"page=service&sample=booking&stateId=m6","domain":"服务","evidence":"E1497","observation":"截图观察"},{"key":"booking-m6-electric","title":"预约服务","state":"M6 · 机电","entry":"服务 → 预约服务","route":"page=service&sample=booking&stateId=m6-electric","domain":"服务","evidence":"E1498","observation":"截图观察"},{"key":"date-default","title":"选择日期","state":"15 日 · 待选","entry":"服务 → 预约服务 → 下一步","route":"page=service&sample=date&stateId=default","domain":"服务","evidence":"E1418","observation":"截图观察"},{"key":"date-15-slot","title":"选择日期","state":"15 日 · 已选","entry":"服务 → 预约服务 → 下一步","route":"page=service&sample=date&stateId=15-slot","domain":"服务","evidence":"E1418","observation":"相关截图，缺当前态"},{"key":"date-16","title":"选择日期","state":"16 日 · 待选","entry":"服务 → 预约服务 → 下一步","route":"page=service&sample=date&stateId=16","domain":"服务","evidence":"E1419","observation":"截图观察"},{"key":"date-16-slot","title":"选择日期","state":"16 日 · 已选","entry":"服务 → 预约服务 → 下一步","route":"page=service&sample=date&stateId=16-slot","domain":"服务","evidence":"E1502","observation":"截图观察"},{"key":"contact-empty","title":"预约表单","state":"空表单","entry":"服务 → 预约服务 → 选择日期与时段 → 下一步","route":"page=service&sample=contact&stateId=empty","domain":"服务","evidence":"E1504","observation":"截图观察"},{"key":"contact-draft","title":"预约表单","state":"本地示例草稿","entry":"服务 → 预约服务 → 选择日期与时段 → 下一步","route":"page=service&sample=contact&stateId=draft","domain":"服务","evidence":"E1504","observation":"相关截图，缺当前态"},{"key":"rescue-default","title":"道路救援热线","state":"默认","entry":"服务 → 道路救援","route":"page=service&sample=rescue&stateId=default","domain":"服务","evidence":"E1819","observation":"截图观察"},{"key":"home-default","title":"华为家充桩","state":"默认","entry":"服务 → 我的家充桩","route":"page=service&sample=home&stateId=default","domain":"服务","evidence":"E1806","observation":"截图观察"},{"key":"install-default","title":"家充桩安装流程","state":"默认","entry":"服务 → 我的家充桩 → 家充桩安装流程","route":"page=service&sample=install&stateId=default","domain":"服务","evidence":"E1807","observation":"截图观察"},{"key":"drive-default","title":"预约试驾表单","state":"享界 V8","entry":"服务 → 预约试驾","route":"page=service&sample=drive&stateId=default","domain":"服务","evidence":"D19-E17 / E1841","observation":"截图观察"},{"key":"drive-r7","title":"预约试驾表单","state":"智界 R7 2027款","entry":"服务 → 预约试驾 → 车型 → 展开 → R7 → 2027 款","route":"page=service&sample=drive&stateId=r7","domain":"服务","evidence":"D19-E21","observation":"截图观察"},{"key":"drive-new-m7","title":"预约试驾表单","state":"问界 新M7","entry":"服务 → 服务门店 → 类型选用户中心 → 品牌选问界 → 类型选体验中心 → 深圳龙岗万国城 → 预约试驾","route":"page=service&sample=drive&stateId=new-m7","domain":"服务","evidence":"D19-E870","observation":"截图观察"},{"key":"drive-trial-m6","title":"预约试驾表单","state":"问界 M6 · 保留门店","entry":"服务 → 服务门店 → 类型选用户中心 → 品牌选问界 → 类型选体验中心 → 深圳龙岗万国城 → 预约试驾 → 车型 → 展开 → M6 → 选择问界 M6","route":"page=service&sample=drive&stateId=trial-m6","domain":"服务","evidence":"D19-E875 / D19-E879","observation":"截图观察"},{"key":"orders-default","title":"我的订单","state":"默认","entry":"我的 → 我的订单","route":"page=mine&sample=orders&stateId=default","domain":"我的","evidence":"E1437","observation":"截图观察"},{"key":"serviceOrders-default","title":"服务订单","state":"默认","entry":"我的 → 我的订单 → 服务订单","route":"page=mine&sample=serviceOrders&stateId=default","domain":"我的","evidence":"E1443","observation":"截图观察"},{"key":"repairOrders-default","title":"维保订单","state":"默认","entry":"我的 → 我的订单 → 维保订单","route":"page=mine&sample=repairOrders&stateId=default","domain":"我的","evidence":"E1440","observation":"截图观察"},{"key":"brands-default","title":"车辆管理","state":"默认","entry":"我的 → 设置 → 车辆管理","route":"page=mine&sample=brands&stateId=default","domain":"我的","evidence":"E1652","observation":"截图观察"},{"key":"settings-default","title":"设置","state":"默认","entry":"我的 → 设置","route":"page=mine&sample=settings&stateId=default","domain":"我的","evidence":"E1627","observation":"截图观察"},{"key":"security-default","title":"安全管理","state":"默认","entry":"我的 → 设置 → 安全管理","route":"page=mine&sample=security&stateId=default","domain":"我的","evidence":"E1646","observation":"截图观察"},{"key":"privacy-default","title":"隐私管理","state":"默认","entry":"我的 → 设置 → 隐私管理","route":"page=mine&sample=privacy&stateId=default","domain":"我的","evidence":"E1649","observation":"截图观察"},{"key":"services-default","title":"服务管理","state":"默认","entry":"我的 → 设置 → 服务管理","route":"page=mine&sample=services&stateId=default","domain":"我的","evidence":"E1655","observation":"截图观察"},{"key":"help-default","title":"帮助中心","state":"默认","entry":"我的 → 帮助中心","route":"page=mine&sample=help&stateId=default","domain":"我的","evidence":"E1636","observation":"截图观察"},{"key":"points-default","title":"我的积分","state":"默认","entry":"我的 → 我的积分","route":"page=mine&sample=points&stateId=default","domain":"我的","evidence":"E1675","observation":"截图观察"},{"key":"rules-default","title":"积分规则","state":"默认","entry":"我的 → 我的积分 → 积分规则","route":"page=mine&sample=rules&stateId=default","domain":"我的","evidence":"E1680","observation":"截图观察"},{"key":"invites-default","title":"邀请活动","state":"默认","entry":"我的 → 我的活动 → 邀请活动","route":"page=mine&sample=invites&stateId=default","domain":"我的","evidence":"E1665","observation":"截图观察"},{"key":"city-default","title":"城市活动","state":"默认","entry":"我的 → 我的活动 → 城市活动","route":"page=mine&sample=city&stateId=default","domain":"我的","evidence":"E1666","observation":"截图观察"},{"key":"events-default","title":"报名活动","state":"默认","entry":"我的 → 我的活动","route":"page=mine&sample=events&stateId=default","domain":"我的","evidence":"E1660","observation":"截图观察"},{"key":"joined-default","title":"我的活动","state":"默认","entry":"我的 → 我的活动 → 已报名活动","route":"page=mine&sample=joined&stateId=default","domain":"我的","evidence":"E1662","observation":"截图观察"},{"key":"event-default","title":"双12年终回馈","state":"默认","entry":"发现 → 广场 → 热门活动","route":"page=discover&sample=event&stateId=default","domain":"发现","evidence":"E1750","observation":"截图观察"},{"key":"offers-default","title":"活动商品","state":"默认","entry":"待验证","route":"page=select&sample=offers&stateId=default","domain":"精选","evidence":"E1751","observation":"截图观察"},{"key":"ads-default","title":"华为 ADS","state":"包月","entry":"精选 → 软件 → 华为 ADS","route":"page=select&sample=ads&stateId=default","domain":"精选","evidence":"E1784","observation":"截图观察"},{"key":"ads-annual","title":"华为 ADS","state":"按年","entry":"精选 → 软件 → 华为 ADS","route":"page=select&sample=ads&stateId=annual","domain":"精选","evidence":"E1785","observation":"截图观察"},{"key":"choose-default","title":"请选择车辆","state":"默认","entry":"精选 → 软件 → 华为 ADS → 请选择车辆","route":"page=select&sample=choose&stateId=default","domain":"精选","evidence":"E1788","observation":"截图观察"},{"key":"about-default","title":"关于我们","state":"默认","entry":"我的 → 关于我们","route":"page=mine&sample=about&stateId=default","domain":"我的","evidence":"E1630","observation":"截图观察"},{"key":"topic-default","title":"话题","state":"默认","entry":"发现 → 广场 → 热门话题","route":"page=discover&sample=topic&stateId=default","domain":"发现","evidence":"E1757","observation":"截图观察"},{"key":"guide-default","title":"购车攻略","state":"默认","entry":"发现 → 广场 → 购车攻略","route":"page=discover&sample=guide&stateId=default","domain":"发现","evidence":"E2057","observation":"截图观察"},{"key":"estimate-default","title":"计算结果","state":"默认","entry":"服务 → 金融试算器 → 调整首付比例 → 查看详情","route":"page=service&sample=estimate&stateId=default","domain":"服务","evidence":"E1834","observation":"截图观察"},{"key":"insurance-default","title":"保险服务","state":"默认","entry":"服务 → 车险","route":"page=service&sample=insurance&stateId=default","domain":"服务","evidence":"E1802","observation":"截图观察"},{"key":"adsInfo-default","title":"ADS高阶功能包","state":"默认","entry":"爱车 → 高阶功能包","route":"page=car&sample=adsInfo&stateId=default","domain":"爱车","evidence":"E1536","observation":"截图观察"},{"key":"appointments-default","title":"我的预约","state":"默认","entry":"我的 → 预约试驾","route":"page=mine&sample=appointments&stateId=default","domain":"我的","evidence":"E1547","observation":"截图观察"},{"key":"reports-default","title":"试驾报告列表","state":"默认","entry":"我的 → 预约试驾 → 试驾报告","route":"page=mine&sample=reports&stateId=default","domain":"我的","evidence":"E1549","observation":"截图观察"},{"key":"s9t-default","title":"试驾报告","state":"默认","entry":"我的 → 预约试驾 → 试驾报告 → 享界 S9T","route":"page=mine&sample=s9t&stateId=default","domain":"我的","evidence":"E1551 / E1552 / E1553 / E1554","observation":"截图观察"},{"key":"trunk-default","title":"打开或关闭后备箱","state":"默认","entry":"服务 → 车主指南 → 用户手册 → 后备箱","route":"page=service&sample=trunk&stateId=default","domain":"服务","evidence":"E1612 / E1615 / E1616","observation":"截图观察"},{"key":"window-default","title":"打开或关闭车窗","state":"默认","entry":"服务 → 车主指南 → 用户手册 → 车窗","route":"page=service&sample=window&stateId=default","domain":"服务","evidence":"E1620 / E1622 / E1623","observation":"截图观察"},{"key":"scan-default","title":"充电方式","state":"默认","entry":"服务 → 扫码充电","route":"page=service&sample=scan&stateId=default","domain":"服务","evidence":"E2477","observation":"相关截图，缺当前态"},{"key":"location-default","title":"位置","state":"默认","entry":"爱车 → 车辆位置","route":"page=car&sample=location&stateId=default","domain":"爱车","evidence":"E1474","observation":"截图观察"},{"key":"stationMap-map","title":"充电地图","state":"附近推荐","entry":"服务 → 最优站点","route":"page=service&sample=stationMap&stateId=map","domain":"服务","evidence":"E602","observation":"截图观察"},{"key":"stationMap-list","title":"充电地图","state":"列表展开","entry":"服务 → 最优站点","route":"page=service&sample=stationMap&stateId=list","domain":"服务","evidence":"E220","observation":"截图观察"},{"key":"stationMap-pin0","title":"充电地图","state":"金园站","entry":"服务 → 最优站点","route":"page=service&sample=stationMap&stateId=pin0","domain":"服务","evidence":"E602","observation":"相关截图，缺当前态"},{"key":"stationMap-pin1","title":"充电地图","state":"万科城站","entry":"服务 → 最优站点","route":"page=service&sample=stationMap&stateId=pin1","domain":"服务","evidence":"E602","observation":"相关截图，缺当前态"},{"key":"stationMap-pin0-list","title":"充电地图","state":"金园站 · 列表","entry":"服务 → 最优站点","route":"page=service&sample=stationMap&stateId=pin0-list","domain":"服务","evidence":"E220","observation":"相关截图，缺当前态"},{"key":"stationMap-pin1-list","title":"充电地图","state":"万科城站 · 列表","entry":"服务 → 最优站点","route":"page=service&sample=stationMap&stateId=pin1-list","domain":"服务","evidence":"E220","observation":"相关截图，缺当前态"},{"key":"destination-default","title":"搜索目的地和充电站","state":"默认","entry":"服务 → 最优站点 → 搜索目的地和充电站","route":"page=service&sample=destination&stateId=default","domain":"服务","evidence":"E604","observation":"截图观察"},{"key":"sorting-default","title":"排序方式","state":"默认","entry":"服务 → 最优站点 → 排序方式","route":"page=service&sample=sorting&stateId=default","domain":"服务","evidence":"E606","observation":"截图观察"},{"key":"filters-default","title":"筛选","state":"默认","entry":"服务 → 最优站点 → 筛选","route":"page=service&sample=filters&stateId=default","domain":"服务","evidence":"E608","observation":"截图观察"},{"key":"nearStation-default","title":"金园站详情","state":"默认","entry":"充电地图 → 金园站","route":"page=service&sample=nearStation&stateId=default","domain":"服务","evidence":"E610","observation":"截图观察"},{"key":"station-default","title":"万科城站详情","state":"默认","entry":"充电地图 → 万科城站","route":"page=service&sample=station&stateId=default","domain":"服务","evidence":"E1869","observation":"截图观察"},{"key":"stationDC-default","title":"站点详情","state":"默认","entry":"服务 → 最优站点 → 金园站 → 直流","route":"page=service&sample=stationDC&stateId=default","domain":"服务","evidence":"E438","observation":"截图观察"},{"key":"plugs-default","title":"交流桩","state":"默认","entry":"服务 → 最优站点 → 万科城站 → 交流","route":"page=service&sample=plugs&stateId=default","domain":"服务","evidence":"E1875","observation":"截图观察"},{"key":"tariff-default","title":"收费标准","state":"默认","entry":"充电地图 → 万科城站 → 收费标准","route":"page=service&sample=tariff&stateId=default","domain":"服务","evidence":"E1872","observation":"截图观察"},{"key":"rateOnly-default","title":"收费标准","state":"默认","entry":"充电地图 → 金园站 → 收费标准","route":"page=service&sample=rateOnly&stateId=default","domain":"服务","evidence":"E224","observation":"截图观察"},{"key":"parking-default","title":"停车费用","state":"默认","entry":"充电地图 → 金园站 → 停车费用","route":"page=service&sample=parking&stateId=default","domain":"服务","evidence":"E611","observation":"截图观察"},{"key":"sitePhoto-default","title":"站点图片","state":"默认","entry":"充电地图 → 金园站 → 站点图片","route":"page=service&sample=sitePhoto&stateId=default","domain":"服务","evidence":"E617","observation":"截图观察"},{"key":"parkingSteps-default","title":"扫码图示","state":"默认","entry":"充电地图 → 金园站 → 扫码图示","route":"page=service&sample=parkingSteps&stateId=default","domain":"服务","evidence":"E620","observation":"截图观察"},{"key":"charging-default","title":"我的充电","state":"默认","entry":"服务 → 我的充电","route":"page=service&sample=charging&stateId=default","domain":"服务","evidence":"E2387","observation":"截图观察"},{"key":"paymentSetup-default","title":"信用支付设置","state":"默认","entry":"服务 → 我的充电 → 信用支付设置","route":"page=service&sample=paymentSetup&stateId=default","domain":"服务","evidence":"E233","observation":"截图观察"},{"key":"discount-default","title":"停车减免规则","state":"默认","entry":"服务 → 我的充电 → 停车减免规则","route":"page=service&sample=discount&stateId=default","domain":"服务","evidence":"E2379","observation":"截图观察"},{"key":"invoices-default","title":"可开票订单","state":"默认","entry":"服务 → 我的充电 → 可开票订单","route":"page=service&sample=invoices&stateId=default","domain":"服务","evidence":"E261","observation":"截图观察"},{"key":"invoiceHistory-default","title":"开票记录","state":"默认","entry":"服务 → 我的充电 → 可开票订单 → 开票记录","route":"page=service&sample=invoiceHistory&stateId=default","domain":"服务","evidence":"E263","observation":"截图观察"},{"key":"payments-default","title":"支付账单","state":"全部","entry":"服务 → 我的充电 → 支付账单","route":"page=service&sample=payments&stateId=default","domain":"服务","evidence":"E590","observation":"截图观察"},{"key":"payments-paid","title":"支付账单","state":"支付","entry":"服务 → 我的充电 → 支付账单","route":"page=service&sample=payments&stateId=paid","domain":"服务","evidence":"E591","observation":"截图观察"},{"key":"payments-refund","title":"支付账单","state":"退款","entry":"服务 → 我的充电 → 支付账单","route":"page=service&sample=payments&stateId=refund","domain":"服务","evidence":"E592","observation":"截图观察"},{"key":"paymentDates-default","title":"选择时间","state":"默认","entry":"服务 → 我的充电 → 支付账单 → 选择时间","route":"page=service&sample=paymentDates&stateId=default","domain":"服务","evidence":"E593","observation":"截图观察"},{"key":"chargeGuide-default","title":"充电指南","state":"默认","entry":"服务 → 我的充电 → 充电指南","route":"page=service&sample=chargeGuide&stateId=default","domain":"服务","evidence":"D19-E102 / D19-E103 / D19-E108","observation":"截图观察"},{"key":"chargeOrders-default","title":"充电订单","state":"默认","entry":"我的 → 我的订单 → 充电订单","route":"page=mine&sample=chargeOrders&stateId=default","domain":"我的","evidence":"E1455","observation":"截图观察"},{"key":"bill-default","title":"充电订单详情 · 456号枪","state":"默认","entry":"我的 → 我的订单 → 充电订单 → 订单详情","route":"page=mine&sample=bill&stateId=default","domain":"我的","evidence":"D19-E777 / D19-E778","observation":"截图观察"},{"key":"billSummary-default","title":"充电订单详情 · 452号枪","state":"默认","entry":"我的 → 我的订单 → 充电订单 → 订单详情","route":"page=mine&sample=billSummary&stateId=default","domain":"我的","evidence":"D19-E780 / D19-E781","observation":"截图观察"},{"key":"software-default","title":"软件订单","state":"默认","entry":"我的 → 我的订单 → 软件订单","route":"page=mine&sample=software&stateId=default","domain":"我的","evidence":"D19-E161 / E1452","observation":"截图观察"},{"key":"occupancy-default","title":"占位订单","state":"默认","entry":"我的 → 我的订单 → 占位订单","route":"page=mine&sample=occupancy&stateId=default","domain":"我的","evidence":"E2091","observation":"截图观察"},{"key":"purchase-default","title":"购车订单","state":"默认","entry":"我的 → 我的订单 → 购车订单","route":"page=mine&sample=purchase&stateId=default","domain":"我的","evidence":"D19-E784 / D19-E788 / D19-E789 / D19-E790 / D19-E791 / D19-E177 / D19-E792 / D19-E794","observation":"截图观察"},{"key":"timeline-default","title":"订单历史","state":"默认","entry":"我的 → 我的订单 → 购车订单 → 订单历史","route":"page=mine&sample=timeline&stateId=default","domain":"我的","evidence":"E2067","observation":"截图观察"},{"key":"oldHistory-default","title":"订单历史","state":"默认","entry":"我的 → 我的订单 → 购车订单 → 问界新 M8 → 订单历史","route":"page=mine&sample=oldHistory&stateId=default","domain":"我的","evidence":"D19-E785 / D19-E786","observation":"截图观察"},{"key":"noHistory-default","title":"订单历史","state":"默认","entry":"我的 → 我的订单 → 购车订单 → 订单历史","route":"page=mine&sample=noHistory&stateId=default","domain":"我的","evidence":"E2064","observation":"相关截图，缺当前态"},{"key":"mall-default","title":"精选订单","state":"默认","entry":"我的 → 我的订单 → 精选订单","route":"page=mine&sample=mall&stateId=default","domain":"我的","evidence":"D19-E163 / D19-E164 / D19-E165","observation":"截图观察"},{"key":"mallDetail-default","title":"订单详情","state":"默认","entry":"我的 → 我的订单 → 精选订单 → 订单详情","route":"page=mine&sample=mallDetail&stateId=default","domain":"我的","evidence":"E2085","observation":"截图观察"},{"key":"after-default","title":"售后/退款","state":"默认","entry":"我的 → 我的订单 → 精选订单 → 售后/退款","route":"page=mine&sample=after&stateId=default","domain":"我的","evidence":"E2127","observation":"截图观察"},{"key":"etc-default","title":"ETC服务","state":"默认","entry":"服务 → ETC服务","route":"page=service&sample=etc&stateId=default","domain":"服务","evidence":"E2176","observation":"截图观察"},{"key":"swap-default","title":"置换服务","state":"默认","entry":"服务 → 置换服务","route":"page=service&sample=swap&stateId=default","domain":"服务","evidence":"E2186","observation":"截图观察"},{"key":"travel-default","title":"尊出行","state":"租车出行","entry":"服务 → 尊出行（支持城市）","route":"page=service&sample=travel&stateId=default","domain":"服务","evidence":"E2196","observation":"截图观察"},{"key":"travel-charter","title":"尊出行","state":"包车出行","entry":"服务 → 尊出行（支持城市）","route":"page=service&sample=travel&stateId=charter","domain":"服务","evidence":"E2199","observation":"截图观察"},{"key":"travelArea-default","title":"提示","state":"默认","entry":"服务 → 尊出行（支持城市） → 提示","route":"page=service&sample=travelArea&stateId=default","domain":"服务","evidence":"E2191","observation":"截图观察"},{"key":"parkingRemote-default","title":"遥控泊车辅助","state":"默认","entry":"爱车 → 遥控泊车","route":"page=car&sample=parkingRemote&stateId=default","domain":"爱车","evidence":"E2275","observation":"截图观察"},{"key":"valet-default","title":"泊车代驾辅助","state":"默认","entry":"爱车 → 泊车代驾辅助","route":"page=car&sample=valet&stateId=default","domain":"爱车","evidence":"E2278","observation":"截图观察"},{"key":"sceneConsent-default","title":"“智慧场景”隐私声明与用户协议","state":"默认","entry":"爱车 → 智慧场景","route":"page=car&sample=sceneConsent&stateId=default","domain":"爱车","evidence":"E2361","observation":"截图观察"},{"key":"cooler-default","title":"冷暖箱","state":"默认","entry":"爱车 → 冷暖箱","route":"page=car&sample=cooler&stateId=default","domain":"爱车","evidence":"E2269","observation":"截图观察"},{"key":"prepare-default","title":"一键备车","state":"默认","entry":"爱车 → 一键备车","route":"page=car&sample=prepare&stateId=default","domain":"爱车","evidence":"E2281","observation":"截图观察"},{"key":"planCar-default","title":"新建备车计划","state":"默认","entry":"爱车 → 一键备车 → 新建预约备车","route":"page=car&sample=planCar&stateId=default","domain":"爱车","evidence":"E2283","observation":"截图观察"},{"key":"messages-default","title":"消息","state":"默认","entry":"发现 → 消息","route":"page=discover&sample=messages&stateId=default","domain":"发现","evidence":"E1700","observation":"截图观察"},{"key":"loanTerm-default","title":"贷款期数","state":"默认","entry":"服务 → 金融试算器 → 贷款期数","route":"page=service&sample=loanTerm&stateId=default","domain":"服务","evidence":"E457","observation":"截图观察"},{"key":"loanType-default","title":"方案类型","state":"默认","entry":"服务 → 金融试算器 → 方案类型","route":"page=service&sample=loanType&stateId=default","domain":"服务","evidence":"E459","observation":"截图观察"},{"key":"bank-default","title":"金融机构","state":"默认","entry":"服务 → 金融试算器 → 金融机构","route":"page=service&sample=bank&stateId=default","domain":"服务","evidence":"E461","observation":"截图观察"},{"key":"repayment-default","title":"贷款方式","state":"默认","entry":"服务 → 金融试算器 → 贷款方式","route":"page=service&sample=repayment&stateId=default","domain":"服务","evidence":"E1827","observation":"截图观察"},{"key":"storeBrand-default","title":"选择车型","state":"默认","entry":"服务 → 体验中心 → 所有品牌","route":"page=service&sample=storeBrand&stateId=default","domain":"服务","evidence":"D19-E865","observation":"截图观察"},{"key":"storeType-default","title":"选择类型","state":"默认","entry":"服务 → 体验中心 → 全部类型","route":"page=service&sample=storeType&stateId=default","domain":"服务","evidence":"D19-E861 / D19-E867","observation":"截图观察"},{"key":"manualVersion-default","title":"版本选择","state":"默认","entry":"服务 → 车主指南 → V8 → 版本","route":"page=service&sample=manualVersion&stateId=default","domain":"服务","evidence":"E755","observation":"截图观察"},{"key":"finance-default","title":"金融试算器","state":"自定义贷款金额","entry":"服务 → 金融试算器","route":"page=service&sample=finance&stateId=default","domain":"服务","evidence":"E1814","observation":"截图观察"},{"key":"finance-ratio","title":"金融试算器","state":"调整首付比例","entry":"服务 → 金融试算器","route":"page=service&sample=finance&stateId=ratio","domain":"服务","evidence":"E1831","observation":"截图观察"},{"key":"stores-default","title":"服务门店","state":"服务门店","entry":"服务 → 服务门店","route":"page=service&sample=stores&stateId=default","domain":"服务","evidence":"D19-E859 / E1882","observation":"截图观察"},{"key":"stores-users","title":"服务门店","state":"用户中心","entry":"服务 → 服务门店 → 类型选用户中心","route":"page=service&sample=stores&stateId=users","domain":"服务","evidence":"D19-E862","observation":"截图观察"},{"key":"stores-aito-users","title":"服务门店","state":"问界 · 用户中心","entry":"服务 → 服务门店 → 类型选用户中心 → 品牌选问界","route":"page=service&sample=stores&stateId=aito-users","domain":"服务","evidence":"D19-E866","observation":"截图观察"},{"key":"stores-aito","title":"服务门店","state":"问界 · 体验中心","entry":"服务 → 服务门店 → 类型选用户中心 → 品牌选问界 → 类型选体验中心","route":"page=service&sample=stores&stateId=aito","domain":"服务","evidence":"D19-E868 / D19-E880","observation":"截图观察"},{"key":"storeCity-default","title":"选择城市","state":"默认","entry":"服务 → 体验中心 → 深圳市","route":"page=service&sample=storeCity&stateId=default","domain":"服务","evidence":"E493","observation":"截图观察"},{"key":"nearby-default","title":"附近门店","state":"附近门店","entry":"服务 → 服务门店 → 类型选用户中心 → 品牌选问界 → 类型选体验中心 → 深圳龙岗万国城 → 预约试驾 → 车型 → 展开 → M6 → 选择问界 M6 → 门店","route":"page=service&sample=nearby&stateId=default","domain":"服务","evidence":"D19-E876","observation":"截图观察"},{"key":"nearby-all","title":"附近门店","state":"所有门店 · 选择省份","entry":"服务 → 服务门店 → 类型选用户中心 → 品牌选问界 → 类型选体验中心 → 深圳龙岗万国城 → 预约试驾 → 车型 → 展开 → M6 → 选择问界 M6 → 门店 → 所有门店","route":"page=service&sample=nearby&stateId=all","domain":"服务","evidence":"D19-E877 / D19-E878","observation":"截图观察"},{"key":"models-default","title":"请选择车型","state":"享界 V8","entry":"服务 → 预约试驾 → 请选择车型","route":"page=service&sample=models&stateId=default","domain":"服务","evidence":"D19-E18 / D19-E19","observation":"截图观察"},{"key":"models-r7","title":"请选择车型","state":"智界 R7","entry":"服务 → 预约试驾 → 车型 → 展开 → R7","route":"page=service&sample=models&stateId=r7","domain":"服务","evidence":"D19-E20","observation":"截图观察"},{"key":"models-new-m7","title":"请选择车型","state":"问界 M7 · 新旧两款","entry":"服务 → 服务门店 → 类型选用户中心 → 品牌选问界 → 类型选体验中心 → 深圳龙岗万国城 → 预约试驾 → 车型","route":"page=service&sample=models&stateId=new-m7","domain":"服务","evidence":"D19-E872 / D19-E873","observation":"截图观察"},{"key":"models-trial-m6","title":"请选择车型","state":"问界 M6 · 选车中","entry":"服务 → 服务门店 → 类型选用户中心 → 品牌选问界 → 类型选体验中心 → 深圳龙岗万国城 → 预约试驾 → 车型 → 展开 → M6","route":"page=service&sample=models&stateId=trial-m6","domain":"服务","evidence":"D19-E874","observation":"截图观察"},{"key":"support-default","title":"支持机型","state":"默认","entry":"爱车 → 数字车钥匙 → 穿戴钥匙 → 帮助","route":"page=car&sample=support&stateId=default","domain":"爱车","evidence":"E1488","observation":"截图观察"},{"key":"reviews-default","title":"用户评价","state":"默认","entry":"充电地图 → 金园站 → 用户评价","route":"page=service&sample=reviews&stateId=default","domain":"服务","evidence":"E442","observation":"截图观察"},{"key":"paymentExit-default","title":"提示","state":"默认","entry":"服务 → 我的充电 → 信用支付设置 → 返回","route":"page=service&sample=paymentExit&stateId=default","domain":"服务","evidence":"E234","observation":"截图观察"},{"key":"travelConsent-default","title":"信息授权","state":"默认","entry":"服务 → 尊出行 → 信息授权","route":"page=service&sample=travelConsent&stateId=default","domain":"服务","evidence":"E203","observation":"截图观察"},{"key":"serviceSoftware-default","title":"软件","state":"默认","entry":"服务 → 软件","route":"page=service&sample=serviceSoftware&stateId=default","domain":"服务","evidence":"E2205","observation":"截图观察"},{"key":"moreGoods-default","title":"更多好物","state":"默认","entry":"服务 → 软件 → 更多好物","route":"page=service&sample=moreGoods&stateId=default","domain":"服务","evidence":"E2208","observation":"截图观察"},{"key":"manual-default","title":"车主指南","state":"亮点功能","entry":"服务 → 车主指南","route":"page=service&sample=manual&stateId=default","domain":"服务","evidence":"E1600","observation":"截图观察"},{"key":"manual-book","title":"车主指南","state":"用户手册","entry":"服务 → 车主指南","route":"page=service&sample=manual&stateId=book","domain":"服务","evidence":"E1618","observation":"截图观察"},{"key":"manualModels-default","title":"车型选择","state":"默认","entry":"服务 → 车主指南 → 车型菜单","route":"page=service&sample=manualModels&stateId=default","domain":"服务","evidence":"E758","observation":"截图观察"},{"key":"intro-default","title":"首次用车，快速上手","state":"默认","entry":"服务 → 车主指南 → 首次用车，快速上手","route":"page=service&sample=intro&stateId=default","domain":"服务","evidence":"E570","observation":"截图观察"},{"key":"center-default","title":"中控屏基础操作","state":"默认","entry":"服务 → 车主指南 → 中控屏基础操作","route":"page=service&sample=center&stateId=default","domain":"服务","evidence":"E573","observation":"截图观察"},{"key":"manualOTA-default","title":"OTA 升级最新系统","state":"默认","entry":"服务 → 车主指南 → OTA 升级最新系统","route":"page=service&sample=manualOTA&stateId=default","domain":"服务","evidence":"E1247","observation":"截图观察"},{"key":"manualSearch-default","title":"车主指南","state":"默认","entry":"服务 → 车主指南 → 搜索","route":"page=service&sample=manualSearch&stateId=default","domain":"服务","evidence":"E762","observation":"截图观察"},{"key":"refreshCar-default","title":"刷新车辆","state":"默认","entry":"爱车 → 顶部下拉刷新","route":"page=car&sample=refreshCar&stateId=default","domain":"爱车","evidence":"E2288","observation":"截图观察"},{"key":"oldBrand-default","title":"请选择品牌车型","state":"默认","entry":"服务 → 置换服务 → 旧车车型","route":"page=service&sample=oldBrand&stateId=default","domain":"服务","evidence":"E708","observation":"截图观察"},{"key":"intention-default","title":"意向车型","state":"默认","entry":"服务 → 置换服务 → 意向车型","route":"page=service&sample=intention&stateId=default","domain":"服务","evidence":"E715","observation":"截图观察"},{"key":"used-default","title":"认证二手车查询","state":"默认","entry":"服务 → 置换服务 → 认证二手车查询","route":"page=service&sample=used&stateId=default","domain":"服务","evidence":"E712","observation":"截图观察"},{"key":"promise-default","title":"认证二手车品质与服务承诺","state":"默认","entry":"服务 → 置换服务 → 认证二手车查询 → 认证二手车品质与服务承诺","route":"page=service&sample=promise&stateId=default","domain":"服务","evidence":"E793","observation":"截图观察"},{"key":"messageSearch-default","title":"消息搜索","state":"默认","entry":"发现 → 消息 → 消息搜索","route":"page=discover&sample=messageSearch&stateId=default","domain":"发现","evidence":"E279","observation":"截图观察"},{"key":"conversation-default","title":"官方运营经理","state":"默认","entry":"发现 → 消息 → 官方运营经理","route":"page=discover&sample=conversation&stateId=default","domain":"发现","evidence":"E283","observation":"截图观察"},{"key":"vehicleMessages-default","title":"车辆消息","state":"默认","entry":"发现 → 消息 → 车辆消息","route":"page=discover&sample=vehicleMessages&stateId=default","domain":"发现","evidence":"E1702","observation":"截图观察"},{"key":"assistant-default","title":"智能助手","state":"默认","entry":"发现 → 智能助手","route":"page=discover&sample=assistant&stateId=default","domain":"发现","evidence":"E2453","observation":"截图观察"},{"key":"gallery-default","title":"视频图集","state":"默认","entry":"发现 → 广场 → 视频图集","route":"page=discover&sample=gallery&stateId=default","domain":"发现","evidence":"E2021","observation":"截图观察"},{"key":"film-default","title":"享界 V8 视频","state":"默认","entry":"发现 → 广场 → 视频图集 → 享界 V8 视频","route":"page=discover&sample=film&stateId=default","domain":"发现","evidence":"E2024","observation":"截图观察"},{"key":"popular-default","title":"本周热门活动","state":"默认","entry":"发现 → 热门活动","route":"page=discover&sample=popular&stateId=default","domain":"发现","evidence":"E81","observation":"截图观察"},{"key":"profile-default","title":"个人主页","state":"默认","entry":"我的 → 个人主页","route":"page=mine&sample=profile&stateId=default","domain":"我的","evidence":"D19-E152 / E1686","observation":"截图观察"},{"key":"favorites-default","title":"我的收藏（31）","state":"默认","entry":"我的 → 收藏","route":"page=mine&sample=favorites&stateId=default","domain":"我的","evidence":"E1693","observation":"截图观察"},{"key":"myPosts-default","title":"我的发布（7）","state":"默认","entry":"我的 → 发布","route":"page=mine&sample=myPosts&stateId=default","domain":"我的","evidence":"E1697","observation":"截图观察"},{"key":"browsing-default","title":"浏览记录","state":"默认","entry":"我的 → 浏览记录","route":"page=mine&sample=browsing&stateId=default","domain":"我的","evidence":"E2218","observation":"截图观察"},{"key":"invite-default","title":"邀请好友","state":"默认","entry":"我的 → 邀请好友","route":"page=mine&sample=invite&stateId=default","domain":"我的","evidence":"E2231","observation":"截图观察"},{"key":"connect-default","title":"请选择连接设备","state":"默认","entry":"我的 → 车屏互联","route":"page=mine&sample=connect&stateId=default","domain":"我的","evidence":"E1572","observation":"截图观察"},{"key":"rights-default","title":"车主权益","state":"默认","entry":"我的 → 车主权益","route":"page=mine&sample=rights&stateId=default","domain":"我的","evidence":"E1596","observation":"截图观察"},{"key":"exam-default","title":"新手考试","state":"默认","entry":"我的 → 新手考试","route":"page=mine&sample=exam&stateId=default","domain":"我的","evidence":"E1586","observation":"截图观察"},{"key":"examVideo-default","title":"车道巡航辅助（LCC）","state":"默认","entry":"我的 → 新手考试 → 车道巡航辅助（LCC）","route":"page=mine&sample=examVideo&stateId=default","domain":"我的","evidence":"E1589","observation":"截图观察"},{"key":"pointsGoods-default","title":"积分精选好物","state":"默认","entry":"我的 → 我的积分 → 积分精选好物","route":"page=mine&sample=pointsGoods&stateId=default","domain":"我的","evidence":"E430","observation":"截图观察"},{"key":"pointsDetail-default","title":"积分商品详情","state":"默认","entry":"我的 → 我的积分 → 积分精选好物 → 积分商品详情","route":"page=mine&sample=pointsDetail&stateId=default","domain":"我的","evidence":"E642","observation":"截图观察"},{"key":"recommendations-default","title":"内容推荐服务","state":"默认","entry":"我的 → 设置 → 隐私管理 → 内容推荐服务","route":"page=mine&sample=recommendations&stateId=default","domain":"我的","evidence":"E2429","observation":"截图观察"},{"key":"followers-default","title":"关注与粉丝列表","state":"默认","entry":"我的 → 设置 → 隐私管理 → 关注与粉丝列表","route":"page=mine&sample=followers&stateId=default","domain":"我的","evidence":"E2425","observation":"截图观察"},{"key":"blocked-default","title":"黑名单","state":"默认","entry":"我的 → 设置 → 隐私管理 → 黑名单","route":"page=mine&sample=blocked&stateId=default","domain":"我的","evidence":"E2432","observation":"截图观察"},{"key":"notifications-default","title":"通知设置","state":"默认","entry":"我的 → 设置 → 通知设置","route":"page=mine&sample=notifications&stateId=default","domain":"我的","evidence":"E2410","observation":"截图观察"},{"key":"chargeAlerts-default","title":"通知设置","state":"默认","entry":"服务 → 我的充电 → 通知设置","route":"page=service&sample=chargeAlerts&stateId=default","domain":"服务","evidence":"E255","observation":"截图观察"},{"key":"audioSettings-default","title":"语音设置","state":"默认","entry":"我的 → 设置 → 语音设置","route":"page=mine&sample=audioSettings&stateId=default","domain":"我的","evidence":"E2414","observation":"截图观察"},{"key":"videoSettings-default","title":"视频设置","state":"默认","entry":"我的 → 设置 → 视频设置","route":"page=mine&sample=videoSettings&stateId=default","domain":"我的","evidence":"E2416","observation":"截图观察"},{"key":"licenses-default","title":"资质与规则","state":"默认","entry":"我的 → 设置 → 资质与规则","route":"page=mine&sample=licenses&stateId=default","domain":"我的","evidence":"E167","observation":"截图观察"},{"key":"feedback-default","title":"意见反馈","state":"默认","entry":"我的 → 意见反馈","route":"page=mine&sample=feedback&stateId=default","domain":"我的","evidence":"E1633","observation":"截图观察"},{"key":"feedbackLog-default","title":"反馈记录","state":"默认","entry":"我的 → 意见反馈 → 反馈记录","route":"page=mine&sample=feedbackLog&stateId=default","domain":"我的","evidence":"E505","observation":"截图观察"},{"key":"feedbackForm-default","title":"反馈表单","state":"默认","entry":"我的 → 意见反馈 → 维修保养","route":"page=mine&sample=feedbackForm&stateId=default","domain":"我的","evidence":"E547","observation":"截图观察"},{"key":"feedbackSave-default","title":"反馈保存提示","state":"默认","entry":"我的 → 意见反馈 → 购车咨询 → 返回保存提示","route":"page=mine&sample=feedbackSave&stateId=default","domain":"我的","evidence":"E508","observation":"截图观察"},{"key":"deliveryHelp-default","title":"交付指南","state":"默认","entry":"我的 → 帮助中心 → 交付指南","route":"page=mine&sample=deliveryHelp&stateId=default","domain":"我的","evidence":"E1639","observation":"截图观察"},{"key":"rightsHelp-default","title":"车主权益","state":"默认","entry":"我的 → 帮助中心 → 车主权益","route":"page=mine&sample=rightsHelp&stateId=default","domain":"我的","evidence":"E389","observation":"截图观察"},{"key":"chargerHelp-default","title":"华为家充桩","state":"默认","entry":"我的 → 帮助中心 → 华为家充桩","route":"page=mine&sample=chargerHelp&stateId=default","domain":"我的","evidence":"E392","observation":"截图观察"},{"key":"appHelp-default","title":"App 玩转指引","state":"默认","entry":"我的 → 帮助中心 → App 玩转指引","route":"page=mine&sample=appHelp&stateId=default","domain":"我的","evidence":"E932","observation":"截图观察"},{"key":"agreements-default","title":"应用协议","state":"默认","entry":"我的 → 关于我们 → 应用协议","route":"page=mine&sample=agreements&stateId=default","domain":"我的","evidence":"E2443","observation":"截图观察"},{"key":"terms-default","title":"鸿蒙智行应用用户协议","state":"默认","entry":"我的 → 关于我们 → 应用协议 → 鸿蒙智行应用用户协议","route":"page=mine&sample=terms&stateId=default","domain":"我的","evidence":"E405","observation":"截图观察"},{"key":"dataPolicy-default","title":"关于鸿蒙智行应用与隐私的声明","state":"默认","entry":"我的 → 关于我们 → 应用协议 → 关于鸿蒙智行应用与隐私的声明","route":"page=mine&sample=dataPolicy&stateId=default","domain":"我的","evidence":"E558","observation":"截图观察"},{"key":"autoTerms-default","title":"鸿蒙智行自动充电服务用户协议","state":"默认","entry":"我的 → 关于我们 → 应用协议 → 鸿蒙智行自动充电服务用户协议","route":"page=mine&sample=autoTerms&stateId=default","domain":"我的","evidence":"E561","observation":"截图观察"},{"key":"sharing-default","title":"第三方共享信息清单","state":"默认","entry":"我的 → 关于我们 → 第三方共享信息清单","route":"page=mine&sample=sharing&stateId=default","domain":"我的","evidence":"E2239","observation":"截图观察"},{"key":"sdkList-default","title":"第三方SDK列表","state":"默认","entry":"我的 → 关于我们 → 第三方SDK列表","route":"page=mine&sample=sdkList&stateId=default","domain":"我的","evidence":"E2244","observation":"截图观察"},{"key":"dataList-default","title":"收集个人信息清单","state":"默认","entry":"我的 → 关于我们 → 收集个人信息清单","route":"page=mine&sample=dataList&stateId=default","domain":"我的","evidence":"E2249","observation":"截图观察"},{"key":"storage-default","title":"记录仪存储空间","state":"正文","entry":"发现 → 推荐 → 官方产品经理 · 行车记录仪录像总被覆盖","route":"page=discover&sample=storage&stateId=default","domain":"发现","evidence":"D19-E214 / D19-E215 / D19-E216","observation":"截图观察"},{"key":"storage-discussion","title":"记录仪存储空间","state":"评论与回复","entry":"发现 → 推荐 → 官方产品经理 · 行车记录仪录像总被覆盖 → 上滑至评论","route":"page=discover&sample=storage&stateId=discussion","domain":"发现","evidence":"D19-E217 / D19-E218","observation":"截图观察"},{"key":"arrow-default","title":"动态箭头寻车","state":"默认","entry":"发现 → 动态箭头寻车","route":"page=discover&sample=arrow&stateId=default","domain":"发现","evidence":"DET-01_01_article","observation":"截图观察"},{"key":"noticeDetail-default","title":"积分公告与评论","state":"积分到期提醒","entry":"发现 → 官方公告 → 积分到期提醒","route":"page=discover&sample=noticeDetail&stateId=default","domain":"发现","evidence":"E1723","observation":"截图观察"},{"key":"noticeDetail-comments","title":"积分公告与评论","state":"公告评论","entry":"发现 → 官方公告 → 积分到期提醒","route":"page=discover&sample=comments&stateId=comments","domain":"发现","evidence":"E1726","observation":"截图观察"},{"key":"post-default","title":"话题正文","state":"默认","entry":"广场 → 我和智界三周年的故事 → 帖子","route":"page=discover&sample=post&stateId=default","domain":"发现","evidence":"E1759","observation":"截图观察"},{"key":"ota-default","title":"OTA 说明","state":"默认","entry":"发现 → 升级尝鲜","route":"page=discover&sample=ota&stateId=default","domain":"发现","evidence":"E1744","observation":"截图观察"},{"key":"guideArticle-default","title":"详情","state":"默认","entry":"服务 → 我的充电 → 充电指南 → 详情","route":"page=service&sample=guideArticle&stateId=default","domain":"服务","evidence":"E2476","observation":"截图观察"},{"key":"announcements-default","title":"官方公告","state":"默认","entry":"发现 → 官方公告","route":"page=discover&sample=announcements&stateId=default","domain":"发现","evidence":"E1721","observation":"截图观察"},{"key":"showroom-v8","title":"智选购车","state":"享界 V8","entry":"服务 → 智选购车","route":"page=service&sample=showroom&stateId=v8","domain":"服务","evidence":"E1900–1903","observation":"截图观察"},{"key":"showroom-m7","title":"智选购车","state":"问界 M7","entry":"服务 → 智选购车","route":"page=service&sample=showroom&stateId=m7","domain":"服务","evidence":"E1968","observation":"截图观察"},{"key":"showroom-m8","title":"智选购车","state":"问界 M8","entry":"服务 → 智选购车","route":"page=service&sample=showroom&stateId=m8","domain":"服务","evidence":"E1970","observation":"截图观察"},{"key":"showroom-m9","title":"智选购车","state":"问界 M9 · 历史素材","entry":"待验证","route":"page=service&sample=showroom&stateId=m9","domain":"服务","evidence":"142 / 143","observation":"相关截图，缺当前态"},{"key":"legacy-default","title":"购车","state":"默认","entry":"待验证","route":"page=service&sample=legacy&stateId=default","domain":"服务","evidence":"142 / 143","observation":"截图观察"},{"key":"edition-default","title":"问界 M8","state":"默认","entry":"智选购车 → 问界 → M8 → 立即定购","route":"page=service&sample=edition&stateId=default","domain":"服务","evidence":"E1973","observation":"截图观察"},{"key":"m8Detail-default","title":"问界 新M8 产品详情","state":"默认","entry":"待验证","route":"page=service&sample=m8Detail&stateId=default","domain":"服务","evidence":"E58","observation":"截图观察"},{"key":"series-default","title":"车型列表","state":"默认","entry":"智选购车 → 车型配置表","route":"page=service&sample=series&stateId=default","domain":"服务","evidence":"E1908","observation":"截图观察"},{"key":"compare-default","title":"参数对比","state":"默认","entry":"车型配置表 → 智界 RX","route":"page=service&sample=compare&stateId=default","domain":"服务","evidence":"E1912","observation":"截图观察"},{"key":"config-default","title":"问界新M8","state":"外观","entry":"问界 M8 → 新 M8 → 立即定购","route":"page=service&sample=config&stateId=default","domain":"服务","evidence":"E1986","observation":"截图观察"},{"key":"config-rims","title":"问界新M8","state":"星际蓝 · 轮毂","entry":"问界 M8 → 新 M8 → 立即定购","route":"page=service&sample=config&stateId=rims","domain":"服务","evidence":"E1993","observation":"截图观察"},{"key":"price-default","title":"价格明细","state":"初始配置","entry":"新 M8 选配 → 预计总价","route":"page=service&sample=price&stateId=default","domain":"服务","evidence":"E1988","observation":"截图观察"},{"key":"price-custom","title":"价格明细","state":"20 英寸轮毂","entry":"新 M8 选配 → 预计总价","route":"page=service&sample=price&stateId=custom","domain":"服务","evidence":"E1997","observation":"截图观察"},{"key":"shopCatalog-default","title":"全部分类","state":"双12 · 限时直降","entry":"精选 → 全部分类 → 双12","route":"page=select&sample=shopCatalog&stateId=default","domain":"精选","evidence":"D19-E909 / D19-E910","observation":"截图观察"},{"key":"shopCatalog-software","title":"全部分类","state":"软件服务","entry":"精选 → 全部分类 → 软件服务","route":"page=select&sample=shopCatalog&stateId=software","domain":"精选","evidence":"D19-E911 / D19-E918 / D19-E925","observation":"截图观察"},{"key":"shopCatalog-energy","title":"全部分类","state":"充电补能","entry":"精选 → 全部分类 → 充电补能","route":"page=select&sample=shopCatalog&stateId=energy","domain":"精选","evidence":"D19-E926 / D19-E930 / D19-E936","observation":"截图观察"},{"key":"purchaseDetail-default","title":"订单详情","state":"默认","entry":"我的 → 我的订单 → 购车订单 → 滑至末尾 → 最后一笔享界 S9","route":"page=mine&sample=purchaseDetail&stateId=default","domain":"我的","evidence":"D19-E795 / D19-E797 / D19-E798","observation":"截图观察"},{"key":"purchaseHistory-default","title":"订单历史","state":"默认","entry":"我的 → 我的订单 → 购车订单 → 最后一笔享界 S9 → 订单历史","route":"page=mine&sample=purchaseHistory&stateId=default","domain":"我的","evidence":"D19-E799 / D19-E800","observation":"截图观察"},{"key":"purchaseMap-default","title":"导航选择","state":"默认","entry":"我的 → 我的订单 → 购车订单 → 最后一笔享界 S9 → 体验中心 → 距离","route":"page=mine&sample=purchaseMap&stateId=default","domain":"我的","evidence":"D19-E803","observation":"截图观察"},{"key":"editSignature-default","title":"编辑个性签名","state":"默认","entry":"我的 → 个人主页 → 点击个性签名","route":"page=mine&sample=editSignature&stateId=default","domain":"我的","evidence":"D19-E155","observation":"截图观察"},{"key":"avatarView-default","title":"头像大图","state":"默认","entry":"我的 → 个人主页 → 点击头像","route":"page=mine&sample=avatarView&stateId=default","domain":"我的","evidence":"D19-E157","observation":"截图观察"}],"tracks":{"after":{"cells":[92,184,284,88,271,138,143,281,200,126,88,179,88,181,139,283,93,120,92,92,94,94,94,94,114],"prefix":"ledger-"}},"height":200,"rows":13,"examples":false,"catalog":true,"highlights":["car-0","service-0","home-default","showroom-v8","select-1","announcements-default","manualVersion-default"]};
+const $=id=>document.getElementById(id);
+const num=n=>String(n).padStart(3,'0');
+const desc=s=>s.title+(['默认','首页'].includes(s.state)?'':' · '+s.state);
+const domain=s=>({discover:'发现',select:'精选',car:'爱车',service:'服务',mine:'我的'})[s.domain]||s.domain;
+const entry=(s,i)=>num(i+1)+'  '+(domain(s)===s.title?'':domain(s)+' / ')+desc(s);
+const osName={harmony:'鸿蒙',ios:'iOS',android:'Android'};
+const label={after:'改后 · 浅色',before:'改前 · 浅色',dark:'深色',webkit:'WebKit · 浅色',rotated:'换向'};
+const name=c=>c.name+' · '+c.label+' · '+c.width+' × '+c.height+' '+({harmony:'vp',ios:'pt',android:'dp'}[c.os]);
+const variants=Array.from(new Map(profiles.map(p=>[p.model,p])).values());
+const [key,...flags]=location.hash.slice(1).split('&');
+const params=new URLSearchParams(flags.join('&'));
+if(examples)document.documentElement.dataset.public='true';
+$('scopeNote').textContent=examples?'公开版仅含网页节选。':'缺改前截图的页面直接打开改后。';
+if(examples){
+  $('search').placeholder='找页面、车型或证据编号';
+  $('fullIndex').hidden=false;
+}
+function evidence(s){
+  if(!s.observation)return '';
+  const ref=s.observation==='截图观察'?'同态参考':s.observation==='无对应截图'?'缺参考图':'仅相关图';
+  return ref+(s.evidence?' · '+s.evidence:'');
+}
+if(catalog){
+  const gaps=states.filter(r=>r.observation!=='截图观察');
+  $('gaps').hidden=!gaps.length;
+  $('gaps').add(new Option('缺同态图 '+gaps.length,''));
+  for(const r of gaps)$('gaps').add(new Option(entry(r,states.indexOf(r))+' · '+evidence(r),r.key));
+  $('gaps').onchange=()=>{
+    const ix=states.findIndex(s=>s.key===$('gaps').value);
+    if(ix>=0)jump(ix);
+    $('gaps').value='';
+  };
+  document.documentElement.dataset.catalog='true';
+  $('track').hidden=true;
+  $('inspect').hidden=false;
+  $('inspectToggle').checked=params.get('grid')==='1';
+  $('search').placeholder='找页面、入口或证据编号';
+  document.querySelector('footer').textContent='点截图进入对应页面和窗口。点列头只看一款机型，左右滑动看其余窗口。缩略图按高度对齐，实际大小见列头。网页模拟，原生真机待验。';
+}
+for(const c of variants)$('scope').add(new Option(osName[c.os]+' · '+c.name,c.model));
+for(const run of Object.keys(tracks))$('track').add(new Option(label[run],run));
+const initial=params.get('scope');
+if(variants.some(v=>v.model===initial)||initial==='triple')$('scope').value=initial;
+if(Object.hasOwn(tracks,params.get('track')))$('track').value=params.get('track');
+for(let k=0;k<states.length;k+=rows){
+  const end=Math.min(k+rows,states.length);
+  const mixed=states.slice(k,end).some(s=>s.domain!==states[k].domain);
+  $('group').add(new Option(num(k+1)+' – '+num(end)+'  '+domain(states[k])+(mixed?'等':''),k));
+}
+const items=states.map((s,i)=>{
+  const title=entry(s,i);
+  const token=s.vehicle?s.state:s.key;
+  $('states').append(new Option(token,title));
+  return (title+' '+s.domain+' '+s.key+' '+s.entry+' '+s.evidence).toLowerCase();
+});
+const shortLabel=c=>{
+  const model=c.name.replace('Android 标准直板','安卓').replace('Galaxy Z ','').replace('Mate ','')
+    .replace('Pura X Max','X Max').replace('Pura X View','View').replace('Pura ','')
+    .replace('iPhone SE (第 3 代)','SE').replace('iPhone ','').replace(' Pro Max','PM').replace(' Pro','P');
+  return model+'\n'+c.label.replace('内屏横向','内横').replace('内屏竖向','内竖');
+};
+let start=-1,selected=0,zoom=false,columns=[],scope,track,windows,width;
+function liveWindow(candidates=windows){
+  return candidates.find(c=>c.pose===Number(params.get('pose'))&&c.model===initial)
+    ||candidates.find(c=>c.id==='xt1')||candidates[0];
+}
+function url(s,c){
+  if(catalog){
+    const d=c||liveWindow();
+    const p=new URLSearchParams(s.route);
+    for(const [key,value] of Object.entries({os:d.os,model:d.model,pose:d.pose,basis:'engineering',theme:'light'}))p.set(key,value);
+    if($('inspectToggle').checked)p.set('inspect','true');
+    return '../../../os7.html?'+p;
+  }
+  const special=!['after','before'].includes(track);
+  const p=new URLSearchParams({key:s.key,model:c?.model||'xt',pose:c?.pose??1,mode:!c?'motion':s.added||special?'fold':'diff'});
+  if(scope!=='all')p.set('scope',scope);
+  if(c&&special)p.set('run',track);
+  if(c&&track==='before')p.set('source',track);
+  if(s.vehicle)p.set('vehicle',s.vehicle);
+  return '../index.html#'+p;
+}
+function updateHeader(){
+  scope=$('scope').value;track=$('track').value;
+  const detail=scope!=='all';
+  windows=profiles.filter(c=>!detail||(scope==='triple'?['xt','tri'].includes(c.model):scope===c.model))
+    .map(c=>track==='rotated'?{...c,width:c.height,height:c.width}:c);
+  $('matrix').toggleAttribute('data-detail',detail);
+  $('both').setAttribute('aria-pressed',String(scope==='triple'));
+  if(catalog)$('both').textContent=scope==='triple'?'全部机型':'三折叠对照';
+  $('zoom').hidden=detail;
+  const widths=detail?windows.map(c=>c.width/c.height):tracks[track].cells;
+  width=widths.reduce((a,b)=>a+b,0);
+  const tracksCSS=widths.map(w=>'minmax(0,'+w+'fr)').join(' ');
+  $('columns').style.gridTemplateColumns=$('photos').style.gridTemplateColumns=tracksCSS;
+  // 25-column sheets keep their original proportions. The device detail
+  // view loads individual captures at a legible height, even on a phone.
+  const min=detail?0:Math.max(1112,width/height*61);
+  $('matrix').style.minWidth='calc('+Math.ceil(min)+'px + var(--title))';
+  $('matrix').style.width=zoom&&!detail?'calc('+width+'px + var(--title))':'';
+  $('count').textContent=(examples?'7 页 · 9 组画面':states.length+' 个状态')+' × '+windows.length+' 个窗口 · '+
+    (track==='webkit'?'':'Chromium · ')+label[track];
+  $('columns').replaceChildren();
+  columns=windows.map(c=>{
+    const tag=document.createElement('div'),b=document.createElement('button'),text=document.createElement('span');
+    tag.dataset.os=c.os;
+    b.title=name(c);b.setAttribute('aria-label',name(c));
+    b.onclick=()=>changeScope(scope===c.model?'all':c.model);
+    text.textContent=detail?shortLabel(c).replace('\n',' · ')+'\n'+c.width+' × '+c.height:shortLabel(c);
+    b.append(text);tag.append(b);$('columns').append(tag);return tag;
+  });
+  start=-1;
+}
+function fitRows(){
+  if(scope==='all')return;
+  const container=$('scroll'),available=container.clientHeight-$('columns').offsetHeight;
+  // Fit one landscape or the first pair of portrait panes on phones.
+  // An equal row height keeps the open and closed shots comparable.
+  const mobile=container.clientWidth<730;
+  const ratios=windows.map(c=>c.width/c.height);
+  const room=container.clientWidth-$('names').offsetWidth-2;
+  const first=ratios[0]+(ratios[1]||0);
+  const scale=mobile?Math.max(106,Math.min(218,room/Math.max(first,...ratios))):218;
+  const min=Math.max(windows.length*(mobile?63:119),Math.floor(width*scale));
+  $('matrix').style.minWidth='calc('+min+'px + var(--title))';
+  const level=mobile?198:windows.length>=4?236:304;
+  const count=Math.max(1,Math.min(3,Math.floor(available/level)));
+  const size=Math.max(196,Math.floor(available/count));
+  $('matrix').style.setProperty('--row',size+'px');
+}
+function place(i){
+  const k=i-start,active=$('names').children[k];
+  const offset=scope==='all'?active.offsetTop-$('scroll').clientHeight/2+active.offsetHeight/2:active.offsetTop;
+  $('scroll').scrollTop=k===0?0:offset;
+}
+function sheetFor(k){
+  return tracks[track].prefix+num(k)+(catalog?'.webp':'.jpg');
+}
+// A canvas draws the exact source rectangle. In WebKit an independently
+// decoded CSS background may still be blank for a frame on a new group.
+let pending=0, sheetCache=null;
+function preview(slot,c,j){
+  const cells=tracks[track].cells,col=profiles.indexOf(c);
+  const tile=document.createElement('canvas');
+  tile.className='crop';
+  tile.setAttribute('aria-hidden','true');
+  tile.width=cells[col]-4;tile.height=height-4;
+  tile.style.width='min(100cqw,'+(100*tile.width/tile.height)+'cqh)';
+  tile.dataset.x=cells.slice(0,col).reduce((a,b)=>a+b,2);
+  tile.dataset.y=j*height+2;
+  slot.dataset.mini=c.id;
+  slot.append(tile);
+}
+async function paintGroup(k){
+  const id=++pending,source=sheetFor(k),panel=$('photos'),status=$('progress');
+  const inDetail=scope!=='all';
+  status.disabled=true;
+  status.textContent='载入缩略图…';
+  status.hidden=false;
+  panel.setAttribute('aria-busy','true');
+  panel.removeAttribute('data-ready');
+  try{
+    if(sheetCache?.source!==source){
+      const image=new Image();
+      image.src=source;
+      sheetCache={source,image,loaded:image.decode()};
+    }
+    const {image,loaded}=sheetCache;
+    await loaded;
+    if(id!==pending)return;
+    if(inDetail){
+      for(const canvas of panel.querySelectorAll('canvas')){
+        const {width:w,height:h,dataset:{x,y}}=canvas;
+        canvas.getContext('2d').drawImage(image,Number(x),Number(y),w,h,0,0,w,h);
+      }
+    }else{
+      image.alt='网页截图 '+(k+1)+' 至 '+Math.min(k+rows,states.length);
+      panel.prepend(image);
+    }
+    status.hidden=true;
+    panel.dataset.ready=source;
+  }catch{
+    if(id!==pending)return;
+    sheetCache=null;
+    status.textContent='缩略图加载失败，点此重试';
+    status.disabled=false;
+  }finally{
+    if(id===pending)panel.setAttribute('aria-busy','false');
+  }
+}
+$('progress').onclick=()=>paintGroup(start);
+function exposeCurrent(){
+  const panel=$('scroll'),chosen=$('photos').querySelector('[data-current]');
+  if(!chosen)return;
+  const room=panel.clientWidth-$('names').offsetWidth;
+  const right=chosen.offsetLeft+chosen.offsetWidth-room;
+  panel.scrollLeft=Math.max(0,Math.min(chosen.offsetLeft,right));
+}
+function show(i){
+  const k=Math.floor(i/rows)*rows;
+  if(k!==start){
+    start=k;
+    const group=states.slice(k,k+rows);
+    $('group').value=k;
+    $('prev').disabled=k===0;$('next').disabled=k+rows>=states.length;
+    $('names').replaceChildren();$('photos').replaceChildren();
+    $('photos').style.aspectRatio=scope==='all'?width+'/'+(height*group.length):'auto';
+    const row=scope==='all'?'minmax(0,1fr)':'var(--row,300px)';
+    $('photos').style.gridTemplateRows=$('names').style.gridTemplateRows='repeat('+group.length+','+row+')';
+    if(scope==='all'&&!catalog){
+      const image=new Image();image.alt='网页截图 '+(k+1)+' 至 '+(k+group.length);
+      image.src=sheetFor(k);$('photos').append(image);
+    }
+    group.forEach((s,j)=>{
+      const link=document.createElement('a'),numText=document.createElement('small'),title=document.createElement('b');
+      const absent=track==='before'&&s.added;
+      link.href=url(s);link.title=s.entry+' · '+s.key;
+      numText.textContent=num(k+j+1)+'  '+(absent?'缺改前图':domain(s));title.textContent=desc(s);
+      link.append(numText,title);
+      if(catalog){
+        link.title+=' · '+evidence(s);
+        if(s.observation!=='截图观察'){
+          link.dataset.gap=s.observation;
+          if(scope==='all')numText.textContent=num(k+j+1)+(s.observation==='无对应截图'?' 缺参考图':' 仅相关图');
+        }
+        if(scope!=='all'){
+          const proof=document.createElement('span');
+          proof.className='proof';proof.textContent=evidence(s);link.append(proof);
+        }
+      }
+      $('names').append(link);
+      windows.forEach((c,index)=>{
+        const slot=document.createElement('a');
+        slot.href=url(s,c);slot.title=entry(s,k+j)+'　'+name(c)+(absent?' · 缺改前图，查看改后':'');
+        if(catalog)slot.title+=' · '+evidence(s);
+        slot.dataset.key=s.key;slot.dataset.profile=c.id;slot.setAttribute('aria-label',slot.title);
+        slot.onmouseenter=slot.onfocus=()=>highlight(j,index,slot.title);
+        if(absent)slot.className='none';
+        else if(catalog&&scope!=='all')preview(slot,c,j);
+        else if(scope!=='all'){
+          const img=new Image();img.alt='';img.decoding='async';img.loading=Math.abs(k+j-i)<=1?'eager':'lazy';
+          img.src='../'+(s.prefix||'')+track+'/'+s.key+'/'+c.id+'.jpg';slot.append(img);
+        }
+        $('photos').append(slot);
+      });
+    });
+    if(catalog)paintGroup(k);
+  }
+  selected=i;
+  const s=states[i];
+  highlight(i-k,-1,entry(s,i)+'　'+s.entry+(catalog&&s.observation!=='截图观察'?'　'+evidence(s):''));
+  if(scope!=='all'){
+    fitRows();
+    if(catalog){
+      const focus=liveWindow();
+      const chosen=$('photos').querySelector('[data-key="'+s.key+'"][data-profile="'+focus.id+'"]');
+      for(const slot of $('photos').querySelectorAll('[data-current]'))slot.removeAttribute('data-current');
+      if(chosen){
+        chosen.dataset.current='true';
+        if(params.has('pose')&&scope===initial)exposeCurrent();
+      }
+    }
+    Array.from($('photos').children).forEach(el=>el.toggleAttribute('data-selected',el.dataset.key===s.key&&
+      (!s.vehicle||el.href.includes('vehicle='+s.vehicle))));
+  }
+  place(i);
+  const q=new URLSearchParams();
+  if(scope!=='all')q.set('scope',scope);
+  if(track!=='after')q.set('track',track);
+  if(s.vehicle&&s.vehicle!=='max')q.set('vehicle',s.vehicle);
+  if(catalog&&$('inspectToggle').checked)q.set('grid','1');
+  if(catalog&&scope===initial&&params.has('pose'))q.set('pose',liveWindow().pose);
+  const hash='#'+s.key+(q.size?'&'+q:'');
+  if(location.hash!==hash){
+    try{history.replaceState(null,'',hash)}catch{location.replace(hash)}
+  }
+  if(examples)$('fullIndex').href='ledger.html#'+s.key+(scope==='all'?'':'&scope='+scope);
+  if(catalog){
+    const selected=highlights.includes(s.key),c=liveWindow();
+    const args=new URLSearchParams({key:s.key,model:c.model,pose:c.pose,mode:'motion'});
+    $('album').href=selected?'../index.html#'+args:'index.html#car-0&scope=triple';
+    $('album').textContent=selected?'本页翻转分镜 ↗':'七页对照示例 ↗';
+  }else $('album').href=url(s,windows[0]);
+}
+function highlight(i,column,title){
+  $('focus').textContent=title;
+  [...$('names').children].forEach((a,j)=>a.setAttribute('aria-current',String(i===j)));
+  columns.forEach((tag,n)=>tag.classList.toggle('lit',column===n));
+}
+function changeScope(s){
+  $('scope').value=s;
+  updateHeader();
+  show(selected);
+  if(!catalog||initial!==s||!params.has('pose'))$('scroll').scrollLeft=0;
+}
+let searchTimer,composing=false;
+function jump(i){
+  clearTimeout(searchTimer);
+  $('search').value='';
+  show(i);
+}
+$('inspectToggle').onchange=()=>{
+  const {scrollTop,scrollLeft}=$('scroll');
+  start=-1;show(selected);
+  $('scroll').scrollTo(scrollLeft,scrollTop);
+};
+$('prev').onclick=()=>jump(start-rows);
+$('next').onclick=()=>jump(start+rows);
+$('group').onchange=()=>jump(+$('group').value);
+$('scope').onchange=()=>changeScope($('scope').value);
+$('both').onclick=()=>changeScope(scope==='triple'?'all':'triple');
+$('track').onchange=()=>{
+  // Keep the row the reviewer has scrolled to, not the first result.
+  const top=$('scroll').scrollTop, left=$('scroll').scrollLeft;
+  const before=$('names').getBoundingClientRect().height;
+  updateHeader();show(selected);
+  const scale=$('names').getBoundingClientRect().height/before;
+  $('scroll').scrollTop=top*scale;
+  $('scroll').scrollLeft=left;
+};
+// Do not decode a different screenshot sheet for every prefix of
+// "booking-m6", or move away from the current row during IME conversion.
+function locate(force=false){
+  clearTimeout(searchTimer);
+  const q=$('search').value.trim().toLowerCase();
+  if(!q)return show(selected);
+  const direct=states.findIndex(s=>s.key.toLowerCase()===q||s.vehicle===q||s.domain===q);
+  if(direct>=0)return show(direct);
+  const apply=()=>{
+    const ix=items.findIndex(item=>item.includes(q));
+    if(ix<0)$('focus').textContent='暂无匹配状态';
+    else show(ix);
+  };
+  if(force)apply();
+  else searchTimer=setTimeout(apply,220);
+}
+$('search').addEventListener('compositionstart',()=>{clearTimeout(searchTimer);composing=true});
+$('search').addEventListener('compositionend',()=>{composing=false;locate()});
+$('search').oninput=ev=>{if(!composing&&!ev.isComposing)locate()};
+$('search').onkeydown=ev=>{
+  if(ev.key==='Enter'&&!composing&&!ev.isComposing)locate(true);
+};
+$('zoom').onclick=()=>{
+  zoom=!zoom;
+  $('zoom').setAttribute('aria-pressed',String(zoom));$('zoom').textContent=zoom?'适应窗口':'原始大小';
+  updateHeader();show(selected);
+};
+new ResizeObserver(()=>{
+  if(scope==='all'||start<0)return;
+  const h=$('names').children[0].offsetHeight;
+  const nearest=Math.round($('scroll').scrollTop/h);
+  fitRows();
+  $('scroll').scrollTop=nearest*$('names').children[0].offsetHeight;
+  if(catalog&&params.has('pose')&&scope===initial)exposeCurrent();
+}).observe($('scroll'));
+updateHeader();
+show(Math.max(0,states.findIndex(s=>s.key===key&&(!s.vehicle||s.vehicle===(params.get('vehicle')||'max')))));
+</script>
+</body>
+</html>

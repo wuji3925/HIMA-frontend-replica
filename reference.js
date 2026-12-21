@@ -23,9 +23,17 @@ const d19 = name => './assets/d19/'+name+'.webp';
 const newFrames = {'discover-banner':'storage','discover-banner-2':'anniversary',
   'brand-0':'wenjie','brand-1':'zhijie','brand-2':'xiangjie','brand-3':'zunjie','brand-4':'shangjie','brand-5':'guide',
   store:'store'};
-const asset = name => newFrames[name] ? d19(newFrames[name]) : './assets/reference/'+name+'.jpg';
+// E1778 shows the matching ADS SKU. The similarly named legacy file shows a karaoke pack.
+const asset = name => name==='product-ads' ? './assets/journeys/product-ads.jpg' : newFrames[name] ? d19(newFrames[name]) : './assets/reference/'+name+'.jpg';
 function svg(name) {
   const p = {
+    guideMenu:'<path d="M2 5h19M2 12h13M2 19h19"/><path fill="currentColor" d="m19 9 3 3-3 3z"/>',
+    guideTouch:'<path d="M6.5 12V5a1.6 1.6 0 0 1 3.2 0v6-8a1.6 1.6 0 0 1 3.2 0v8-6a1.6 1.6 0 0 1 3.2 0v7-4a1.6 1.6 0 0 1 3.2 0v7c0 4-3 7-7 7-3 0-5-1.5-6-3L2 13a1.65 1.65 0 0 1 2.4-2.2L7 14"/>',
+    guideConnect:'<path d="M9 3a8 8 0 0 0-6 6m0 6a8 8 0 0 0 6 6m6 0a8 8 0 0 0 6-6m0-6a8 8 0 0 0-6-6"/><circle cx="10" cy="7" r="2"/><circle cx="17" cy="14" r="2"/><circle cx="8" cy="16" r="2"/><path d="m12 8 4 4M9 9l-1 5m2 2 5-1"/>',
+    guideMic:'<rect x="8" y="2" width="8" height="12" rx="4"/><path d="M4 10a8 8 0 0 0 16 0m-8 8v4"/>',
+    guideUpgrade:'<path d="m12 2 9 10h-5v5H8v-5H3zM8 21h8"/>',
+    phone:'<path d="M7 2H4Q1 3 3 10q3 8 11 11 7 2 8-1v-3l-6-3-2 2q-4-2-6-6l2-2Z"/>',
+    navigation:'<path d="M12 2 3 21l9-5 9 5Z"/>',
     lockClosed:'<rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/>',
     optionsGrid:'<rect x="3" y="3" width="7" height="7" rx="2.5"/><rect x="14" y="3" width="7" height="7" rx="2.5"/><rect x="3" y="14" width="7" height="7" rx="2.5"/><rect x="14" y="14" width="7" height="7" rx="2.5"/>',
     solarShade:'<rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M5.5 7v10m3-10v10m3.5-10v10m3.5-10v10m3-10v10"/>',
@@ -87,7 +95,23 @@ const feedData = [
   ['feed-m8','开问界M8接娃一个月，被同事夸了好几次…','一颗小透明','5'],
   ['feed-black','M6纯电上高速，续航打七折，我实测出来的…','咸鱼不想卷','7'],
 ];
-function feedCard(item,index) { const [photo,title,user,count]=item; return `<article class="feed-card" data-brand="${index%3}" ${photo==='notice'?'data-article-id="notice"':''}>${photo==='notice'?'<img src="./assets/original/thumb.webp" alt="2026年积分到期提醒">':img(photo,title)}<div class="feed-body"><p>${title}</p><div class="feed-meta"><span><i class="mini-avatar"></i>${user}<b>${photo==='feed-launch'||photo==='notice'?'官方':'M6'}</b></span><button class="like" aria-label="点赞" aria-pressed="false">${svg('thumb')}<span>${count}</span></button></div></div></article>`; }
+// Intrinsic pixel sizes come from the actual feed assets. CSS owns the
+// final width. Reserve the same rows before a newly cloned cover decodes.
+const feedPixels = {
+  'feed-launch':[552,734], 'feed-autumn':[552,288], 'feed-black':[552,734],
+  'feed-m8':[546,414], 'feed-charge':[546,416], notice:[393,294],
+};
+function feedCard([photo,title,user,count],index) {
+  const [w,h]=feedPixels[photo];
+  const notice=photo==='notice', official=photo==='feed-launch'||notice;
+  const src=notice?'./assets/original/thumb.webp':asset(photo);
+  return `<article class="feed-card" data-brand="${index%3}" ${notice?'data-article-id="notice"':''}>
+    <img src="${src}" width="${w}" height="${h}" alt="${title}" draggable="false">
+    <div class="feed-body"><p>${title}</p><div class="feed-meta">
+      <span><i class="mini-avatar"></i><span class="feed-author">${user}</span><b>${official?'官方':'M6'}</b></span>
+      <button class="like" aria-label="点赞" aria-pressed="false">${svg('thumb')}<span>${count}</span></button>
+    </div></div></article>`;
+}
 function topicsCard() { return `<article class="topics-card"><strong>推荐话题 <small>更多 ›</small></strong>${['我与鸿蒙智行…','暑期出行日记','爱车的七夕仪式感','我的爱车最懂我','灵感智旅还能这么…'].map((t,i)=>`<p># ${t}<small>${i+1}.2w次参与</small></p>`).join('')}<button data-topics>↻ 我也发一条</button></article>`; }
 function feed(lead=false) { return `<div class="feed-grid">${lead?featuredStory():''}<div class="feed-column">${feedCard(feedData[0],0)}${feedCard(feedData[2],2)}${feedCard(feedData[4],1)}${feedCard(['notice','2026年积分到期提醒','官方资讯','251'],0)}</div><div class="feed-column">${feedCard(feedData[1],1)}${feedCard(feedData[3],0)}${topicsCard()}${feedCard(feedData[2],2)}</div></div>`; }
 function featuredStory() {
@@ -98,7 +122,7 @@ function featuredStory() {
     '<button class="d19-open" data-article-id="storage">'+
       '<span>行车记录仪录像总被覆盖？存储空间现在可以自己分配了</span>'+
       '<small>国庆OTA上线的这个功能，可能你还没用上</small>'+
-      '<em>#我的存储空间我做主</em><img src="'+d19('storage')+'" alt="存储空间现在可以自己分配了"></button></article>';
+      '<em>#我的存储空间我做主</em><img width="1074" height="604" src="'+d19('storage')+'" alt="存储空间现在可以自己分配了"></button></article>';
 }
 function recommend() { return `<div class="recommend-content"><div class="discover-promo">${search()}${carousel()}${quickActions()}</div>${brands()}${feed(true)}</div>`; }
 function post(name,copy,index) { return `<article class="post"><div class="post-author"><span class="avatar-placeholder">${svg('people')}</span><strong>${name}</strong><button class="follow" aria-pressed="false">关注</button></div><p class="post-copy">${copy}</p><span class="post-topic">#${index?'智界R7':'爱车随手拍'}</span><div class="post-gallery${index?' single':''}">${Array.from({length:index?1:3},()=>'<span class="media-placeholder"></span>').join('')}</div><div class="post-footer"><span>刚刚</span><div><span>${svg('eye')}浏览</span><button class="like" aria-pressed="false">${svg('thumb')}赞</button><button class="save" aria-pressed="false">${svg('star')}收藏</button><button>${svg('comment')}评论</button></div></div></article>`; }
@@ -144,8 +168,8 @@ function products(promo=false) {
 function shop(index=0) { return index===0 ? `<div class="shop-content"><div class="shop-banner">${img('select-banner','开新日，多款新品上架')}</div>${productRail()}<div class="shop-section">${sectionTitle('双12')}${products(true)}${sectionTitle('今日上新')}${products()}</div></div>` : `<div class="shop-section">${sectionTitle(channels.select[index])}${products()}${products()}</div>`; }
 function settings(items) { return `<div class="settings-list">${items.map(([label,ico,sub='',end=''])=>`<button class="settings-item">${svg(ico)}<span>${label}${sub?`<small>${sub}</small>`:''}</span>${end?`<em>${end}</em>`:''}${svg('chevron')}</button>`).join('')}</div>`; }
 function car() { return `<div class="car-content"><div class="car-top"><span class="door-pill"><i></i>车门未关</span><button class="charge-pill">${svg('bolt')}充电服务 ${svg('chevron')}</button></div><div class="range"><strong>303</strong><span><small>SUM</small>km</span><p>电量 57%</p><i><b></b></i></div><div class="car-model">${img('car-model','问界M8纯电Max+')}<div class="car-placeholder"><svg viewBox="0 0 360 160"><path d="m35 90 47-13 47-49h111l48 48 37 22-6 28H36Z"/><path d="m90 76 46-41h98l34 40Z"/><circle cx="91" cy="119" r="25"/><circle cx="271" cy="119" r="25"/></svg><button data-download>下载车辆资源</button></div></div><div class="rail-indicator"><i></i></div><div class="car-caption">车辆不在线 更新于 03/24 18:53 <small>♧ NFC</small><br>ADS 高阶功能包（未生效） ${svg('info')}</div><div class="control-rail" data-horizontal>${[['车锁','lock'],['后备箱','trunk'],['车窗','window'],['闪灯鸣笛','sound'],['前备箱','trunk']].map(([label,ico],i)=>`<button class="control${i===0?' selected':''}" aria-label="${label}"><b>${svg(ico)}</b><span>${label}</span></button>`).join('')}</div><div class="rail-indicator control-indicator"><i></i></div><div class="info-grid"><section class="climate"><header><b class="fan">✤</b><span>空调</span><button aria-label="空调开关">${svg('power')}</button></header><div class="temperature"><button aria-label="降低温度">−</button><strong>20.5</strong><button aria-label="升高温度">＋</button></div><small>车内温度: 23.3°C</small></section><div class="info-stack"><section><header><b class="pin">${svg('pin')}</b>位置</header><small>1064km · 停泊中</small></section><section><header><b class="bolt">${svg('bolt')}</b>电量</header><small>57% · 未充电</small></section></div></div>${settings([['数字车钥匙','key','未开通'],['遥控泊车','park'],['泊车代驾辅助','park'],['哨兵模式','shield','未开启'],['智慧场景','cube'],['一键备车','car'],['冷暖箱','book'],['车辆状态','wheel']])}<div class="car-more"><img src="./assets/d19/new-car.webp" alt="了解新车"><button type="button" class="invite-card" aria-label="邀请好友"><img src="./assets/d19/invite.webp" alt=""><span hidden>邀请好友</span></button><img src="./assets/d19/charge.webp" alt="立即充电"></div></div>`; }
-function service() { return `<div class="service-content">${sectionTitle('充电服务')}<div class="charging-card">${img('service-banner','App所有充电站均可积分充电')}<div class="charging-actions">${[['scan','扫码充电'],['location','最优站点'],['people','我的充电']].map(([ico,n])=>`<button>${svg(ico)}<span>${n}</span></button>`).join('')}</div></div>${sectionTitle('维保服务')}<section class="maintenance"><div><strong>已行驶里程</strong><small class="odo">1,200 km</small></div><div><strong>距离下次保养</strong><small class="due">剩余 18,800 km / 240 天</small></div><div class="progress-track"><i></i></div><button class="book-service">去预约</button></section>${sectionTitle('服务门店')}<article class="store">${img('store','华为深圳天安云谷店')}<div><strong>华为深圳天安云谷店</strong><p>深圳市龙岗区坂田街道雪岗路天安云谷产业园2期4栋119-1、120</p><button aria-label="门店导航">${svg('location')}<small>1.01km</small></button></div></article>${sectionTitle('更多服务')}<div class="service-grid">${[['book','ETC服务'],['clock','预约服务'],['pin','道路救援'],['shield','车险'],['wheel','预约试驾'],['cube','体验中心'],['car','智选购车'],['grid','金融试算器'],['charger','我的家充桩'],['car','置换服务'],['car','尊出行'],['grid','软件'],['book','车主指南']].map(([ico,n],i)=>`<button style="--service-color:${[1,5].includes(i)?'#ffad1b':i>5?'#51c7b6':'#43b6dd'}">${svg(ico)}<span>${n}</span></button>`).join('')}</div></div>`; }
-function mine() { return `<div class="mine-content"><section class="profile"><div class="profile-top">${img('profile-avatar','头像')}<div><strong>耄耋寻欢</strong><p><b>M6</b> <b>M7</b> <span>🏅</span></p></div>${svg('chevron')}</div><div class="stats">${[['7','发布'],['28','收藏'],['41','关注'],['17','粉丝']].map(([n,t])=>`<button><strong>${n}</strong><span>${t}</span></button>`).join('')}</div></section><div class="shortcuts"><button><strong>我的车辆</strong><small>问界M8纯电Ultra</small><i>${navIcon('car')}</i></button><button><strong>我的订单</strong><small>精选/充电/购车等</small><i>${svg('book')}</i></button></div>${settings([['浏览记录','clock'],['邀请好友','people'],['我的积分','coins','','0'],['我的家充桩','charger'],['我的活动','bookmark']])}${settings([['预约试驾','wheel'],['新手考试','edit'],['车屏互联','screens'],['车主权益','diamond'],['车主指南','book']])}${settings([['设置','gear'],['服务热线','phone'],['意见反馈','edit'],['帮助中心','help'],['关于我们','info']])}</div>`; }
+function service() { return `<div class="service-content">${sectionTitle('充电服务')}<div class="charging-card">${img('service-banner','App所有充电站均可积分充电')}<div class="charging-actions">${[['scan','扫码充电'],['location','最优站点'],['people','我的充电']].map(([ico,n])=>`<button>${svg(ico)}<span>${n}</span></button>`).join('')}</div></div>${sectionTitle('维保服务')}<section class="maintenance"><div><strong>已行驶里程</strong><small class="odo">1,200 km</small></div><div><strong>距离下次保养</strong><small class="due">剩余 18,800 km / 240 天</small></div><div class="progress-track"><i></i></div><span class="maintenance-note" hidden>2个零配件待检查或保养</span><button class="book-service">去预约</button></section>${sectionTitle('服务门店')}<article class="store">${img('store','华为深圳天安云谷店')}<div><strong>华为深圳天安云谷店</strong><p>深圳市龙岗区坂田街道雪岗路天安云谷产业园2期4栋119-1、120</p><button aria-label="门店导航">${svg('location')}<small>1.01km</small></button></div></article>${sectionTitle('更多服务')}<div class="service-grid">${[['book','ETC服务'],['clock','预约服务'],['pin','道路救援'],['shield','车险'],['wheel','预约试驾'],['cube','体验中心'],['car','智选购车'],['grid','金融试算器'],['charger','我的家充桩'],['car','置换服务'],['car','尊出行'],['grid','软件'],['book','车主指南']].map(([ico,n],i)=>`<button style="--service-color:${[1,5].includes(i)?'#ffad1b':i>5?'#51c7b6':'#43b6dd'}">${svg(ico)}<span>${n}</span></button>`).join('')}</div></div>`; }
+function mine() { return `<div class="mine-content"><section class="profile"><div class="profile-top">${img('profile-avatar','头像')}<div><strong>耄耋寻欢</strong><p><b>M6</b> <b>M7</b> <span>🏅</span></p></div>${svg('chevron')}</div><div class="stats">${[['7','发布'],['31','收藏'],['46','关注'],['21','粉丝']].map(([n,t])=>`<button><strong>${n}</strong><span>${t}</span></button>`).join('')}</div></section><div class="shortcuts"><button><strong>我的车辆</strong><small>问界M8纯电Ultra</small><i>${navIcon('car')}</i></button><button><strong>我的订单</strong><small>精选/充电/购车等</small><i>${svg('book')}</i></button></div>${settings([['浏览记录','clock'],['邀请好友','people'],['我的积分','coins','','0'],['我的家充桩','charger'],['我的活动','bookmark']])}${settings([['预约试驾','wheel'],['新手考试','edit'],['车屏互联','screens'],['车主权益','diamond'],['车主指南','book']])}${settings([['设置','gear'],['服务热线','phone'],['意见反馈','edit'],['帮助中心','help'],['关于我们','info']])}</div>`; }
 
 const host = document.createElement('div'); host.className='page-host';
 const nav = document.createElement('nav'); nav.className='bottom-nav'; nav.setAttribute('aria-label','一级导航');
@@ -201,7 +225,7 @@ function paintVehicle(){
     service.querySelector('.maintenance strong').textContent=v.managed?'已行驶里程（增程器）':'已行驶里程';
     service.querySelector('.odo').textContent=v.managed?'0 km（0 km）':v.odo+' km';
     service.querySelector('.due').textContent=v.managed?'剩余5000 km / 0 天':'剩余'+(20000-v.odo)+' km / '+v.days+' 天';
-    service.querySelector('.progress-track').nextElementSibling.classList.toggle('capture-overdue',!!v.managed);
+    service.querySelector('.maintenance-note').hidden=!v.managed;
     service.querySelector('.progress-track i').style.width=(v.managed?100:Math.min(100,100*(365-v.days)/365))+'%';
   }
 }
@@ -499,7 +523,24 @@ function setupBanner(banner) {
   banner.addEventListener('pointermove',event=>{if(!drag||drag.id!==event.pointerId)return;const dx=(event.clientX-drag.x)/(screenScale());if(Math.abs(dx)<7||Math.abs(event.clientY-drag.y)>Math.abs(dx))return;event.preventDefault();banner.setPointerCapture(event.pointerId);blockedClick=performance.now()+350;drag.dx=dx;track.style.transitionDuration='0ms';track.style.transform=`translateX(${offsetFor(dx*.8)})`;});
   function end(event){if(!drag)return;const dx=drag.dx;drag=null;settle(event.type==='pointercancel'?index:index+(Math.abs(dx)>50?(dx<0?1:-1):0));}
   banner.addEventListener('pointerup',end);banner.addEventListener('pointercancel',end);
-  if(!reducedMotion)setInterval(()=>{if(!drag&&!window.HimaBench?.snapshot().locked && !window.BenchHost?.cfg.inspect && !document.querySelector('#foldGhost, #mediaGuide[open]') &&performance.now()-lastInteraction>6500&&!document.hidden&&state.main==='discover'&&state.channel.discover===0)settle(1-index);},6500);
+  if(reducedMotion)return;
+  // The same activity needs a full dwell after *either* hinge comes to rest.
+  // Skipping a tick while a leaf is open still lets one fire just after release.
+  const period=6500;
+  let cycle;
+  function advance(){
+    if(drag || performance.now()-lastInteraction<period || document.hidden ||
+       document.body.dataset.motion==='reduce' || state.main!=='discover' || state.channel.discover!==0 ||
+       window.HimaBench?.snapshot().locked || window.BenchHost?.cfg.inspect ||
+       document.querySelector('#foldGhost, #mediaGuide[open]'))return;
+    settle(1-index);
+  }
+  function restart(){
+    clearInterval(cycle);
+    cycle=setInterval(advance,period);
+  }
+  if(adaptiveViewport)screen.addEventListener('foldsettled',restart);
+  restart();
 }
 function showToast(text){clearTimeout(toastTimer);const toast=document.querySelector('#toast');toast.textContent=text;toast.classList.add('visible');toastTimer=setTimeout(()=>toast.classList.remove('visible'),1600);}
 function closeLayer(){if(!layer)return;layer.remove();layer=null;host.inert=false;nav.inert=false;modalTrigger?.focus({preventScroll:true});modalTrigger=null;}

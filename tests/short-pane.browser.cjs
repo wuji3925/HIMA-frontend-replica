@@ -52,6 +52,77 @@ fs.mkdirSync(out,{recursive:true});
     await test('.o-ctas button',2);
     await pic('showroom');
     console.log(engine,'square cover, 5 pages, selection and button hit tests PASS');
+    for(const [os,model,width,height] of [['harmony','xt',776,350],['android','fold7',840,360],['ios','iphone',852,393],['harmony','purax',326,326]]) {
+      await enter(new URLSearchParams({os,model,width,height,page:'service',sample:'showroom',stateId:'m8',bigText:true}));
+      await test('.o-ctas button',2);
+      await test('.o-car button');
+      await test('.o-sky [aria-pressed=true]',2);
+      const feed=p.locator('.journey:not([hidden]) .j-flow');
+      await feed.evaluate(e=>e.scrollTop=e.scrollHeight);
+      await p.locator('.o-down .o-docked').waitFor();
+      await test('.o-docked button',2);
+      await feed.evaluate(e=>e.scrollTop=0);
+      await p.locator('.o-down .o-docked').waitFor({state:'hidden'});
+      await test('.o-ctas button',2);
+      await p.locator('.o-car button').click();
+      await p.waitForFunction(()=>HimaBench.snapshot().record?.pageId==='m8Detail');
+      await test('.o-buy button',2);
+      const measure=()=>p.evaluate(()=>{
+        const route=document.querySelector('.journey:not([hidden])');
+        const rect=q=>route.querySelector(q).getBoundingClientRect();
+        const b=rect('.o-buy'),photo=rect('.o-product img'),scroll=rect('.j-flow');
+        return {whole:photo.top>=scroll.top-1 && photo.bottom<=scroll.bottom+1,
+          aside:photo.right<=b.left+1, title:HimaBench.snapshot().component.result};
+      });
+      const initial=await measure();
+      assert(initial.whole && initial.aside && initial.title.includes('操作在右'),JSON.stringify(initial));
+      await pic('poster-'+model);
+      await p.locator('.journey:not([hidden]) .j-flow').evaluate(el=>el.scrollTop=el.scrollHeight);
+      if (width>=680) assert((await measure()).whole,'car still visible next to benefits '+model);
+      await test('.o-buy button',2);
+      await p.locator('.o-buy [data-go=edition]').click();
+      await p.waitForFunction(()=>HimaBench.snapshot().record?.pageId==='edition');
+    }
+    console.log(engine,'short showroom, M8 portrait and edition entry PASS');
+    // Real poster edges, Back, status contrast and the phone field all have
+    // to survive rotation before focusing anything or opening the keyboard.
+    const landscape=[
+      ['harmony','x5',801,345,'trial-m6'],['harmony','xt',776,350,'default'],
+      ['android','fold7',840,360,'new-m7'],['ios','se',667,375,'r7'],
+      ['ios','iphone',852,393,'r7'],['android','fold7',640,360,'trial-m6'],
+      ['android','fold7',641,360,'r7'],
+    ];
+    for(const [os,model,width,height,stateId] of landscape){
+      const q=new URLSearchParams({os,model,width,height,pose:0,stateId,page:'service',sample:'drive'});
+      await enter(q);
+      await test('.journey [data-route-back]');
+      await test('.journey input[type=tel]');
+      await test('.journey .j-foot button');
+      const check=async()=>p.evaluate(()=>{
+        const d=document.querySelector('.journey[data-journey=drive]');
+        const el=s=>d.querySelector(s),rect=s=>el(s).getBoundingClientRect();
+        const fields=el('.trial-title').parentElement;
+        const img=el('.trial-art img'),photo=rect('.trial-art'),btn=rect('[data-route-back]');
+        const box=img.getBoundingClientRect(),footer=rect('.j-foot');
+        const bar=getComputedStyle(el('.status-bar')),time=getComputedStyle(el('.status-time'));
+        return {edge:photo.left-btn.right,whole:rect('.j-card').bottom<footer.top-1,
+          fits:fields.scrollHeight-fields.clientHeight,ratio:box.width/box.height/(img.naturalWidth/img.naturalHeight),
+          bg:bar.backgroundColor,ink:time.color,role:HimaBench.snapshot().component.result};
+      });
+      const a=await check(),reason=JSON.stringify({model,width,height,a});
+      assert(a.whole && a.fits<=1 && a.edge>=5 && Math.abs(a.ratio-1)<.008,reason);
+      assert.match(a.role,/收紧行距/);
+      if(model==='se'){
+        assert(a.bg.startsWith('rgb(') && a.bg!==a.ink,reason);
+        await pic('se-rotated-r7');
+        await p.click('.journey [data-go=models]');
+        await p.waitForFunction(()=>HimaBench.snapshot().record?.pageId==='models');
+        const back=await check();
+        assert.equal(back.bg,a.bg);
+        assert.equal(back.ink,a.ink);
+      }else await pic('trial-'+model+'-'+width);
+    }
+    console.log(engine,landscape.length,'landscape trial layouts, whole form and centred clock PASS');
     const trials=[
       ['android','fold7',720,799,'none'],['android','fold7',720,799,'table'],['android','fold7',720,799,'book'],
       ['android','fold7',720,390],['android','fold7',639,360],['android','fold7',640,360],['android','fold7',641,360],

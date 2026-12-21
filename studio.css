@@ -3,9 +3,13 @@
   grid-template-rows:54px 32px minmax(0,1fr) 54px 64px;
   background:radial-gradient(ellipse at 50% 34%,#fbfdff 10%,#f0f4fa 64%,#e9eff7);
 }
-#space {position:relative;isolation:isolate}
+/* The scaled window is never an intrinsic sizing input of its parent.
+   Otherwise resizing across the mobile toolbar can feed back into fit(). */
+#space {position:relative;isolation:isolate;contain:size;
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 #space.folding > :is(#windowBox,#baseline) {opacity:0;pointer-events:none}
-#foldGhost {position:absolute;inset:0;pointer-events:none;z-index:12;overflow:visible}
+#space:has(> #foldGhost) > :is(#windowBox,#baseline) {pointer-events:none}
+#foldGhost,#foldHold {position:absolute;inset:0;pointer-events:none;z-index:12;overflow:visible}
 #foldDock {justify-self:center;align-self:center;display:flex;align-items:center;gap:13px;
   position:relative;z-index:20;min-width:0;padding:5px 13px 5px 5px;
   background:#ffffffd9;box-shadow:0 4px 18px #283c5e0c,0 1px 2px #23385a12;
@@ -18,19 +22,85 @@
 #foldToggle:active {transform:scale(.96)}
 #foldToggle svg {width:19px;height:16px}
 #foldStatus {color:#657690;font-size:11px}
-#foldMotion {display:flex;gap:10px;align-items:center;font-weight:550}
-#foldMotion.three {position:relative}
-#foldMotion.three:before {content:'';width:2px;height:12px;background:#9eafc9;position:absolute;left:50%;pointer-events:none}
-#foldSlider {-webkit-appearance:none;appearance:none;width:clamp(84px,10vw,180px);
-  margin:0;height:28px;border:none;cursor:ew-resize;padding:0;touch-action:none;background:transparent}
+#foldDock:has(#foldMotion:not([hidden])) {padding-block:2px;max-width:100%}
+#foldMotion {position:relative;min-width:0;margin:0 10px;flex:0 1 auto;
+  width:clamp(136px,13vw,206px);height:40px;font-weight:550}
+#foldMotion.named {margin-right:20px}
+/* A two-hinge track has 200 slider increments plus 18 px for the thumb.
+   Allow a whole CSS pixel per step on the desktop. */
+@media(min-width:1200px) {
+  #foldMotion.three {width:clamp(224px,19vw,320px)}
+}
+#foldStops {position:relative;height:20px;margin:0 9px}
+#foldStops button {position:absolute;top:-1px;transform:translateX(-50%);line-height:18px;
+  color:#50617c;background:none;font-size:11px;font-weight:550;border:0;border-radius:6px;padding:1px 6px}
+#foldStops button:hover {background:#e4edff}
+#foldStops button[data-target] {color:#0c57df;font-weight:700}
+#foldSlider {-webkit-appearance:none;appearance:none;display:block;position:relative;width:100%;z-index:1;
+  margin:0;height:20px;border:none;cursor:ew-resize;padding:0;touch-action:none;background:transparent}
+#foldMotion.three:before {content:'';width:2px;height:8px;border-radius:3px;background:#7287a7;
+  position:absolute;top:6px;left:calc(50% - 1px);pointer-events:none}
 #foldSlider::-webkit-slider-runnable-track {height:4px;border-radius:20px;background:linear-gradient(to right,#2365ee var(--percent),#dbe4f0 var(--percent))}
 #foldSlider::-webkit-slider-thumb {-webkit-appearance:none;appearance:none;margin-top:-7px;width:18px;height:18px;
   background:#fff;border:2px solid #2365ee;border-radius:50%;box-shadow:0 2px 5px #001a4633}
 #foldSlider::-moz-range-track {height:4px;border-radius:20px;background:linear-gradient(to right,#2365ee var(--percent),#dbe4f0 var(--percent))}
 #foldSlider::-moz-range-thumb {width:15px;height:15px;background:white;border:2px solid #2365ee;border-radius:50%}
-#foldSlider:focus-visible {outline:2px solid #1665f3;outline-offset:3px}
+#studio #foldSlider:focus-visible {outline:2px solid #1665f3;outline-offset:0;border-radius:12px}
+#studio #foldSlider:active {outline:none}
+#studio #foldSlider:active::-webkit-slider-thumb {box-shadow:0 0 0 4px #2365ee26,0 2px 5px #001a4633}
+#studio #foldSlider:active::-moz-range-thumb {box-shadow:0 0 0 4px #2365ee26}
 #canvas .stage-info {display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap;min-width:0}
+/* The angle movie isn't a third live window. Compare the two settled
+   measurements above the canvas without covering any inspected artwork. */
+#canvas .stage-info {position:relative;container:fold-info / inline-size}
+#canvas .stage-info:has(#foldReadout:not([hidden])) > :not(#foldReadout) {visibility:hidden}
+#foldReadout:not([hidden]) {
+  position:absolute;inset:0 5px;display:flex;justify-content:center;align-items:center;
+  gap:8px;white-space:nowrap;font-size:12px;font-weight:550;line-height:18px;
+  font-variant-numeric:tabular-nums;color:#253650;pointer-events:none
+}
+#foldReadout strong {min-width:0;max-width:138px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#1b5bd3}
+#foldReadout[data-pinned] strong {color:#6931cc}
+#foldReadout .fold-both {color:#788eaa;font-size:16px}
+#foldPercent {padding:1px 6px;border-radius:6px;font-size:11px;min-width:64px;color:#245197;background:#dfeaff}
+@container fold-info (max-width:480px) {
+  #foldReadout:not([hidden]) {font-size:11px;gap:4px}
+  #foldReadout strong {max-width:76px}
+}
+@media(max-width:940px) {
+  #foldReadout:not([hidden]) {gap:4px;font-size:11px}
+  #foldPercent {min-width:0;font-size:10px;padding:1px 4px}
+}
+/* Measure the tray, not the device being previewed. In landscape the
+   tray can have only 268 px. Keep the two dimensions together on line 2. */
+@container fold-info (max-width:415px) {
+  #foldReadout:not([hidden]) {flex-wrap:wrap;gap:0 5px;align-content:center;font-size:11px;line-height:14px}
+  #foldReadout strong {order:-3;max-width:calc(100% - 82px)}
+  #foldPercent {order:-2;line-height:14px;min-width:0;font-size:10px;padding:0 5px}
+  #foldReadout::before {content:"";order:-1;flex-basis:100%;height:0}
+  #foldReadout .fold-both {font-size:12px}
+}
+@container fold-info (max-width:310px) {
+  #foldReadout:not([hidden]) {font-size:10px;column-gap:3px}
+}
+@container fold-info (max-width:590px) {
+  #canvas .stage-info:has(#badge:not([hidden])) #zoom {display:none}
+}
+@container fold-info (max-width:435px) {
+  #canvas .stage-info:has(#badge:not([hidden])) #modelTitle {display:none}
+  #canvas #badge {padding-inline:5px;font-size:10px}
+}
 #modelTitle {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@container fold-info (max-width:470px) {
+  #canvas .stage-info #modelTitle {font-size:11px;line-height:14px;text-align:center}
+  #canvas #modelTitle span:first-child {display:none}
+  #canvas #modelTitle span:last-child {display:block;font-weight:500;color:#455978;letter-spacing:-.01em}
+  #canvas .stage-info #zoom {display:none}
+}
+@container fold-info (max-width:330px) {
+  #canvas .stage-info #quickSizes button {padding-inline:6px;font-size:11px}
+  #canvas #modelTitle span:last-child {word-spacing:-.1em}
+}
 #quickSizes,#compareMode {display:flex;width:max-content;flex:none;background:#e4ebf6;border-radius:10px}
 #quickSizes button,#compareMode button {flex:none;border:0}
 #canvas #reviewBar {align-items:center}
@@ -48,14 +118,14 @@
   #studio .tools .device-settings {order:-1}
   #studio .tools .segments button {padding:6px 4px}
   #studio .tools #businessTools button {padding-block:6px}
-  #studio aside {background:#f7f9fc}
-  #studio aside section {border-radius:14px;border:1px solid #e5eaf2;box-shadow:0 2px 5px #233d6703}
+  #studio > aside {background:#f7f9fc}
+  #studio > aside section {border-radius:14px;border:1px solid #e5eaf2;box-shadow:0 2px 5px #233d6703}
 }
 @media(max-width:1060px) {
   #foldStatus:not(:only-child) {display:none}
   #foldDock:has(#foldToggle[hidden]) #foldStatus {display:inline}
   #foldDock {gap:8px}
-  #foldMotion {gap:6px}
+  #foldMotion {width:clamp(100px,12vw,132px)}
   #zoom {display:none}
 }
 @media(max-width:800px) {
@@ -64,7 +134,7 @@
   #canvas #reviewBar button {padding:6px}
   #canvas .stage-info {padding-inline:10px}
   #canvas .stage-info #modelTitle {font-size:11px}
-  #foldSlider {width:clamp(65px,24vw,160px)}
+  #foldMotion {width:clamp(119px,38vw,170px)}
   #foldMotion {font-size:11px}
   #foldToggle {padding-inline:10px}
 }
@@ -73,9 +143,21 @@
   #canvas #reviewBar button {font-size:11px;padding-inline:4px}
   #jump button {min-width:40px;padding-inline:6px}
 }
+/* Keep the four external destinations and all export controls available. */
+@media(max-width:1160px) {
+  .studio-links {gap:10px;margin-right:0}
+  .studio-links a[href*="kv-lab"] span {display:none}
+}
+@media(min-width:801px) and (max-width:952px) {
+  .studio-bar {padding-inline:12px;gap:8px}
+  .studio-bar button {padding-inline:7px;font-size:12px}
+}
+@media(max-width:410px) {
+  .studio-links {font-size:clamp(11px,3.2vw,13px);gap:4px}
+}
 @media(min-width:801px) and (max-height:800px) {
   #canvas {grid-template-rows:46px 30px minmax(0,1fr) 48px 46px}
-  #studio aside section {padding:12px;margin-bottom:9px}
+  #studio > aside section {padding:12px;margin-bottom:9px}
   #studio .tools #businessTools button {padding-block:5px}
 }
 
@@ -83,7 +165,7 @@
    the stage, so the fold gesture doesn't require scrolling past the ledger. */
 .device-pick,.window-options {display:contents}
 #studio #poses:not([hidden]) {margin-top:12px}
-@media(max-width:800px) {
+@media(max-width:800px), (max-width:1080px) and (max-height:520px) {
   #studio .tools .device-settings {display:contents}
   #studio .tools .device-pick {
     order:-4;display:grid;grid-template-columns:minmax(160px,1.1fr) minmax(0,1fr);
@@ -117,6 +199,84 @@ body.focus-stage #studio #canvas {
 }
 body.focus-stage #canvas :is(#reviewBar,.stage-foot) {display:none}
 body.focus-stage #canvas .stage-info {gap:8px}
+/* Inspect a wide preview on a narrow display. Only its stage changes.
+   Each adjacent view overlaps the next one, so the seams stay readable. */
+#space > #windowBox {transform-origin:0 0}
+#space #focusSlices {
+  position:absolute;top:3px;left:50%;transform:translateX(-50%);z-index:5;
+  padding:3px;gap:2px;align-items:center;white-space:nowrap;
+  border-radius:24px;border:1px solid #dce4f0;background:#fff;
+  box-shadow:0 3px 12px #2447770a;font-size:12px
+}
+#space:not(.folding) #focusSlices:not([hidden]) {display:flex}
+#space.folding #focusSlices {display:none}
+#sliceScale {font-size:11px;color:#526785;padding-inline:9px}
+#space #focusSlices button {
+  min-width:50px;min-height:34px;padding:5px 11px;line-height:18px;border:0;
+  background:transparent;color:#354a68;border-radius:20px;font-weight:550
+}
+#space #focusSlices [aria-pressed=true] {background:#e5efff;color:#1255c5}
+#space.magnified {
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:clip
+}
+#space.magnified > #windowBox {
+  max-width:none;justify-self:start;top:24px;left:var(--slice-offset,0px)
+}
 @media(max-height:520px) and (orientation:landscape) {
-  body.focus-stage #studio #canvas {grid-template-rows:38px minmax(0,1fr) 44px}
+  body.focus-stage #studio #canvas {grid-template-rows:38px minmax(0,1fr) 50px}
+}
+
+/* Four-digit window presets still fit beside the native number stepper. */
+#studio .dimensions input {min-width:0;padding-inline:4px}
+@media(min-width:801px) and (max-width:1060px) {
+  #studio .dimensions {gap:4px}
+}
+
+/* On a phone held sideways the hinge must be reachable without scrolling the
+   phone out of view. Keep the entire device on the left and the controls in
+   reach on the right. Focus mode keeps its own edge-to-edge grid. */
+@media(min-width:540px) and (max-width:1080px) and (max-height:520px) {
+  body.os7-preview:not(.focus-stage) {overflow:auto}
+  .studio-bar {flex-wrap:nowrap;height:40px;padding:3px 10px;gap:7px}
+  .studio-mark,.studio-bar h1 {display:none}
+  .studio-bar b {font-size:17px}
+  .studio-links {order:0;flex:0 0 auto;gap:12px;border:0;margin:0 0 0 auto}
+  .studio-bar :is(button,a) {font-size:11px;white-space:nowrap}
+  .studio-bar button {padding:5px 6px}
+  #copyLink {margin-left:10px}
+  #studio {display:flex;flex-direction:column;height:auto;--side-tools:clamp(268px,42vw,334px)}
+  #studio .tools {display:contents}
+  #studio > aside {padding:0;overflow:visible}
+  #studio .tools section:first-child {order:-2;margin:0}
+  #studio .tools .device-pick {
+    grid-template-columns:minmax(0,1fr) calc(var(--side-tools) - 16px);padding:3px 10px;gap:12px;height:44px
+  }
+  #studio .device-pick .field {font-size:0}
+  #studio .device-pick #platforms {max-width:374px;justify-self:center;width:100%}
+  body:not(.focus-stage) #studio #canvas {
+    grid-template-columns:minmax(0,1fr) var(--side-tools);
+    grid-template-rows:1fr 44px 58px 1fr;
+    height:max(228px,calc(100dvh - 84px));padding:0 4px
+  }
+  #canvas #reviewBar {margin:0;align-self:end;display:grid;justify-content:center;
+    grid-template-columns:auto auto;gap:4px 8px}
+  #canvas #reviewBar > div:first-child {grid-column:1/-1;justify-items:center;max-width:235px}
+  #canvas #reviewBar button {font-size:12px;padding:5px 8px}
+  #canvas #reviewBar b {font-size:13px}
+  #canvas .stage-info {padding:0;gap:5px}
+  #canvas #modelTitle {font-size:clamp(10px,1.47vw,12px)}
+  #canvas #quickSizes button {padding-inline:clamp(5px,calc(2vw - 7px),9px)}
+  #canvas #zoom {display:none}
+  #canvas #foldStatus {display:none}
+  #canvas #foldMotion {width:clamp(128px,calc(var(--side-tools) - 142px),170px)}
+  #canvas .stage-foot {padding-top:6px}
+  #canvas #jump button {min-width:40px;padding:5px 8px}
+  body:not(.focus-stage) #canvas #space {grid-area:1/1/5/2}
+  body:not(.focus-stage) #canvas .stage-info {display:flex;gap:3px}
+  body.focus-stage #canvas #foldMotion {width:180px}
+}
+@media(min-width:540px) and (max-width:609px) and (max-height:520px) {
+  .studio-bar b {display:none}
+  .studio-links {gap:8px;margin:0}
+  #copyLink {margin-left:auto}
 }

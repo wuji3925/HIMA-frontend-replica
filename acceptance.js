@@ -26,12 +26,14 @@ window.HimaBench = (() => {
       'assistant gallery film popular guide topic messages messageSearch conversation vehicleMessages storage arrow noticeDetail post ota announcements event',
     select: 'offers ads choose shopCatalog',
     car: 'refreshCar status tires alerts report reportMonth stats statsMonth months weeks version air seat battery sentry key wear permission support controls adsInfo location parkingRemote valet sceneConsent cooler prepare planCar',
-    mine: 'events joined invites city brands profile favorites myPosts browsing invite connect rights exam examVideo pointsGoods pointsDetail recommendations followers blocked notifications audioSettings videoSettings licenses feedbackLog feedbackForm feedbackSave deliveryHelp rightsHelp chargerHelp appHelp agreements terms dataPolicy autoTerms sharing sdkList dataList vehicles auth manage chargeOrders bill billSummary software occupancy mall mallDetail s9t orders serviceOrders repairOrders settings security privacy services feedback help points rules about appointments reports purchase timeline oldHistory noHistory after',
+    mine: 'events joined invites city brands profile editSignature avatarView favorites myPosts browsing invite connect rights exam examVideo pointsGoods pointsDetail recommendations followers blocked notifications audioSettings videoSettings licenses feedbackLog feedbackForm feedbackSave deliveryHelp rightsHelp chargerHelp appHelp agreements terms dataPolicy autoTerms sharing sdkList dataList vehicles auth manage chargeOrders bill billSummary software occupancy mall mallDetail s9t orders serviceOrders repairOrders settings security privacy services feedback help points rules about appointments reports purchase timeline oldHistory noHistory purchaseDetail purchaseHistory purchaseMap after',
     service:
       'oldBrand intention used promise serviceSoftware moreGoods travelConsent manual manualVersion manualModels manualSearch intro center manualOTA trunk window parts etc swap reviews loanTerm loanType bank repayment storeCity storeType storeBrand paymentExit booking date contact stores rescue home install drive models finance estimate insurance nearby scan stationMap destination sorting filters nearStation station stationDC plugs tariff rateOnly parking sitePhoto parkingSteps charging paymentSetup discount invoices invoiceHistory chargeAlerts payments paymentDates chargeGuide travel travelArea guideArticle showroom legacy edition m8Detail series compare config price',
   };
   const paths = {
     profile: '我的 → 个人主页',
+    editSignature:'我的 → 个人主页 → 点击个性签名',
+    avatarView:'我的 → 个人主页 → 点击头像',
     favorites: '我的 → 收藏',
     myPosts: '我的 → 发布',
     browsing: '我的 → 浏览记录',
@@ -66,7 +68,11 @@ window.HimaBench = (() => {
     invites: '我的 → 我的活动 → 邀请活动',
     city: '我的 → 我的活动 → 城市活动',
     joined: '我的 → 我的活动 → 已报名活动',
-    oldHistory: '我的 → 我的订单 → 购车订单 → 订单历史',
+    oldHistory: '我的 → 我的订单 → 购车订单 → 问界新 M8 → 订单历史',
+    s9t: '我的 → 预约试驾 → 试驾报告 → 享界 S9T',
+    purchaseDetail: '我的 → 我的订单 → 购车订单 → 滑至末尾 → 最后一笔享界 S9',
+    purchaseHistory: '我的 → 我的订单 → 购车订单 → 最后一笔享界 S9 → 订单历史',
+    purchaseMap: '我的 → 我的订单 → 购车订单 → 最后一笔享界 S9 → 体验中心 → 距离',
     orders: '我的 → 我的订单',
     drive: '服务 → 预约试驾',
   };
@@ -85,6 +91,8 @@ window.HimaBench = (() => {
       ['pin0-list', '金园站 · 列表', 'E220'],
       ['pin1-list', '万科城站 · 列表', 'E220'],
     ],
+    trunk: [['default', '默认', 'E1612 / E1615 / E1616']],
+    window: [['default', '默认', 'E1620 / E1622 / E1623']],
     booking: [
       ['default', '保养', 'E1409'],
       ['electrical', '机电', 'E1410'],
@@ -227,7 +235,7 @@ window.HimaBench = (() => {
         select: ['D19-E192 / E1765'],
         car: ['D19-E340 / D19-E1 / D19-E621 / E1463'],
         service: ['E1404 / D19-E45 / D19-E8'],
-        mine: ['E5'],
+        mine: ['D19-E151 / E5'],
       };
       tabs.forEach((label, index) =>
         add(id, String(index), names[id], id, label, refs[id]?.[index], '一级网页复刻', '一级导航 → ' + names[id]),
@@ -265,9 +273,25 @@ window.HimaBench = (() => {
               : id.endsWith('Help')
                 ? '章节目录 · 未复刻完整答案'
                 : {
+                    purchase: '连续滚动记录局部复刻，末笔享界 S9 有详情样本。未采集的订单去向不联动',
+                    profile:'个人主页动态首屏，昵称随页面，签名修改只在本次预览生效',
+                    editSignature:'对照编辑和取消帧。确定仅修改内存里的签名，不提交服务器',
+                    avatarView:'全屏查看，沿用已公开缩略图，不另存大图',
+                    myPosts:'首条动态和下条文字节选，草稿来自本地记录',
+                    favorites:'收藏首屏节选。未展示的用户资料和未采集图文不补造',
+                    home:'同组两张竖图，滑动与双图并排为项目设计。勘测及扫码无实机落点',
+                    install:'三步说明原图。网页切换手势和按钮响应仅为预览',
+                    s9t: '四段试驾报告，车型、数据与配置按帧还原。顾问信息为示例，分享不发送',
+                    purchaseDetail: '关闭订单。仅还原已观察的图文、金额和按钮，购买人信息不显示原值',
+                    purchaseMap: '只预览选择面板，不发送到车或打开外部地图',
                     stationDC: 'E438 金园站直流空态，其他站的同一页签仅模拟',
                     rateOnly: 'E224 金园站历史六段慢充费率，不接实时价格',
                     date: '按日期更新半小时时段。15 日已选仅模拟',
+                    center: 'E573 仅显示媒体加载中，保留正文节选，不代填目录封面',
+                    trunk: '按已采集段落复刻，未见的关闭按键等片段省略',
+                    window: '车窗按键和中控屏分段节选，图号与原始标注一并保留',
+                    intro: '图文节选，未确认手册与车型版本',
+                    manualOTA: '保留系统升级示意与文字节选，无更新操作',
                     scan: 'E2477 只展示充电服务文章，扫码与选枪为本地模拟',
                     showroom: 'DOM 操作与车型海报切片',
                     stationMap: '离线示意地图与站点列表',
@@ -320,6 +344,18 @@ window.HimaBench = (() => {
                   ? 'comments'
                   : 'default');
     const record = find(id, variant);
+    if (record && (id === 'manual' || id === 'manualVersion') && d.v8Guide) {
+      const exact = !d.manualBook && !d.manualVersion;
+      return {
+        ...record,
+        stateLabel: 'V8 ' + (d.manualVersion ? '纯电版' : '增程版') + ' · ' + record.stateLabel,
+        evidenceId: id === 'manualVersion' ? 'E755' : d.manualBook ? 'E571 / E1618' : 'E571',
+        ...(!exact && {
+          observation:'V8 增程版有截图，当前组合仅作交互预览',
+          gaps:[...new Set([...record.gaps,'缺截图'])],
+        }),
+      };
+    }
     if (record && id === 'drive') {
       const exact = route.querySelector('.trial-art');
       const expectedShop = ['new-m7','trial-m6'].includes(variant) ? trialStores[4] : trialStores[0];
@@ -557,7 +593,7 @@ window.HimaBench = (() => {
       Promise.all([...node.querySelectorAll('img')].map((i) => i.decode().catch(() => {}))).then(() => {
         if (node.hidden || !node.isConnected) return;
         if (r.stateId==='discussion') node.openCapturedDiscussion?.();
-        else node.querySelector('[data-comments]')?.click();
+        else node.openComments?.(true);
       });
     }
   }
@@ -591,7 +627,7 @@ window.HimaBench = (() => {
     root = base.attachShadow({ mode: 'closed' });
   root.innerHTML =
     ['reference', 'os7-routes', 'journeys', 'original', 'replica', 'capture']
-      .map((file) => '<link rel="stylesheet" href="./' + file + '.css?v=fold25r2">')
+      .map((file) => '<link rel="stylesheet" href="./' + file + '.css?v=fold26r11">')
       .join('') +
     '<style>:host{--blue:#0a59f7;--canvas:#f4f6f7;font-family:"PingFang SC",system-ui,sans-serif;color:#131616}.screen{background:white}*{animation:none!important;transition:none!important}</style><div id="screen" class="screen has-route"></div>';
   function scaleBase() {
@@ -612,7 +648,9 @@ window.HimaBench = (() => {
     screen.querySelectorAll('[data-journey=shopCatalog]').forEach(node=>HimaShopCatalog.indicator(node,raw));
     for (const style of document.querySelectorAll('link[rel=stylesheet]')) {
       if (/\/(adaptive|os7|os7-components|os7-top|os7-refinement)\.css/.test(style.href))
-        style.disabled = raw;
+        // Keep loaded sheets attached. Re-activating the link itself can
+        // defer layout until after the reader has measured the old 392px.
+        if (style.sheet) style.sheet.disabled = raw;
     }
     $('targetView').setAttribute('aria-pressed', String(!on));
     $('rawView').setAttribute('aria-pressed', String(on));
@@ -765,7 +803,20 @@ window.HimaBench = (() => {
     $('frame').dataset.large = cfg.bigText;
     if (id === 'drive') {
       const footer = screen.querySelector('.journey[data-journey=drive]:not([hidden]) .j-foot');
-      if (footer) footer.parentElement.style.setProperty('--trial-foot',footer.offsetHeight+'px');
+      if (footer) {
+        const trial=footer.parentElement;
+        const title=trial.querySelector('.trial-title'), card=title?.nextElementSibling;
+        // Measure the whole group so that a wrapped dealer name or a larger
+        // system font centres with its CTA. If space runs out the fields
+        // scroll, while the CTA stays clear of the keyboard.
+        if (title?.offsetHeight && card) {
+          const css=getComputedStyle(title.parentElement);
+          const fields=title.offsetHeight+parseFloat(getComputedStyle(title).marginBottom)+
+            card.offsetHeight+parseFloat(getComputedStyle(card).marginBottom)+parseFloat(css.paddingBottom);
+          trial.style.setProperty('--trial-fields',Math.ceil(fields)+'px');
+        }
+        trial.style.setProperty('--trial-foot',footer.offsetHeight+'px');
+      }
     }
     if (field) requestAnimationFrame(ensureFocus);
     return { height, occlusion, source: '键盘模拟，短窗限高' };
@@ -777,6 +828,7 @@ window.HimaBench = (() => {
       contact = id === 'contact',
       flow = business ? business.scroller() : route?.querySelector('.j-flow');
     const canLock = Boolean(rec);
+    if (selected?.pageId!==rec?.pageId || observing!==route) BenchHost.wholeView();
     selected = rec;
     if (locked && selectionAtLock !== key(rec || {})) unlock();
     if (observing !== route) {
@@ -843,7 +895,8 @@ window.HimaBench = (() => {
     if (original && !locked) {
       // Preserve the OS tool layer's controls when opening search or sorting over the reference.
       const overlayStyles = $('overlayStyle');
-      if (overlayStyles.disabled === !!layer) overlayStyles.disabled = !layer;
+      if (overlayStyles.sheet && overlayStyles.sheet.disabled === !!layer)
+        overlayStyles.sheet.disabled = !layer;
       setText('navNote', route ? navSummary : '截图参考画布保留五项底栏。');
       setText('navLabel', route ? nav : '原版五项底栏');
       setText('material','截图参考样式');
@@ -855,9 +908,20 @@ window.HimaBench = (() => {
       setText('stageNote', '原版静态对照 · 右侧为目标适配规则');
       setText('zoom', Math.round((base.offsetWidth / 392) * 100) + '%');
     }
-    if (id === 'showroom') {
-      if (!window.HimaFold?.preparing) for (const bar of flow.querySelectorAll('.o-brands,.o-models')) {
-        if (!L.shortPane || original) {delete bar.dataset.selection;continue;}
+    if (id === 'models' && !window.HimaFold?.preparing) {
+      const series=flow.querySelector('.hs-series');
+      const active=series?.querySelector('.on');
+      if(active && series.offsetWidth) {
+        const token=active.dataset.go+'@'+series.clientWidth;
+        if(series.dataset.selection!==token) {
+          series.dataset.selection=token;
+          series.scrollLeft=active.offsetLeft-series.offsetLeft-(series.clientWidth-active.offsetWidth)/2;
+        }
+      }
+    }
+    if (id === 'showroom' || id === 'legacy') {
+      for (const bar of flow.querySelectorAll('.o-brands,.o-models')) {
+        if (!L.low || original) {delete bar.dataset.selection;continue;}
         const active=bar.querySelector('[aria-pressed=true]');
         const token=active?.textContent+'@'+bar.clientWidth;
         if (!active || bar.dataset.selection===token) continue;
@@ -904,7 +968,8 @@ window.HimaBench = (() => {
         ? {
             layout: route ? (specOpen ? '规格弹层 · 超高内部滚动' : $('rule').textContent) : deviceState,
             navigation: nav,
-            retain: route ? '商品、选择、输入和返回路径' : '当前频道与滚动位置',
+            retain: route ? '商品、选择、输入和返回路径' :
+              ({service:'所选车辆、保养状态和列表位置',car:'所选车辆、控件顺序和列表位置',mine:'当前账号和列表位置'})[id] || '当前频道与滚动位置',
             fallback: route ? '缩小宽度时单列滚动' : '空间不足回到底部页签',
             why: reason,
             baseline: route ? '392 × 827 · 单列详情' : '392 × 827 · 一级底栏',
@@ -984,6 +1049,20 @@ window.HimaBench = (() => {
       );
     if (!window.HimaFold?.preparing) {
       setURL(rec, route);
+      // Carry the state key, public profile and overlay toggle only. Never
+      // forward the page URL, form values, or user-supplied assets.
+      const sample = new URLSearchParams({mode:'fold', model:cfg.model, pose:cfg.pose});
+      if (rec?.pageId && rec?.stateId) sample.set('key',rec.pageId+'-'+rec.stateId);
+      if(cfg.inspect)sample.set('grid','1');
+      if(rec?.pageId==='car')sample.set('vehicle',OwnerRoutes.carId(garage[0]));
+      const state = sample.get('key'), examples = window.HimaWebReview?.foldExamples;
+      if (state && examples && !examples.includes(state)) {
+        const view = new URLSearchParams({scope:cfg.model,pose:cfg.pose});
+        if(cfg.inspect)view.set('grid','1');
+        $('foldAlbum').href = './docs/fold/contact/ledger.html#'+state+'&'+view;
+      } else {
+        $('foldAlbum').href = './docs/fold/index.html#'+sample;
+      }
       window.HimaArtGuide?.refresh();
     }
   }

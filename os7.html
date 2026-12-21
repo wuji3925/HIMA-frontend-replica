@@ -6,22 +6,23 @@
     <meta name="theme-color" content="#eef1f5" />
     <title>鸿蒙智行前端复刻与三端研发验收台</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="./reference.css?v=owner15" />
+    <link rel="stylesheet" href="./reference.css?v=fold26r12" />
     <link id="overlayStyle" rel="stylesheet" href="./os7.css?v=20261108-audit" />
     <link rel="stylesheet" href="./os7-top.css?v=20261125-search-glass" />
     <link rel="stylesheet" href="./os7-refinement.css?v=20261214" />
     <link rel="stylesheet" href="./os7-routes.css?v=owner20" />
     <link rel="stylesheet" href="./os7-components.css?v=20261125-search-glass" />
     <link id="businessStyle" rel="stylesheet" href="./replica.css?v=fusion23" />
-    <link rel="stylesheet" href="./workbench.css?v=replica21" />
-    <link rel="stylesheet" href="./adaptive.css?v=fold25r2" />
-    <link rel="stylesheet" href="./journeys.css?v=fold25r2" />
-    <link rel="stylesheet" href="./original.css?v=acceptance19" />
+    <link rel="stylesheet" href="./workbench.css?v=fold26r12" />
+    <link rel="stylesheet" href="./adaptive.css?v=fold26r12" />
+    <link rel="stylesheet" href="./journeys.css?v=fold26r12" />
+    <link rel="stylesheet" href="./original.css?v=fold26r12" />
     <link rel="stylesheet" href="./acceptance.css?v=owner20" />
     <link rel="stylesheet" href="./business.css?v=fusion23" />
-    <link rel="stylesheet" href="./capture.css?v=fold25r2" />
-    <link rel="stylesheet" href="./studio.css?v=fold25r2" />
-    <link rel="stylesheet" href="./media-guide.css?v=fold25r3" />
+    <link rel="stylesheet" href="./capture.css?v=fold26r12" />
+    <link rel="stylesheet" href="./fold-layout.css?v=fold26r12" />
+    <link rel="stylesheet" href="./studio.css?v=fold26r12" />
+    <link rel="stylesheet" href="./media-guide.css?v=fold26r12" />
   </head>
   <body class="os7-preview" data-theme="light" data-light="balanced" data-motion="full">
     <header class="studio-bar ui">
@@ -35,7 +36,8 @@
       <nav class="studio-links" aria-label="体验入口">
         <a id="referenceLink" href="./index.html" target="_blank" rel="noopener">原版复刻 ↗</a>
         <a id="replicaLink" href="./replica.html" target="_blank" rel="noopener">独立演示 ↗</a>
-        <a href="./kv-lab.html">购车 KV 实验室 ↗</a>
+        <a href="./kv-lab.html" aria-label="购车 KV 实验室">购车 KV<span> 实验室</span> ↗</a>
+        <a id="foldAlbum" href="./docs/fold/index.html" target="_blank" rel="noopener" title="按页面查看 25 档窗口，七组示例另附改前改后、栅格与翻转分镜">折叠图册 ↗</a>
       </nav>
       <button id="copyLink">复制链接</button><button id="exportMd">Markdown ↓</button><button class="primary" id="exportSpec">导出 JSON ↓</button>
     </header>
@@ -168,8 +170,14 @@
           <button id="lockState" aria-pressed="false">锁定对照</button>
         </div>
         <div class="stage-info ui">
+          <span id="foldReadout" hidden aria-hidden="true">
+            <strong id="foldMetric"></strong>
+            <span id="foldFrom"></span><span class="fold-both">↔</span><span id="foldTo"></span>
+            <small id="foldPercent"></small>
+          </span>
           <div class="segments" id="quickSizes"><button id="slim">窄屏</button><button id="broad">展开屏</button></div>
           <span hidden id="stageView"></span><span id="modelTitle"></span><span id="zoom"></span>
+          <span id="badge" hidden aria-hidden="true"></span>
           <button id="stageFocus" aria-label="放大画布" title="放大画布" aria-pressed="false">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
               <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>
@@ -178,6 +186,13 @@
           </button>
         </div>
         <div id="space">
+          <div id="focusSlices" class="ui" role="group" aria-label="局部放大，不改变设备窗口" hidden>
+            <span id="sliceScale">查看</span>
+            <button type="button" data-slice="all" aria-pressed="true">整屏</button>
+            <button type="button" data-slice="0" aria-pressed="false">左侧</button>
+            <button type="button" data-slice=".5" aria-pressed="false">中间</button>
+            <button type="button" data-slice="1" aria-pressed="false">右侧</button>
+          </div>
           <div id="baseline" hidden></div>
           <div id="windowBox"><div id="unused" hidden></div><div id="hinge" hidden></div>
           <div id="frame"><button id="keyboard" hidden>模拟键盘　收起 ↓</button>
@@ -189,7 +204,7 @@
               <div id="columns"></div>
               <div id="tracks"></div>
               <div id="outline"></div>
-              <div id="badge"></div>
+              <div id="imageOverlap" hidden></div>
             </div>
           </div>
         </div>
@@ -201,7 +216,8 @@
             </svg><span></span>
           </button>
           <div id="foldMotion">
-            <span></span><input type="range" id="foldSlider" min="0" max="100" value="0" step="1" aria-label="拖动预览折叠与展开" /><span></span>
+            <input type="range" id="foldSlider" min="0" max="100" value="0" step="1" aria-label="拖动预览折叠与展开" />
+            <div id="foldStops" role="group" aria-label="选择折叠形态"></div>
           </div>
           <span id="foldStatus" aria-live="polite"></span>
         </div>
@@ -222,11 +238,13 @@
             ><h2>可视化标注</h2>
             <input id="inspect" type="checkbox" role="switch"
           /></label>
-          <p id="help"></p>
+          <p><span id="help"></span><span id="foldHelp" hidden>拖动折叠滑杆，紫框跟随锁定组件。画布上方对照相邻停点的尺寸。</span></p>
           <div id="measurement" hidden>
             <div class="row"><strong id="elementName"></strong><button id="pin" class="link">锁定</button></div>
             <code id="selector"></code>
+            <div id="measuredPanes" role="img" hidden></div>
             <div id="geometry"></div>
+            <div id="rowDiagram" role="img" hidden></div>
             <button id="materialForSelection" type="button" aria-haspopup="dialog" hidden></button>
             <div id="implementation">
               <h3>官方规范与模板</h3><p id="official"></p><p id="observed" hidden></p><h3>HIMA 适配策略</h3><p id="how"></p>
@@ -266,14 +284,14 @@
           <details>
             <summary>计算方法与标注图例</summary>
             <p>基准列宽 = (正文宽 − 2M − (列数 − 1) × G) ÷ 列数。卡片列数按 (正文宽 − 2M + G) ÷ (最小卡宽 + G) 向下取整，再限制上下限。</p>
-            <p>蓝色是基准列，绿色是局部格宽，斜纹是上下避让区。距栅格为负表示超出内容边界。X、Y 以预览分区左上角为原点。</p>
+            <p>蓝色是页面基准列，顶侧短线表示所选范围。绿色框显示行内各格，数值见右侧图例，斜纹为避让区。距栅格为负表示超出内容边界。X、Y 以预览分区左上角为原点。</p>
           </details>
         </section>
         <section>
           <h2 id="material"></h2>
           <p id="materialNote"></p>
           <div id="sources"></div>
-          <p>网页模拟 · 安全区与材质参数需真机校验。<a href="https://github.com/wuji3925/HIMA-frontend-replica/blob/main/FOLD_ADAPTATION.md" target="_blank" rel="noopener">折叠适配 ↗</a> · <a href="./ADAPTIVE.md" target="_blank">交付说明 ↗</a></p>
+          <p>网页模拟 · 安全区与材质参数需真机校验。<a href="https://github.com/wuji3925/HIMA-frontend-replica/blob/main/FOLD_ADAPTATION.md" target="_blank" rel="noopener">折叠适配 ↗</a> · <a href="./docs/fold/index.html#key=car-0&amp;mode=diff&amp;model=xt&amp;pose=1" target="_blank" rel="noopener">截图对照 ↗</a> · <a href="https://github.com/wuji3925/HIMA-frontend-replica/blob/main/FOLD_REVIEW.md" target="_blank" rel="noopener">逐页复核 ↗</a> · <a href="./ADAPTIVE.md" target="_blank" rel="noopener">交付说明 ↗</a></p>
         </section>
       </aside>
     </main>
@@ -302,10 +320,6 @@
           <section id="artTest">
             <div class="art-tools">
               <select id="artSet" aria-label="对比窗口">
-                <option value="cross">三端代表窗口</option>
-                <option value="harmony">鸿蒙 · 单屏 / 双屏 / 三屏</option>
-                <option value="ios">iOS · 直板 / 外屏 / 内屏</option>
-                <option value="android">Android · 外屏 / 内屏 / 三折</option>
                 <option value="all">全窗口检查 · 含半折和分屏</option>
                 <option value="bundle">一图多用 · 任选三个组件</option>
                 <option value="reuse">比例对照 · 横幅 / 活动 / 方卡</option>
@@ -370,30 +384,31 @@
         </section>
       </div>
     </dialog>
-    <script src="./reference.js?v=fold25r2"></script>
+    <script src="./reference.js?v=fold26r12"></script>
     <script src="./os7-motion.js?v=20261102"></script>
-    <script src="./os7-media.js?v=fold25r2"></script>
-    <script src="./os7.js?v=fold25r2"></script>
+    <script src="./os7-media.js?v=fold26r12"></script>
+    <script src="./os7.js?v=fold26r12"></script>
     <script src="./business.js?v=capture24"></script>
-    <script src="./os7-routes.js?v=fold25r2"></script>
-    <script src="./layout-rules.js?v=fold25r2"></script>
+    <script src="./os7-routes.js?v=fold26r12"></script>
+    <script src="./layout-rules.js?v=fold26r12"></script>
     <script src="./scenarios.js?v=fusion23"></script>
-    <script src="./artwork-sizes.js?v=fold25r2"></script>
-    <script src="./media-rules.js?v=fold25r2"></script>
-    <script src="./component-rules.js?v=fold25r2"></script>
-    <script src="./workbench.js?v=fold25r3"></script>
-    <script src="./fold-stage.js?v=fold25r2"></script>
-    <script src="./journey-paths.js?v=fold25r2"></script>
-    <script src="./original.js?v=fold25r2"></script>
-    <script src="./delivery.js?v=fold25r2"></script>
-    <script src="./web-review.js?v=fold25r2"></script>
-    <script src="./acceptance.js?v=fold25r2"></script>
-    <script src="./owner-scenes.js?v=fold25r2"></script>
+    <script src="./artwork-sizes.js?v=fold26r12"></script>
+    <script src="./media-rules.js?v=fold26r12"></script>
+    <script src="./component-rules.js?v=fold26r12"></script>
+    <script src="./workbench.js?v=fold26r12"></script>
+    <script src="./fold-stage.js?v=fold26r12"></script>
+    <script src="./district-layout.js?v=fold26r12"></script>
+    <script src="./journey-paths.js?v=fold26r12"></script>
+    <script src="./original.js?v=fold26r12"></script>
+    <script src="./delivery.js?v=fold26r12"></script>
+    <script src="./web-review.js?v=fold26r12"></script>
+    <script src="./acceptance.js?v=fold26r12"></script>
+    <script src="./owner-scenes.js?v=fold26r12"></script>
     <script src="./recovered-rules.js?v=fusion23"></script>
-    <script src="./integration.js?v=fold25r2"></script>
-    <script src="./replica.js?v=fold25r2"></script>
-    <script src="./shop-catalog.js?v=fold25r2"></script>
-    <script src="./journeys.js?v=fold25r2"></script>
-    <script src="./media-guide.js?v=fold25r3"></script>
+    <script src="./integration.js?v=fold26r12"></script>
+    <script src="./replica.js?v=fold26r12"></script>
+    <script src="./shop-catalog.js?v=fold26r12"></script>
+    <script src="./journeys.js?v=fold26r12"></script>
+    <script src="./media-guide.js?v=fold26r12"></script>
   </body>
 </html>

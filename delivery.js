@@ -104,9 +104,12 @@ window.HimaDelivery = (() => {
               snapshot.unit +
               '。'
             : '') + 'DOM 边界除以舞台缩放。未挂载不填尺寸。',
-        bounds: matches.map(({ x, y, width, height }) => ({ x, y, width, height })),
+        bounds: matches.map(({ x, y, width, height, pane, rowWidths, rowGaps, rowActive, gridContainer }) => ({
+          x, y, width, height, ...(pane ? {pane} : {}),
+          ...(rowWidths?.length>1 ? {localRow:{container:gridContainer,widths:rowWidths,gaps:rowGaps,active:rowActive}} : {}),
+        })),
         result: how,
-        why: r.why,
+        why: matches[0]?.why || r.why,
         api: { ...r.nativeByPlatform, ...(support ? { harmony: support.api } : {}) },
         support,
         official,
@@ -121,6 +124,25 @@ window.HimaDelivery = (() => {
     });
     return { scope: page || snapshot.page, artwork: HimaArt.handoff(), rules, officialReferences: platforms, nativePending: checks, other };
   }
+  function measuredIndex(d) {
+    // Group only rendered instances. The same rule may match a parent card,
+    // its image and several aligned controls. Never assign them one size.
+    const measured=d.rules.filter(r=>r.active && r.bounds.length);
+    if(!measured.length)return [];
+    const cell=text=>String(text).replaceAll('|','｜').replace(/\s+/g,' ').trim();
+    const table=['| 组件与规则 | 实例数 | 外框宽 × 高（'+d.unit+'） | 所在栏 | 配图规则 |',
+      '|---|---:|---|---|---|'];
+    for(const rule of measured) {
+      const sizes=[...new Set(rule.bounds.map(b=>b.width+'×'+b.height))];
+      const panes=[...new Set(rule.bounds.filter(b=>b.pane?.active?.length).map(b=>b.pane.active.join('、')))];
+      table.push('| '+cell(rule.title)+' · '+rule.id+' | '+rule.bounds.length+' | '+
+        sizes.slice(0,4).join(' / ')+(sizes.length>4?' 等 '+sizes.length+' 种':'')+
+        ' | '+(panes.join(' / ')||'—')+' | '+(rule.artwork?.join(' / ')||'—')+' |');
+    }
+    return ['## 本页组件实测 · '+measured.length+' 条',
+      '本表按规则合并同尺寸外框，含滚动区内已挂载的实例。图框净尺寸、裁切和遮挡另见配图实测。栏位以所在容器为准。用规则 ID 可查详细口径与回退。',
+      table.join('\n')];
+  }
   function markdown(d) {
     const link = (url) =>
       '[' + new URL(url, location.href).pathname.split('/').filter(Boolean).pop() + '](' + url + ')';
@@ -132,9 +154,18 @@ window.HimaDelivery = (() => {
       '证据 ' + d.evidence + '。' + (d.record?.entry || '入口待核') + '。' + (d.record?.gaps.join(' / ') || ''),
       '材质 ' + d.material + ' · ' + d.light + '。透明度偏好 ' + d.transparency + '，动态效果 ' + d.motion + '。',
       '## 测量输入',
+      ...(L.device ? [
+        '- 窗口依据  ' + L.presetSource + '，预设 ' + L.device.logical.join(' × ') + ' ' + d.unit +
+          (L.device.source ? ' [尺寸依据](' + L.device.source + ')' : ''),
+        ...(L.device.panelSource ? ['- [屏幕参数](' + L.device.panelSource + ')  ' +
+          L.device.pixels.join(' × ') + ' px。布局按应用窗口计算，不能直接套用屏幕像素。'] : []),
+        ...(L.device.postureNote ? ['- ' + L.device.postureNote +
+          (L.device.postureSource ? ' [厂商说明](' + L.device.postureSource + ')' : '')] : []),
+      ] : []),
       ...['appWindow', 'systemInsets', 'foldFeatures', 'activePane', 'contentBounds', 'platform', 'paneClass'].map(
         (k) => '- ' + k + '  ' + JSON.stringify(L[k]),
       ),
+      ...(L.gesturePreview ? ['- 网页手势条  ' + L.gesturePreview.description + '。' + L.gesturePreview.policy] : []),
       '- 键盘  ' + JSON.stringify(d.keyboard),
       ...(d.operation ? ['交互  ' + d.operation.policy + ' · ' + d.operation.scope] : []),
       d.grid,
@@ -149,6 +180,7 @@ window.HimaDelivery = (() => {
             ...(d.changes || []).map((c) => '- ' + c.name + '  ' + c.from.join(' / ') + ' → ' + c.to.join(' / ')),
           ]
         : []),
+      ...measuredIndex(d),
       ...HimaArt.markdown(d.artwork),
       '## 原生待验与补充路径',
       ...Object.entries({ ...checks, ...other }).map(([k, v]) => '- ' + k + ' · ' + v),
@@ -161,6 +193,12 @@ window.HimaDelivery = (() => {
         r.basis,
         '触发  `' + r.trigger + '`',
         '口径  ' + r.measurement + ' ' + r.bounds.map((b) => b.width + ' × ' + b.height).join(' / '),
+        ...new Set(r.bounds.filter(b=>b.pane).map(({pane:p})=>
+          '分栏实测  '+p.container+' · 栏宽 '+p.columns.join(' / ')+' '+d.unit+
+          ' · 间距 '+p.gaps.join(' / ')+' · 占第 '+p.active.join('、')+' 栏，共 '+p.width+' '+d.unit)),
+        ...new Set(r.bounds.filter(b=>b.localRow).map(({localRow:q})=>
+          '行内实测  '+q.container+' · 格宽 '+q.widths.join(' / ')+' '+d.unit+' · 间距 '+q.gaps.join(' / ')+' '+d.unit+
+          (q.active?.length?' · 选中第 '+q.active.join('、')+' 格':''))),
         '项目策略  ' + r.result,
         r.artwork?.length ? '配图规则  ' + r.artwork.join(' / ') : '',
         '原因  ' + r.why,

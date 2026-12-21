@@ -249,7 +249,7 @@ const out = process.env.OUT || 'output/playwright/business';
     await go('planCar');
     await captured.locator('[type=time]').fill('09:30');
     await captured.locator('[aria-label=计划名称]').fill('本地计划');
-    await captured.locator('label input').first().check();
+    await captured.locator('label.j-row:not(.plan-weekday) input').first().check();
     await toggle();
     await go('validatePlan');
     await modal('确定');

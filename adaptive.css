@@ -352,12 +352,7 @@
 #screen .service-grid {
   grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
 }
-#frame[data-narrow='true'] :is(.compact-alert, .shortcuts i) {
-  display: none;
-}
-#frame[data-narrow='true'] .shortcuts {
-  grid-template-columns: 1fr;
-}
+#frame[data-narrow='true'] .compact-alert {display:none}
 #frame[data-narrow='true'] .maintenance > div {
   flex-wrap: wrap;
 }
@@ -866,19 +861,6 @@
 #screen .maintenance > div:first-child {
   flex-wrap: wrap;
   gap: 6px;
-}
-#frame[data-wide='true'] .mine-content {
-  grid-template-columns: minmax(256px, 2fr) minmax(0, 3fr);
-}
-#frame[data-wide='true'] .mine-content .primary-pane {
-  position: sticky;
-  top: var(--head);
-}
-#frame[data-wide='true'] .shortcuts {
-  grid-template-columns: 1fr;
-}
-#frame[data-rail='true'] .mine-content .primary-pane {
-  min-width: 0;
 }
 #frame[data-wide='true'] .service-grid {
   grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
@@ -1407,6 +1389,14 @@
 #screen .feed-grid {
   gap: var(--page-gap);
 }
+#screen[data-adaptive-viewport] .tab-panel:not(.single-layout) .feed-grid {
+  padding-inline:var(--feed-inset,var(--pad));
+}
+#screen[data-adaptive-viewport] .tab-panel:not(.single-layout) .feed-grid .d19-lead {
+  margin-inline:calc(var(--pad) - var(--feed-inset,var(--pad)));
+}
+#screen .feed-meta :is(.mini-avatar,b,.like) {flex:none}
+#screen .feed-meta .feed-author {flex:0 1 auto}
 #screen .select-page .products {
   column-gap: var(--page-gap);
 }
@@ -1699,9 +1689,11 @@
 #frame:is([data-axis='left'], [data-axis='right']) #screen .header-tools button::before {
   display: none;
 }
-#frame.reflowing[data-model='duo'] #screen *,
-#frame.reflowing[data-model='duo'] #screen *::before,
-#frame.reflowing[data-model='duo'] #screen *::after {
+/* Signals use currentColor on ::after. Even the 0.01 ms reduced-motion
+   duration otherwise paints the previous background on a window switch. */
+#frame.reflowing #screen *,
+#frame.reflowing #screen *::before,
+#frame.reflowing #screen *::after {
   transition-property: none !important;
 }
 /* Rotating the outer display moves the lens to the lower corner. */
@@ -1993,72 +1985,119 @@
   -webkit-mask-image:linear-gradient(transparent,#000 15%,#000 82%,transparent),linear-gradient(90deg,transparent,#000 15%,#000 90%,transparent);
   -webkit-mask-composite:source-in
 }
-/* Keep benefits below the poster. The short-pane change is local to the hero. */
-#frame[data-short-pane=true] #screen .o-page .o-show .o-hero {
+/* Short viewports use a compact picture and two independently scrollable pickers. */
+#frame[data-low=true] #screen[data-adaptive-viewport] .o-page .o-show .o-hero {
   width:100%;padding:var(--head) 12px 14px;display:grid;align-items:center;gap:6px 12px;
   grid-template-columns:min(45%,166px) minmax(0,1fr);
   background:linear-gradient(155deg,#1c2a3f,#0d141f 62%,#080b10);
   justify-content:center
 }
-#frame[data-short-pane=true] #screen .o-page .o-hero .o-sky {
+#frame[data-low=true] #screen[data-adaptive-viewport] .o-page .o-hero .o-sky {
   background:none;grid-column:2;min-width:0;width:100%;height:auto;padding:0;align-self:end
 }
-#frame[data-short-pane=true] #screen .o-page .o-hero :is(.o-brands,.o-models) {
+#frame[data-low=true] #screen[data-adaptive-viewport] .o-page .o-hero :is(.o-brands,.o-models) {
   overflow-x:auto;scrollbar-width:none;width:100%;gap:3px;overscroll-behavior-x:contain
 }
-#frame[data-short-pane=true] #screen .o-page .o-hero .o-sky button {font-size:14px}
-#frame[data-short-pane=true] #screen .o-page .o-hero .o-sky [aria-pressed=true] {font-size:16px;font-weight:600}
-#frame[data-short-pane=true] #screen .o-page .o-hero .o-base {
+#frame[data-low=true] #screen[data-adaptive-viewport] .o-page .o-hero .o-sky button {font-size:14px}
+#frame[data-low=true] #screen[data-adaptive-viewport] .o-page .o-hero .o-sky [aria-pressed=true] {font-size:16px;font-weight:600}
+#frame[data-low=true] #screen[data-adaptive-viewport] .o-page .o-hero .o-base {
   grid-column:2;align-self:start;height:auto;min-width:0;background:none;padding:0;margin-top:0
 }
-#frame[data-short-pane=true] #screen .o-page .o-hero .o-car {
+#frame[data-low=true] #screen[data-adaptive-viewport] .o-page .o-hero .o-car {
   grid-column:1;grid-row:1 / span 2;border-radius:12px;overflow:hidden;margin:0
 }
-#frame[data-short-pane=true] #screen .o-page .o-hero .o-car button {inset:0;width:100%;height:100%}
-#frame[data-short-pane=true] #screen .o-page .o-hero .o-ctas {padding:0;flex-direction:column;gap:9px}
-#frame[data-short-pane=true] #screen .o-page .o-hero .o-ctas button {
+#frame[data-low=true] #screen[data-adaptive-viewport] .o-page .o-hero .o-car button {inset:0;width:100%;height:100%}
+#frame[data-low=true] #screen[data-adaptive-viewport] .o-page .o-hero .o-ctas {padding:0;flex-direction:column;gap:9px}
+#frame[data-low=true] #screen[data-adaptive-viewport] .o-page .o-hero .o-ctas button {
   font-size:14px;line-height:1.2;width:100%;min-height:var(--hit);color:#fff
 }
-#frame[data-short-pane=true] #screen .o-page .o-hero .o-ctas button+button {color:#121c2b}
-#frame[data-short-pane=true] #screen .o-page .o-hero .o-more {display:none}
+#frame[data-low=true] #screen[data-adaptive-viewport] .o-page .o-hero .o-ctas button+button {color:#121c2b}
+#frame[data-low=true] #screen[data-adaptive-viewport] .o-page .o-hero .o-more {display:none}
 
-/* Preserve the three observed account groups. On the largest windows the
-   utility group spans both columns, below personal and owner tasks. */
-#frame[data-account-groups="2"] #screen .mine-content .secondary-pane {
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--page-gap)
+/* D19-E151. The same profile, two shortcuts and three five-item groups
+   keep their reading order across phone, two-column and three-column layouts. */
+#frame #screen .mine-content .settings-list circle[fill=white] {fill:var(--os-card)}
+#frame #screen .mine-content .shortcuts small {max-width:none}
+#frame #screen .mine-content .shortcuts i {top:50%;transform:translateY(-50%);display:flex}
+#frame[data-wide=false] #screen .mine-content .shortcuts {
+  grid-template-columns:repeat(var(--account-quick),minmax(0,1fr));gap:10px;
 }
-#frame[data-account-groups="2"] #screen .mine-content .settings-list {
-  margin:0;min-width:0;border-radius:18px
+#frame[data-wide=false] #screen .mine-content .shortcuts button {height:auto;min-height:76px;padding:12px 36px 12px 10px}
+#frame[data-wide=false] #screen .mine-content .shortcuts i {right:10px}
+#frame[data-wide=true] #screen .mine-content {
+  --room:var(--dashboard-room);--account-open:0;
+  --gap:var(--page-gap);
+  --side:clamp(10px,calc((var(--room) - 565px) * .15),24px);
+  --upper:clamp(168px,calc(var(--room) * .3 - 10px),222px);
+  --tools:clamp(68px,calc(var(--room) * .16 - 22px),90px);
+  --rest:calc(2 * var(--side) + var(--gap) + var(--upper));
+  --account-row:clamp(48px,calc((var(--room) - var(--rest) - var(--tools) - var(--gap) - 10px) / 5),76px);
+  grid-template-columns:minmax(0,1fr);gap:var(--gap);padding-block:var(--side);
 }
-#frame[data-account-groups="2"] #screen .mine-content .settings-item {
-  padding-inline:14px;column-gap:9px;min-width:0;min-height:66px;height:auto
+#frame[data-wide=true] #screen .mine-content .pane{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;top:0;gap:var(--gap);
 }
-#frame[data-account-groups="2"] #screen .mine-content .settings-list:last-child {
-  grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-block:5px
+#frame[data-wide=true] #screen .mine-content :is(.settings-list,.profile,.shortcuts button) {
+  min-width:0;border-radius:18px;margin:0;
 }
-#frame[data-account-groups="2"] #screen .mine-content .settings-list:last-child .settings-item {
+#frame[data-wide=true] #screen .mine-content .settings-list {padding-inline:5px}
+#frame[data-wide=true] #screen .mine-content .settings-item {
+  height:auto;min-height:var(--account-row);padding-inline:14px;column-gap:10px;min-width:0;
+}
+#frame[data-wide=true] #screen .mine-content .shortcuts {
+  grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(68px,1fr));gap:var(--gap);min-height:var(--upper);margin:0;
+}
+#frame[data-wide=true] #screen .mine-content .profile {
+  padding-inline:16px;display:flex;flex-direction:column;justify-content:space-evenly;min-height:var(--upper);
+}
+#frame[data-wide=true] #screen .mine-content .shortcuts button {
+  height:auto;min-height:64px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  padding:9px calc(50px + 24px * var(--account-open)) 9px calc(18px + 4px * var(--account-open));
+}
+#frame[data-wide=true] #screen .mine-content .shortcuts i {
+  right:calc(18px + 2px * var(--account-open));color:var(--nav-primary);border-radius:18px;
+  background:color-mix(in srgb,currentColor calc(var(--account-open)*10%),transparent);
+  padding:calc(10px * var(--account-open));
+}
+#frame[data-wide=true] #screen .mine-content .shortcuts button+button i {color:#40b5a4}
+#frame[data-wide=true] #screen .mine-content .shortcuts strong {font-size:calc(16px + 3px * var(--account-open));font-weight:550}
+#frame[data-wide=true] #screen .mine-content .shortcuts small {font-size:calc(12px + 2px * var(--account-open));margin-top:calc(3px + 4px * var(--account-open))}
+#frame[data-wide=true] #screen .mine-content .shortcuts svg {width:calc(26px + 8px * var(--account-open));height:calc(26px + 8px * var(--account-open))}
+#frame[data-wide=true] #screen .mine-content .profile-top img {width:calc(50px + 6px * var(--account-open));height:auto;aspect-ratio:1}
+#frame[data-wide=true] #screen .mine-content .profile-top {height:calc(50px + 6px * var(--account-open))}
+
+#frame[data-wide=true][data-account-groups="2"] #screen .mine-content .settings-list:last-child {
+  grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:5px 6px;
+}
+#frame[data-wide=true][data-account-groups="2"] #screen .mine-content .settings-list:last-child .settings-item {
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:12px 2px;min-height:82px;gap:8px;border:0;font-size:14px;text-align:center
+  padding:7px 2px;min-height:var(--tools);gap:7px;text-align:center;
 }
-#frame[data-account-groups="2"] #screen .mine-content .settings-list:last-child .settings-item span {
-  margin:0;flex:none;text-align:center;font-size:inherit
+#frame[data-wide=true][data-account-groups="2"] #screen .mine-content .settings-list:last-child .settings-item svg:last-child,
+#frame[data-wide=true][data-account-groups="2"] #screen .mine-content .settings-list:last-child .settings-item:after {display:none}
+#frame[data-wide=true][data-account-groups="2"] #screen .mine-content .settings-list:last-child .settings-item span {
+  margin:0;flex:none;text-align:center;font-size:14px;line-height:1.43;
 }
-#frame[data-account-groups="2"] #screen .mine-content .settings-list:last-child .settings-item svg:last-child {display:none}
-#frame[data-account-groups="2"] #screen .mine-content .settings-list:last-child .settings-item:after {display:none}
+#frame[data-account-groups="3"] #screen .mine-content {
+  --side:clamp(10px,calc((var(--room) - 460px) * .22),26px);
+  --upper:clamp(172px,calc(var(--room) * .36 - 10px),240px);--account-open:1;
+  --account-row:clamp(48px,calc((var(--room) - var(--rest)) / 5),84px);
+}
+#frame[data-account-groups="3"] #screen .mine-content .pane {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+#frame[data-account-groups="3"] #screen .mine-content .shortcuts {
+  grid-column:2/-1;grid-template-columns:repeat(var(--account-quick),minmax(0,1fr));grid-template-rows:auto;
+}
 
-#frame[data-account-groups="2"] #screen .mine-content .primary-pane {
-  align-self:stretch;position:relative;top:0;gap:var(--page-gap)
-}
-#frame[data-account-groups="2"] #screen .mine-content .profile {
-  padding:24px 20px;border-radius:18px
-}
-#frame[data-account-groups="2"] #screen .mine-content .shortcuts {
-  gap:var(--page-gap);flex:1;grid-template-rows:repeat(2,minmax(92px,1fr))
-}
-#frame[data-account-groups="2"] #screen .mine-content .shortcuts button {
-  height:100%;padding-inline:20px;border-radius:18px
-}
-#frame[data-account-groups="2"] #screen .mine-content .settings-list {padding-inline:6px}
+#frame[data-large=true] #screen .mine-content .settings-item>span {font-size:19px;line-height:1.35}
+#frame[data-large=true][data-account-groups="2"] #screen .mine-content .settings-list:last-child .settings-item span {font-size:16px}
+#frame[data-large=true] #screen .mine-content .profile-top {min-height:54px;height:auto}
+#frame[data-large=true] #screen .mine-content .profile-top strong {font-size:24px}
+#frame[data-large=true] #screen .mine-content .stats strong {font-size:21px}
+#frame[data-large=true] #screen .mine-content .stats span,
+#frame[data-large=true] #screen .mine-content .shortcuts small {font-size:15px;line-height:1.45}
+#frame[data-large=true] #screen .mine-content .shortcuts strong {font-size:21px;line-height:1.4}
 
 /* Measure the article before applying the narrow text measure. */
 #screen[data-adaptive-viewport] .o-page:is([data-journey=storage],[data-journey=noticeDetail]) .replica-article-scroll {

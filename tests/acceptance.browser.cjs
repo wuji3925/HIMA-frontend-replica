@@ -52,6 +52,7 @@ function edges(id) {
   add('content-height', limits.content.height[0], 860, 'height', 52);
   if (id === 'showroom') {
     add('poster', limits.showroom.width, 810);
+    add('poster-tools', limits.content.spread, 810);
     add('sticky', limits.showroom.stickyHeight, 830, 'height');
     add('poster-ratio', limits.showroom.ratio[0] * 6, limits.showroom.ratio[1] * 6);
   } else if (id === 'stationMap') {
@@ -377,6 +378,13 @@ async function matrix(p, id) {
       const spec = JSON.parse(await download('exportSpec', engine + '-' + id + '.json'));
       const md = await download('exportMd', engine + '-' + id + '.md');
       assert(!JSON.stringify(spec).includes('QA-') && !md.includes('QA-'));
+      const measured=spec.rules.filter(r=>r.active && r.bounds.length);
+      const table=md.split('## 组件配图')[0];
+      assert.ok(measured.length && table.includes('## 本页组件实测 · '+measured.length+' 条'));
+      for(const r of measured) {
+        const b=r.bounds[0];
+        assert(table.includes(r.id+' | '+r.bounds.length+' | '+b.width+'×'+b.height),r.id);
+      }
       assert(
         spec.record.pageId === id &&
           spec.rules.every(

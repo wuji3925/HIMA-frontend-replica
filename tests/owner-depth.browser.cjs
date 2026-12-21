@@ -66,10 +66,10 @@ async function run(browser, profile) {
     await nav('planCar');
     await el('[aria-label=计划名称]').fill('QA-离线');
     await el('[type=time]').fill('09:30');
-    await el('label input').check();
+    await el('label.j-row:not(.plan-weekday) input').check();
     await flip();
     assert.equal(await el('[aria-label=计划名称]').inputValue(), 'QA-离线');
-    assert(await el('label input').isChecked());
+    assert(await el('label.j-row:not(.plan-weekday) input').isChecked());
     assert(!p.url().includes('QA-'));
     await go('validatePlan');
     assert.match(await el('.j-message').textContent(), /未保存/);

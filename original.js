@@ -1,7 +1,13 @@
 // Layout and copy from DET-01 and r07. Only illustrations and media come from image crops.
 window.HimaOriginal = (() => {
   const src = (name) => String(name).startsWith('storage-') ? d19(name) : './assets/original/' + name + '.webp';
-  const image = (name, alt = '') => '<img src="' + src(name) + '" alt="' + alt + '" draggable="false">';
+  const image = (name, alt = '', pixels) => '<img src="' + src(name) + '" alt="' + alt + '"' +
+    (pixels?' width="'+pixels[0]+'" height="'+pixels[1]+'"':'')+' draggable="false">';
+  // r07 E1745 and E2477. Only the diagrams are bitmap data. Keep captions
+  // and headings as real text so they can reflow in a short or dark window.
+  const diagram=(key,alt)=>'<img class="o-diagram" src="./assets/journeys/'+key+'.jpg" '+
+    'width="1076" height="514" alt="'+alt+'" draggable="false">';
+  const otaCaption='<small class="o-caption">*图片仅供参考，具体以实际车辆显示为准<br>*此次支持车型：智界V9全系，R7/S7辅助驾驶高阶版车型</small>';
   const button = (go, content, cls = '') =>
     '<button class="' + cls + '" data-go="' + go + '">' + content + '</button>';
   const share =
@@ -140,7 +146,12 @@ window.HimaOriginal = (() => {
       counts: [151, 147, 2545],
       body: () =>
         '<div class="o-ota-gap"></div><span class="o-topic">#OTA常用常新体验报告</span><p class="o-time">09/25 09:00　广东　12.8w 次浏览</p>' +
-        image('ota1', '地图与充电站功能更新'),
+        '<p class="o-passage">在全览页面点击已添加的途经点，或在详情页打开途经点编辑页面，均可跳转至沿途搜页面进行二次编辑与修改，途经点调整更灵活，路线规划更高效</p>' +
+        diagram('ota-waypoints','导航路线中的途经点与沿途搜入口') + otaCaption +
+        '<h3>● 新增同园区导航至充电车位功能</h3><p>在园区内选择充电车位并支持导航</p>' +
+        diagram('ota-parking','园区内的充电车位与车道导航') + otaCaption +
+        '<h3>● 新增中控转向灯激活影像支持大小设置</h3>' +
+        '<p>点击转向灯浮窗左下角按钮即可放大或缩小视图，提供一档、二档、三档尺寸调节，其中二档、三档分别为一档的1.2倍与1.4倍，满足不同…</p>',
     },
     guideArticle: {
       ref: 2476,
@@ -152,11 +163,14 @@ window.HimaOriginal = (() => {
       body: () =>
         button('stationMap', '查询附近充电站', 'o-query') +
         '<div class="o-charge-gap"></div>' +
-        image('charging', '充电服务覆盖') +
-        '<h3>1. 使用华为家充桩，App预约充电</h3><p>在家也可使用华为家充桩，App预约谷电充电，稳定便充养护电池。</p>' +
+        diagram('charging-coverage','充电服务覆盖示意，展示高速充电站、超充站和核心商圈') +
+        '<h3>1. 使用华为家充桩，App预约充电</h3><p>在家充电可使用华为家充桩，App预约谷电充电，稳定慢充养护电池。</p>' +
         button('home', '立即使用华为家充桩', 'o-query') +
-        '<h3>2. 开通信用支付，充电免预充值</h3><p>App所有充电站均可使用积分充电，将积分使用设置为首位，即可全额抵扣充电费。</p>' +
-        button('paymentSetup', '开通信用支付', 'o-query'),
+        '<h3>2. 开通信用支付，充电免预充值</h3><p>App所有充电站均可使用积分充电，将积分信用设置为首位，即可<strong>全额抵扣充电费</strong>。</p>' +
+        '<p class="o-inline-tip">在支持“即插即充”的站点插枪即充电，无需掏手机。</p>' +
+        button('paymentSetup', '开通信用支付', 'o-query') +
+        '<small class="o-caption">*设置方法：App&gt;服务&gt;我的充电&gt;支付设置<br>*部分充电桩需点击桩屏幕上“即插即充”或“VIN充电”按钮启动。</small>' +
+        '<h3>3. 提前绑定车牌，停车费自动减免</h3><p>充电结束后，如当前充电站点支持停车费减免，车辆离场自动减免停车费…</p>',
     },
     excerpt: {
       ref: 0,
@@ -182,19 +196,76 @@ window.HimaOriginal = (() => {
           '</span></button>',
       )
       .join('');
+    const feature=key==='ota'||key==='guideArticle';
+    const heading=feature ? title.replace(/（\d{4}年[^）]+）$/, '<span class="o-issue-date">$&</span>') : title;
     return (
-      '<div class="o-reader">' +
+      '<div class="o-reader">' + (feature?'<div class="o-intro">':'') +
       (hero ? '<div class="o-cover">' + image(hero, title) + '</div>' : '') +
       '<section class="o-paper">' +
-      (title ? '<h1>' + title + '</h1>' : '') +
+      (heading ? '<h1>' + heading + '</h1>' : '') +
       (summary ? '<div class="o-deck">' + summary + '</div>' : '') +
       (by ? author(...by) : '<div class="o-author">' + escape(d.excerpt.user) + '</div>') +
+      (feature?'</section></div><section class="o-paper o-prose">':'') +
       body(d) +
       (['storage','noticeDetail'].includes(key) ? '</section>' + comments(key) : comments(key) + '</section>') +
       '</div><footer class="o-footer"><div class="replica-article-actions"><button class="replica-write">写评论...</button>' +
       actions +
       '</div></footer>'
     );
+  }
+  // One scrollport for both columns. Stick the shorter column only after
+  // its last item has become reachable. Use measured heights, including
+  // wrapped captions, so a large font never traps a button below the fold.
+  function preserveReading(node,sc,side,prose) {
+    const sync=()=>{
+      const next=side.offsetHeight+'px';
+      if(next!==side.style.getPropertyValue('--reading-height'))
+        side.style.setProperty('--reading-height',next);
+    };
+    if(side){
+      const watch=new ResizeObserver(()=>node.isConnected ? sync() : watch.disconnect());
+      watch.observe(side);
+      sync();
+    }
+    // A wide viewport can clamp the scroll range to zero. Don't replace
+    // the last real reading location until the user scrolls somewhere else.
+    let savedTop=0,placedTop,atEnd=false,anchor,origin;
+    const extent=()=>[sc.clientWidth,sc.clientHeight,sc.scrollHeight].join(',');
+    const fromHeader=el=>{
+      const viewport=sc.getBoundingClientRect(), scale=viewport.height/sc.clientHeight;
+      return (el.getBoundingClientRect().top-viewport.top)/scale-node.querySelector('header').offsetHeight;
+    };
+    node.saveReaderPosition=()=>{
+      if(!sc.clientWidth || !sc.clientHeight || Math.abs(sc.scrollTop-placedTop)<1)return;
+      savedTop=sc.scrollTop;
+      origin=extent();
+      const room=sc.scrollHeight-sc.clientHeight;
+      atEnd=room>4 && savedTop>0 && room-savedTop<=2;
+      anchor=null;
+      // The intro moves from above the text to its left. Preserve the first
+      // visible paragraph, button or diagram relative to the title bar.
+      if(prose && !atEnd && savedTop>1 && fromHeader(prose)<16){
+        const el=[...prose.children].find(child=>child.offsetHeight && fromHeader(child)+child.offsetHeight>0);
+        if(el){
+          const dy=fromHeader(el);
+          anchor={el,offset:Math.max(0,dy),fraction:Math.min(0,dy)/el.offsetHeight};
+        }
+      }
+    };
+    node.restoreReadingPosition=()=>{
+      // An inset header adds its own top padding. Resolve it before
+      // measuring the new paragraph, not after restoring the old offset.
+      node.syncReaderHeader?.();
+      if(side)sync();
+      const coverOnly=prose && node.hasAttribute('data-reader-inset') && !anchor;
+      const desired=anchor?.el.offsetHeight ?
+        sc.scrollTop+fromHeader(anchor.el)-anchor.offset-anchor.el.offsetHeight*anchor.fraction :
+        (coverOnly?0:savedTop);
+      // Undo fractional line-height rounding on a trip to the same window.
+      sc.scrollTop=atEnd ? sc.scrollHeight : origin===extent() ? savedTop : desired;
+      placedTop=sc.scrollTop;
+      sc.onscroll?.();
+    };
   }
   function mountReader(node, sc) {
     sc.classList.add('replica-article-scroll');
@@ -205,6 +276,20 @@ window.HimaOriginal = (() => {
         !node.hasAttribute('data-reader-inset') && !!cover && sc.scrollTop < cover.offsetHeight - node.querySelector('header').offsetHeight - 12,
       );
     sc.onscroll = update;
+    const compactIntro=()=>getComputedStyle(sc).getPropertyValue('--compact-intro').trim()==='1';
+    if(node.dataset.composition==='featureReader'||node.dataset.journey==='arrow'){
+      if(node.dataset.composition==='featureReader')
+        preserveReading(node,sc,sc.querySelector('.o-intro'),sc.querySelector('.o-prose'));
+      // A separate toolbar already labels the two-column reading surface.
+      // Return to the transparent header for the full-width cover.
+      node.syncReaderHeader=()=>{
+        node.toggleAttribute('data-reader-inset',compactIntro() || getComputedStyle(cover.closest('.o-reader')).display==='grid');
+        update();
+      };
+      const watch=new ResizeObserver(()=>node.isConnected ? node.syncReaderHeader() : watch.disconnect());
+      watch.observe(sc);
+      node.syncReaderHeader();
+    }
     update();
     node.querySelectorAll('[data-like],[data-save],[data-follow]').forEach(
       (b) =>
@@ -237,13 +322,19 @@ window.HimaOriginal = (() => {
         const r = view.getBoundingClientRect();
         return r.width ? (el.getBoundingClientRect().top-r.top)*view.clientWidth/r.width : 0;
       };
-      let lastArticle, lastReplies, timer;
+      let lastArticle, lastReplies, timer, placedReplies;
+      // A tall pane may display every reply and clamp scrollTop to zero.
+      // Remember the line the reader chose until they scroll this pane again.
+      const replyView=()=>split()?comments:sc;
+      const replySelector='.o-comments h2,.o-reply>div>*,.o-comments>[data-local-comment]';
       // Use a visible paragraph or reply, not an old scroll percentage. The
       // two panels have quite different lengths when the phone unfolds.
       function save(view,selector,inset) {
         const item = [...sc.querySelectorAll(selector)].find(el => {
           const y=top(el,view);
-          return el.offsetWidth && y+el.offsetHeight>inset && y<view.clientHeight;
+          // Half a pixel of a clipped heading must not become the reading
+          // anchor. Its bottom margin differs between list and split mode.
+          return el.offsetWidth && y+el.offsetHeight>inset+2 && y<view.clientHeight;
         });
         if (item) return {item,offset:top(item,view)-inset};
       }
@@ -251,15 +342,20 @@ window.HimaOriginal = (() => {
         if (!sc.clientWidth) return;
         if (split() || !node.dataset.comments)
           lastArticle = sc.scrollTop < 1 ? null : save(sc,'.o-cover,.o-paper h1,.o-copy > *, .o-paper > p',header.offsetHeight);
-        if (split() || node.dataset.comments)
-          lastReplies = save(split()?comments:sc,'.o-comments h2,.o-comments > .o-reply,.o-comments > [data-local-comment]',split()?0:header.offsetHeight);
+        if (split() || node.dataset.comments) {
+          const view=replyView();
+          if(placedReplies?.view===view && Math.abs(view.scrollTop-placedReplies.top)<1 && lastReplies?.item.isConnected)return;
+          lastReplies=save(view,replySelector,split()?0:header.offsetHeight);
+        }
       };
       function restore(view,position,inset) {
         if (position?.item.isConnected)
-          view.scrollTop += top(position.item,view)-position.offset-inset;
+          // WebKit floors fractional scroll writes. Round the target so a
+          // sequence of detents cannot walk up the comments one px at a time.
+          view.scrollTop = Math.round(view.scrollTop+top(position.item,view)-position.offset-inset);
       }
       node.setReaderSplit = (on,resize=false) => {
-        const inset = on || sc.clientWidth > (cover?.offsetWidth || sc.clientWidth) + 1;
+        const inset = on || compactIntro() || sc.clientWidth > (cover?.offsetWidth || sc.clientWidth) + 1;
         if (split()===on && !resize && node.hasAttribute('data-reader-inset')===inset) return;
         node.toggleAttribute('data-reader-inset',inset);
         clearTimeout(timer);
@@ -274,6 +370,8 @@ window.HimaOriginal = (() => {
           if (lastReplies) restore(sc,lastReplies,header.offsetHeight);
           else sc.scrollTop += top(comments,sc)-header.offsetHeight;
         }
+        const view=replyView();
+        placedReplies=(on || node.dataset.comments)?{view,top:view.scrollTop}:null;
         update();
       };
       // This saved state is the first nested discussion in D19-E217.
@@ -285,11 +383,21 @@ window.HimaOriginal = (() => {
         if (!reply) return;
         const view=split()?comments:sc;
         view.scrollTop+=top(reply,view)-(split()?12:header.offsetHeight+2);
-        node.saveReaderPosition();
+        // In an extra-tall window the panel can fit every reply. Keep
+        // the requested line even when the browser clamps the offset.
+        lastReplies={item:reply,offset:split()?12:2};
+        placedReplies={view,top:view.scrollTop};
         update();
       };
       const choose = e => {
         if (split()) markComments(comments.contains(e.target));
+      };
+      node.resetReplyAnchor=()=>{placedReplies=null;lastReplies=null;};
+      node.foldReplyPosition=()=>{
+        if(!split())return;
+        if(!lastReplies || placedReplies?.view!==comments || Math.abs(placedReplies.top-comments.scrollTop)>=1)
+          node.saveReaderPosition();
+        if(lastReplies?.item.isConnected)return {...lastReplies,view:comments};
       };
       for(const event of ['pointerdown','focusin','wheel'])
         sc.addEventListener(event,choose,{passive:true});
@@ -302,7 +410,10 @@ window.HimaOriginal = (() => {
         },160);
       },{passive:true});
     }
-    node.querySelector('[data-comments]').onclick = () => {
+    // Restoring a deep link has no preceding article scroll. User taps
+    // retain the normal transition and reduced-motion behavior.
+    node.openComments = (instant=false) => {
+      node.resetReplyAnchor?.();
       markComments(true);
       if (node.hasAttribute('data-split-reader')) {
         const replies = sc.querySelector('.o-comments');
@@ -317,11 +428,12 @@ window.HimaOriginal = (() => {
           (y * sc.clientWidth) / sc.getBoundingClientRect().width -
           (cover ? node.querySelector('header').offsetHeight : 0),
         behavior:
-          document.body.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion:reduce)').matches
+          instant || document.body.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion:reduce)').matches
             ? 'instant'
             : 'smooth',
       });
     };
+    node.querySelector('[data-comments]').onclick = () => node.openComments();
     node.querySelector('.replica-write').onclick = () => {
       let form = node.querySelector('.replica-comment-form');
       if (!form) {
@@ -350,7 +462,7 @@ window.HimaOriginal = (() => {
     return (
       '<div class="o-reader"><div class="o-cover">' +
       image('1721', '官方公告') +
-      '</div><div class="o-paper"><h1>官方公告</h1><p>鸿蒙智行最新公告，随时关注</p><span>共560篇内容</span>' +
+      '</div><div class="o-paper"><div class="o-topic-lead"><h1>官方公告</h1><p>鸿蒙智行最新公告，随时关注</p><span>共560篇内容</span></div><div class="o-bulletins">' +
       [
         ['2026年积分到期提醒', '官方资讯', '15.5w浏览'],
         ['【防诈骗指南第6期】我的车被“召回”了？', '安全小管家', '9.6w浏览'],
@@ -372,7 +484,7 @@ window.HimaOriginal = (() => {
           ),
         )
         .join('') +
-      '</div></div>'
+      '</div></div></div>'
     );
   }
   const vehicles = [
@@ -430,13 +542,15 @@ window.HimaOriginal = (() => {
         ? ''
         : '<button class="o-more" aria-label="查看购车权益"><svg viewBox="0 0 28 22" stroke="currentColor" stroke-width="1.5" fill="none"><path d="m4 5 10 6 10-6M4 11l10 6 10-6"/></svg></button>') +
       '</div></section>';
+    // Store the real pixel ratio with the asset. The inert pane can be
+    // scrolled to the end before this new image has decoded.
     const info =
       idx === 0
-        ? image('v8-benefits', '享界 V8 购车权益') + image('v8-editions', '享界 V8 车型版本')
+        ? image('v8-benefits', '享界 V8 购车权益', [1076,1530]) + image('v8-editions', '享界 V8 车型版本', [1076,1462])
         : idx === 3
-          ? image('m9-benefits', '问界 M9 购车权益')
+          ? image('m9-benefits', '问界 M9 购车权益', [1076,1999])
           : idx === 2
-            ? image('m8-benefits', '问界 新M8 车主权益')
+            ? image('m8-benefits', '问界 新M8 车主权益', [1176,1955])
             : '';
     const tools = [
       ['车型配置表', '查看详情', 'series'],
@@ -447,10 +561,11 @@ window.HimaOriginal = (() => {
     const detail =
       '<section class="o-details">' +
       info +
+      (info ? '<div class="o-links">' : '') +
       (idx === 0
         ? '<h3>享界购车指南</h3><div class="o-guides">' +
-          button('guide', image('guide1') + '享界购车权益、置换权益、基础通用权益') +
-          button('guide', image('guide2') + '最新全国新能源汽车补贴政策汇总') +
+          button('guide', image('guide1', '', [520,220]) + '享界购车权益、置换权益、基础通用权益') +
+          button('guide', image('guide2', '', [520,220]) + '最新全国新能源汽车补贴政策汇总') +
           '</div>'
         : '') +
       '<div class="o-tools">' +
@@ -463,7 +578,8 @@ window.HimaOriginal = (() => {
         )
         .join('') +
       '</div><h3>门店</h3>' +
-      button('stores', image('store', '华为门店')) +
+      button('stores', image('store', '华为门店', [1076,507])) +
+      (info ? '</div>' : '') +
       '</section>';
     return (
       '<div class="o-show">' +
@@ -682,6 +798,8 @@ window.HimaOriginal = (() => {
     const sc = node.querySelector('.j-flow');
     const head = node.querySelector('.replica-route-bar');
     const isShow = id === 'showroom' || id === 'legacy';
+    if ((sc.querySelector('.lesson-text') || id === 'manual') && !head.querySelector('[aria-label=分享]'))
+      head.insertAdjacentHTML('beforeend', share);
     if (
       !articles[id] &&
       !isShow &&
@@ -719,9 +837,13 @@ window.HimaOriginal = (() => {
       sc.onscroll = () =>
         node.classList.toggle(
           'o-overlay',
-          sc.scrollTop < sc.querySelector('.o-cover').offsetHeight - node.querySelector('header').offsetHeight,
+          getComputedStyle(sc.querySelector('.o-reader')).display !== 'grid' &&
+            sc.scrollTop < sc.querySelector('.o-cover').offsetHeight - node.querySelector('header').offsetHeight,
         );
       sc.onscroll();
+      node.syncBulletinHeader=sc.onscroll;
+      const watch=new ResizeObserver(()=>node.isConnected ? node.syncBulletinHeader() : watch.disconnect());
+      watch.observe(sc);
     }
     if (isShow) {
       const hero = sc.querySelector('.o-hero');
@@ -736,12 +858,17 @@ window.HimaOriginal = (() => {
       node.classList.add('o-full');
       node.classList.toggle('o-m9', id === 'legacy' || d.show === 3);
       node.classList.add('o-overlay');
-      sc.onscroll = () =>
-        node.classList.toggle(
-          'o-down',
-          !window.HimaLayout?.component('showroom', sc.clientWidth, sc.clientHeight).sticky &&
-            sc.scrollTop > hero.offsetHeight - node.querySelector('header').offsetHeight - 120,
-        );
+      const ctas=hero.querySelector('.o-ctas'),header=node.querySelector('header');
+      sc.onscroll=()=>{
+        const pinned=window.HimaLayout?.component('showroom',sc.clientWidth,sc.clientHeight).sticky;
+        const compact=node.closest('#frame[data-low=true]') && node.closest('[data-adaptive-viewport]');
+        // Compare painted edges. The shorter landscape hero no longer has
+        // the tall bottom band used to trigger the portrait title handoff.
+        const passed=compact ? ctas.getBoundingClientRect().bottom<=header.getBoundingClientRect().bottom :
+          sc.scrollTop>hero.offsetHeight-header.offsetHeight-120;
+        node.classList.toggle('o-down',!pinned && passed);
+      };
+      preserveReading(node,sc,sc.querySelector('.o-links'));
       sc.onscroll();
       const more = sc.querySelector('.o-more');
       if (more)

@@ -114,7 +114,7 @@ body.os7-preview {
   display: grid;
   grid-template-columns: clamp(255px, 21vw, 300px) minmax(0, 1fr) clamp(280px, 23vw, 338px);
 }
-#studio aside {
+#studio > aside {
   background: white;
   overflow: auto;
   scrollbar-width: thin;
@@ -126,7 +126,7 @@ body.os7-preview {
 .spec {
   border-left: 1px solid var(--line);
 }
-#studio aside section {
+#studio > aside section {
   padding: 19px 20px;
   border-bottom: 1px solid var(--line);
 }
@@ -388,8 +388,7 @@ body.os7-preview {
 }
 #columns,
 #tracks,
-#outline,
-#badge {
+#outline {
   position: absolute;
 }
 #columns {
@@ -411,16 +410,21 @@ body.os7-preview {
   box-shadow: inset 0 0 0 2px #006cff;
 }
 #badge {
-  font:
-    600 11px/18px -apple-system,
-    sans-serif;
+  flex:none;
+  font:600 11px/18px -apple-system, sans-serif;
+  font-variant-numeric:tabular-nums;
   background: #075cda;
   color: #fff;
   padding: 2px 7px;
   border-radius: 5px;
   white-space: nowrap;
 }
-#guides.pinned #badge {
+#imageOverlap {
+  position:absolute;
+  background:repeating-linear-gradient(45deg, #ef355212 0 5px,#b014419c 5px 6px);
+  box-shadow:inset 0 0 0 1px #bc184caa;
+}
+#badge[data-pinned] {
   background: #733fe3;
 }
 #guides.pinned #outline {
@@ -430,7 +434,7 @@ body.os7-preview {
   #studio {
     grid-template-columns: 225px minmax(0, 1fr) 250px;
   }
-  #studio aside section {
+  #studio > aside section {
     padding: 14px;
   }
 }
@@ -468,7 +472,7 @@ body.os7-preview {
     display: flex;
     flex-direction: column;
   }
-  #studio aside {
+  #studio > aside {
     overflow: visible;
   }
   .tools {
@@ -524,17 +528,24 @@ body.os7-preview {
   border-color: #70a4ff;
   background: #f0f6ff;
 }
-#tracks i {
-  text-align: center;
-  color: #00604e;
-  overflow: hidden;
-  font:
-    600 11px/18px ui-monospace,
-    monospace;
-  text-shadow:
-    0 0 2px white,
-    0 0 4px white;
+#columns i[data-covered] {
+  background:#2469ff17;
+  box-shadow:inset 0 3px #1564ef;
 }
+#tracks i[data-active] {
+  background:#02a98918;
+  box-shadow:inset 0 0 0 1.5px #00866caa;
+}
+#rowDiagram:not([hidden]) {
+  display:grid;
+  gap:3px;
+  margin:9px 0 6px;
+  text-align:center;
+  font:600 10px/21px ui-monospace,monospace;
+  font-variant-numeric:tabular-nums;
+}
+#rowDiagram span {min-width:0;overflow:hidden;background:#d7f4eb;color:#16624e;border-radius:4px}
+#rowDiagram span[data-active=true] {background:#087d68;color:white}
 #studio .pager:has(#previousButton:disabled):has(#nextButton:disabled) {
   display: none;
 }
@@ -554,6 +565,14 @@ body.os7-preview {
 #tracks {
   inset: 0;
 }
+#measuredPanes:not([hidden]) {
+  display:grid;gap:3px;margin:10px 0 8px;
+  font:600 10px/24px ui-monospace,monospace;text-align:center;
+  letter-spacing:-.35px;font-variant-numeric:tabular-nums;
+}
+#measuredPanes span {min-width:0;color:#556681;background:#e6ebf3;border-radius:5px}
+#measuredPanes span[data-active=true] {color:#fff;background:#1664df}
+#measuredPanes:has(span:nth-child(5)) {font-size:9px;gap:2px}
 #measurement .pair {
   line-height: 1.4;
   margin-top: 6px;
@@ -662,14 +681,14 @@ body.os7-preview {
 #jump button{padding:6px clamp(8px,1.25vw,21px);border:none;border-radius:10px;font-weight:550;color:#56647a}
 #jump button[aria-pressed=true]{background:#155ce8;color:white;box-shadow:0 2px 5px #155ce822}
 #stageNote {font-size:11px;color:#526680}
-#studio aside {background:#f6f8fb;padding:12px}
-#studio aside section {background:white;border:1px solid #e4eaf2;border-radius:15px;padding:16px;margin-bottom:12px}
+#studio > aside {background:#f6f8fb;padding:12px}
+#studio > aside section {background:white;border:1px solid #e4eaf2;border-radius:15px;padding:16px;margin-bottom:12px}
 #studio .ui h2 {font-size:14px;font-weight:650}
-#studio aside .profile-ref {border:0;background:#f2f6fc}
+#studio > aside .profile-ref {border:0;background:#f2f6fc}
 #studio #observed {color:#11644f;background:#e6f6f1;padding:9px;border-radius:8px;font-size:12px}
 #studio #official {color:#395571}
 #measurement #implementation h3{margin-top:13px}
 #evidence{display:flex;gap:4px 10px;flex-wrap:wrap}
 #studio .spec #measurement {background:white;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 0}
-@media(max-width:1000px){#studio aside{padding:6px}#studio aside section{padding:10px}#jump button{padding-inline:7px}}
-@media(max-width:800px){#studio aside{padding:0}#studio .tools section:first-child{margin:0}#canvas{grid-template-rows:36px minmax(0,1fr) 66px}#jump button{padding:4px 10px}}
+@media(max-width:1000px){#studio > aside{padding:6px}#studio > aside section{padding:10px}#jump button{padding-inline:7px}}
+@media(max-width:800px){#studio > aside{padding:0}#studio .tools section:first-child{margin:0}#canvas{grid-template-rows:36px minmax(0,1fr) 66px}#jump button{padding:4px 10px}}

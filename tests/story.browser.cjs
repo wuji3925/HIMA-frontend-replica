@@ -53,7 +53,8 @@ fs.mkdirSync(out,{recursive:true});
     await story.locator('textarea').fill('这段评论只留作本地草稿');
     await story.locator('.replica-comment-form [type=submit]').click();
     await shot('phone');
-    await p.click('#foldToggle'); await check(false); // XT middle panel
+    await p.click('#foldToggle'); await check(true); // XT middle panel
+    await shot('middle');
     await p.click('#foldToggle'); await check(true);
     await shot('dual');
     await p.click('#rawView');await check(false);
@@ -64,6 +65,8 @@ fs.mkdirSync(out,{recursive:true});
     await shot('ios');
     await p.click('#platforms [data-os=android]');
     await p.selectOption('#device','fold7');
+    await check(true);
+    await p.click('#poses [data-pose="1"]'); // switch to the narrow Android cover
     await check(false);
     assert.equal(await story.locator('.o-reply [data-like]').first().getAttribute('aria-pressed'),'true');
     await story.locator('.replica-write').click();
@@ -86,6 +89,38 @@ fs.mkdirSync(out,{recursive:true});
     await p.locator('.d19-open:visible').first().click();
     await story.locator('.o-footer [data-comments]').click();
     await story.locator('.o-reply').first().waitFor();
+    // When the rotated triple screen can display the entire discussion, the
+    // browser may clamp scrollTop to zero. It must not replace a saved anchor.
+    for(const [sample,state,selector] of [
+      ['storage','discussion','.o-reply>div>small'],['comments','comments','.o-reply']
+    ]) {
+      await p.goto(root+'os7.html?os=harmony&model=xt&pose=2&page=discover&sample='+sample+'&stateId='+state+'&motion=reduce');
+      await p.waitForFunction(state=>window.HimaBench?.snapshot()?.record.stateId===state,state);
+      await p.waitForTimeout(250);
+      const samples=await p.evaluate(async selector=>{
+        const nodes=document.querySelector('.journey:not([hidden])'), q=s=>nodes.querySelector(s);
+        const tick=()=>new Promise(requestAnimationFrame);
+        const turn=async(model,pose,width,height,os='harmony')=>{
+          Object.assign(BenchHost.cfg,{os,model,pose,basis:'engineering'});
+          BenchHost.selectProfile(true,{width,height});
+          await tick();await tick();
+          const view=q('.j-flow'), r=view.getBoundingClientRect(), head=q('header').getBoundingClientRect();
+          return {top:(q(selector).getBoundingClientRect().top-head.bottom)*view.clientWidth/r.width,
+            split:nodes.hasAttribute('data-split-reader'),scroll:view.scrollTop,
+            free:q('.o-comments').scrollHeight-q('.o-comments').clientHeight};
+        };
+        const start=await turn('xt',2,776,350);
+        const expanded=await turn('xt',0,776,1107);
+        const fold=await turn('fold7',1,840,360,'android');
+        const tablet=await turn('duo',0,669,951,'ios');
+        const end=await turn('xt',2,776,350);
+        return {start,expanded,fold,tablet,end};
+      },selector);
+      assert(samples.expanded.split && samples.expanded.free<90,JSON.stringify(samples));
+      for(const pos of [samples.start,samples.fold,samples.end])
+        assert(!pos.split && Math.abs(pos.top-samples.start.top)<2 && Math.abs(pos.top)<5,JSON.stringify(samples));
+      assert(Math.abs(samples.start.scroll-samples.end.scroll)<=1,JSON.stringify(samples));
+    }
     assert.deepEqual(errors,[]);
     console.log(engine,'D19 article, replies, raw+target, fold, draft, reload, legacy link and original PASS');
   } catch(e) {

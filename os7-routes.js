@@ -48,6 +48,7 @@
     const parent=stack.at(-1)?.node;
     if(parent?.dataset.journey)parent.classList.add('j-resumed')
     refresh();
+    parent?.restoreOrder?.();
     if(focus?.isConnected)focus.focus({preventScroll:true});
   }
   window.addEventListener('popstate',event=>{const depth=event.state?.himaDepth||0;if(depth!==stack.length)popTo(depth);});
@@ -193,7 +194,7 @@
   function article(card){
     if(card.dataset.articleId===HimaMedia.article.id)return Journeys.open('arrow');
     if(card.dataset.articleId==='notice')return Journeys.open('noticeDetail');
-    const excerpt={title:card.querySelector('.feed-body>p').textContent,user:card.querySelector('.feed-meta>span')?.childNodes[1]?.textContent || '',photo:card.querySelector('img').getAttribute('src')};
+    const excerpt={title:card.querySelector('.feed-body>p').textContent,user:card.querySelector('.feed-author')?.textContent || '',photo:card.querySelector('img').getAttribute('src')};
     return Journeys.open('excerpt',{excerpt});
   }
   function openMore(parent,item,trigger){

@@ -419,9 +419,9 @@ window.HimaIntegration = (() => {
       target.querySelector('button:last-child span').textContent = '查看充电服务说明';
     }
     if (id === 'points') {
-      const points = node.querySelector('.j-card h3');
-      points.textContent = a.data.points + ' 积分';
-      const banner = node.querySelector('.j-body img');
+      const points = node.querySelector('.cp-credit b');
+      points.textContent = a.data.points;
+      const banner = node.querySelector('.cp-credit img');
       banner.setAttribute('role', 'button');
       banner.tabIndex = 0;
       banner.onclick = () => a.openPoints();
@@ -487,7 +487,7 @@ window.HimaIntegration = (() => {
       return true;
     }
     if (id === 'planCar' && action === 'validatePlan' && !a.controlError()) {
-      const items = [...node.querySelectorAll('label.j-row input:checked')].map((e) => e.ariaLabel);
+      const items = [...node.querySelectorAll('label.j-row:not(.plan-weekday) input:checked')].map((e) => e.ariaLabel);
       const time = node.querySelector('[type=time]').value;
       if (!time || !items.length) return false;
       const name = node.querySelector('[aria-label=计划名称]').value.trim() || '备车计划';
@@ -524,7 +524,11 @@ window.HimaIntegration = (() => {
       a.openPublish();
       return true;
     }
-    if (id === 'install' && action === 'stop') {
+    if (id === 'myPosts' && action === 'createPost') {
+      a.openPublish();
+      return true;
+    }
+    if (['home','install'].includes(id) && action === 'stop' && b.matches('.j-primary')) {
       HimaRoutes.product(HimaMedia.byId('charger'));
       return true;
     }

@@ -124,9 +124,19 @@ async function check(p, params) {
           if (car && new Set([...car.children].filter(e=>!e.hidden).map((e) => e.offsetTop)).size !== 1) result.add('controls-wrap');
           for (const grid of host.querySelectorAll('.shop-section .products'))
             if (columns(grid) > grid.children.length || columns(grid) < 2) result.add('goods-columns');
-          const panes = host.querySelectorAll('.pane');
-          if (panes.length === 2 && panes[1].getBoundingClientRect().left < panes[0].getBoundingClientRect().right)
-            result.add('pane-overlap');
+          // The profile groups stack vertically. On Service both .pane
+          // wrappers use display:contents, so compare their visible children.
+          // Horizontal overlap alone does not mean two surfaces intersect.
+          const rects=[...host.querySelectorAll('.pane')].flatMap(node=>
+            getComputedStyle(node).display==='contents'?[...node.children]:[node]
+          ).map(node=>node.getBoundingClientRect()).filter(r=>r.width && r.height);
+          for(const [i,a] of rects.entries()){
+            for(const b of rects.slice(i+1)){
+              if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>.5 &&
+                 Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>.5)
+                result.add('pane-overlap');
+            }
+          }
         }
         const img = host.querySelector('.device-campaign-hero')?.getBoundingClientRect(),
           action = host.querySelector('.collection-actions')?.getBoundingClientRect();
