@@ -12,18 +12,18 @@
 
 ## 按操作回放
 
-[播放约 79 秒的验收台网页录屏](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4)。浏览器录制为 1536 × 1000、25 帧每秒，蓝点表示鼠标位置，保留拖动、停顿、图片载入和换页时间。设备外观和翻转由验收台模拟。视频没有插帧，无法据此判断原生 App 的帧率。若播放器不支持章节，用下面的时间定位。
+[播放约 80 秒的验收台网页录屏](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4)。浏览器录制为 1536 × 1000、25 帧每秒，蓝点表示鼠标位置，保留拖动、停顿、图片载入和换页时间。设备外观和翻转由验收台模拟。视频没有插帧，无法据此判断原生 App 的帧率。若播放器不支持章节，用下面的时间定位。
 
 | 回放 | 建议看哪里 |
 |---|---|
 | [00:00 · 服务](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=0) | 从单屏翻到双屏，固定门店横幅，继续展开第三屏。对照两端图框 |
-| [00:10 · 爱车](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=9.8) | 逐段折回，保持同一车型，观察车身比例、车控与底栏 |
-| [00:16 · iOS](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=16.5) · [00:20 · Fold7](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=20.5) · [00:25 · TriFold](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=24.7) | 比较导航与内容区。观察向内折叠的两侧在回程中的次序 |
-| [00:31 · 配图](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=31.3) | 用一张母图试排三类组件，框选主体，单独处理会裁掉主体的位置 |
-| [00:44 · 智选购车](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=43.8) | 右栏滑到门店后展开再折回。留意中间行程和门店的位置 |
-| [00:52 · 改前改后](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=52.1) | 拖分隔线，查看同一页的窗口、栅格和图片尺寸 |
-| [01:03 · 逐页检查](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=63.3) | 从七页示例进入全量总览，按名称查找，带标注打开同一状态 |
-| [01:13 · M6 预约](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=72.8) | 展开和折回后仍是 M6，不创建真实预约 |
+| [00:10 · 爱车](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=10.0) | 逐段折回，保持同一车型，观察车身比例、车控与底栏 |
+| [00:17 · iOS](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=16.8) · [00:21 · Fold7](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=20.8) · [00:25 · TriFold](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=25.0) | 比较导航与内容区。观察向内折叠的两侧在回程中的次序 |
+| [00:32 · 配图](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=31.6) | 用一张母图试排三类组件，框选主体，单独处理会裁掉主体的位置 |
+| [00:44 · 智选购车](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=44.0) | 右栏滑到门店后展开再折回。留意中间行程和门店的位置 |
+| [00:52 · 改前改后](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=52.2) | 拖分隔线，查看同一页的窗口、栅格和图片尺寸 |
+| [01:03 · 逐页检查](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=63.4) | 从七页示例进入全量总览，按名称查找，带标注打开同一状态 |
+| [01:13 · M6 预约](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=72.9) | 展开和折回后仍是 M6，不创建真实预约 |
 
 ## 先看双屏与三屏
 
@@ -63,6 +63,16 @@
 | ![65% 时两个外侧同时张开](./docs/tri-65-before.jpg) | ![65% 时右面已经展平，左面继续展开](./docs/fold/after/motion/chromium/tri-service-65.jpg) |
 
 [三星操作说明](https://www.samsung.com/us/support/answer/ANS10010261/)给出合拢顺序。网页按相反次序展开，两面沿原路径返回。换边位置 52% 和自动完整开合单程 690 ms 是项目演示值。测试在 25%、52%、76% 反向取同一位置，核对左右两面角度、应用状态、松手前后的网址。原生耗时和应用画面在实际铰链角度下的切换仍待录屏核实。
+
+### 更多服务会不会压住门店卡
+
+| 复查时 · Mate XT 行程 69% | 修正后 · 同一行程 |
+|---|---|
+| ![门店卡增高，更多服务仍停在原高度](./docs/service-turn-before.jpg) | ![更多服务与维保标题一起让开门店卡](./docs/service-turn-after.jpg) |
+
+[从双屏开始拖动](https://wuji3925.github.io/HIMA-frontend-replica/os7.html?page=service&os=harmony&model=xt&pose=1&vehicle=max&motion=full&inspect=true)，观察门店卡右下角。上图为 WebKit 网页截图。以内容区为起点，门店卡下沿在 435，标题框上沿从 421 调至 444，原先重叠 14，现留出 9 个预览单位。两组标题随上方卡片同步下移，等右栏让开门店再向上升起。折回时走原路。
+
+Chromium 按三种车型数据、常规浅色与深色大字两组设置、每组 101 个指针位置复查这段行程。标题和卡片边界相交的采样从 112 / 606 降至 0 / 606。端点附近会吸附，同组对应 99 个不同的滑杆值。两个浏览器的回归都检查四个标题和四块内容的边界。这里的间距是本项目网页测量值。
 
 ### 右栏移出时，圆图标会不会变扁
 

@@ -6,7 +6,7 @@
 
 ## 2026-12-21 三折叠逐页复核
 
-[79 秒操作回放](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4) · [直接看智选购车展开与折回](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=43.8) · [分段说明与修订证据](./FOLD_REVIEW.md#按操作回放)
+[80 秒操作回放](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4) · [直接看智选购车展开与折回](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold-tour.mp4#t=44.0) · [分段说明与修订证据](./FOLD_REVIEW.md#按操作回放)
 
 [259 个状态 × 25 档窗口](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold/contact/ledger.html#service-0&scope=triple&grid=1) · [七页改前改后与车型对照](https://wuji3925.github.io/HIMA-frontend-replica/docs/fold/contact/index.html#car-0&scope=triple)
 

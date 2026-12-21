@@ -193,6 +193,16 @@ const root=process.env.ROOT||'http://127.0.0.1:4174/';
           }
           const areas=[main,right,next,bottom];
           if(car)areas.push(get('.climate'),get('.info-stack'));
+          else {
+            // The tools heading can brush the growing store even when
+            // the two cards are perfectly disjoint.
+            const titles=['.primary-pane > :first-child','.secondary-pane > :first-child',
+              '.primary-pane > :nth-child(3)','.secondary-pane > :nth-child(3)'].map(get);
+            areas.push(...titles);
+            const toolsTitle=titles[3];
+            if(toolsTitle.x<right.r && toolsTitle.y-right.b<4)
+              issues.push(['store to tools heading gap',right,toolsTitle]);
+          }
           for(const [i,a] of areas.entries()){
             for(const b of areas.slice(i+1))disjoint(a,b,'cards '+i);
             within(a,bounds,'inside '+i);

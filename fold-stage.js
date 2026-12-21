@@ -252,6 +252,13 @@
             card.style.left=px(x);
             const free=mix(a[0]+a[2],b[0]+b[2],t)-x;
             card.style.width=px(Math.min(free,mix(a[2],b[2],t)));
+            if(first.service) {
+              // While the store grows, keep both halves of the second row
+              // aligned. Lift the title and its grid only after clearing it.
+              const peer=last.boxes[card===tools?'.maintenance':'.primary-pane > :nth-child(3)'];
+              card.style.top=px(mix(mix(a[1],peer[1],t),b[1],rise));
+              card.style.height=px(mix(mix(a[3],peer[3],t),b[3],rise));
+            }
           }else if(kind==='extend'){
             // Both edges follow the neighbouring rows. Waiting for the CTA
             // to clear the progress bar here would push the lower edge
