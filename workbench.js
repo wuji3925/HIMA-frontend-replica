@@ -250,9 +250,9 @@
     const observer=new ResizeObserver(()=>packFeed());
     for (const card of frame.querySelectorAll('.feed-card,.topics-card,.d19-lead')) observer.observe(card);
   }
-  function refresh() {
+  function refresh(options) {
     read();
-    render(renderConfig());
+    render(renderConfig(), options?.savedReader);
   }
   // Paint the same logical geometry into the live window and both copies
   // used during the second hinge turn. Do not mutate the workbench here.
@@ -326,13 +326,13 @@
   function readingSurface() {
     return window.HimaBusiness?.scroller() || screen.querySelector('.replica-route:not([hidden]) .replica-route-scroll') || activeScroller();
   }
-  function render(cfg) {
+  function render(cfg, savedReader) {
     const was = readingSurface(), pos = was?.scrollTop;
     const rail = screen.querySelector('.car-page:not([hidden]) .control-rail');
     const travel = rail ? rail.scrollWidth-rail.clientWidth : 0;
     const progress = travel>1 ? rail.scrollLeft/travel : 0;
     const article = was?.closest('.journey:not([hidden])');
-    article?.saveReaderPosition?.();
+    if (article !== savedReader) article?.saveReaderPosition?.();
     article?.rememberBackdrop?.();
     const gallery = screen.querySelector('.rx-route:not([hidden]) .rx-gallery,.replica-route:not([hidden]) .replica-gallery');
     const slide = gallery?.clientWidth ? Math.round(gallery.scrollLeft/gallery.clientWidth) : 0;

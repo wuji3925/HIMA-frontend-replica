@@ -1138,14 +1138,16 @@ window.HimaBench = (() => {
     ready = true;
     $('pageQuery').oninput = tree;
     $('ledgerSave').onclick = () => download('HIMA-pages.json', ledger);
-    $('rawView').onclick = () => {
-      toggleOriginal(true);
-      BenchHost.refresh();
-    };
-    $('targetView').onclick = () => {
-      toggleOriginal(false);
-      BenchHost.refresh();
-    };
+    function changeView(on) {
+      // The style swap itself can clamp the scroll offset or remove a
+      // scroll pane. Measure the visible line before taking off the styles.
+      const reader=BenchHost.readingSurface()?.closest('.journey:not([hidden])');
+      reader?.saveReaderPosition?.();
+      toggleOriginal(on);
+      BenchHost.refresh({savedReader:reader});
+    }
+    $('rawView').onclick = () => changeView(true);
+    $('targetView').onclick = () => changeView(false);
     $('lockState').onclick = () => {
       locked ? unlock() : lock();
       BenchHost.refresh();

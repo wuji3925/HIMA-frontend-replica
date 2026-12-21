@@ -374,6 +374,17 @@ window.HimaOriginal = (() => {
         placedReplies=(on || node.dataset.comments)?{view,top:view.scrollTop}:null;
         update();
       };
+      // E1726 begins on the first reply. Store that logical position,
+      // not the fractional pixel left after scrolling the opening width.
+      node.openFirstReply = () => {
+        const item=comments.querySelector('.o-reply');
+        if(!item)return;
+        const view=replyView();
+        lastReplies={item,offset:0};
+        restore(view,lastReplies,split()?0:header.offsetHeight);
+        placedReplies={view,top:view.scrollTop};
+        update();
+      };
       // This saved state is the first nested discussion in D19-E217.
       // Tapping the footer still starts at the comment heading.
       node.openCapturedDiscussion = () => {
@@ -415,6 +426,7 @@ window.HimaOriginal = (() => {
     node.openComments = (instant=false) => {
       node.resetReplyAnchor?.();
       markComments(true);
+      if(instant && node.dataset.journey==='noticeDetail')return node.openFirstReply();
       if (node.hasAttribute('data-split-reader')) {
         const replies = sc.querySelector('.o-comments');
         replies.scrollTop=0;

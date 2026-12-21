@@ -234,6 +234,7 @@ for ENGINE in chromium webkit; do
     node "tests/$suite.browser.cjs"
   done
   EVERY=1 node tests/artwork-catalog.browser.cjs
+  node tests/reader-switch.browser.cjs
   HINGE_SWEEP=1 node tests/hinge-continuity.browser.cjs
   HINGE_SWEEP=1 node tests/showroom-fold.browser.cjs
   HINGE_SWEEP=1 node tests/account-fold.browser.cjs
@@ -289,6 +290,7 @@ for ENGINE in chromium webkit; do
   ENGINE="$ENGINE" node tests/contact-view.browser.cjs
   ENGINE="$ENGINE" node tests/posture-view.browser.cjs
   ENGINE="$ENGINE" node tests/fold-examples.browser.cjs
+  ENGINE="$ENGINE" node tests/film-network.browser.cjs
   CATALOG_ROUTES=1 ARCHIVE="$OUT" ENGINE="$ENGINE" node tests/fold-catalog.browser.cjs
 done
 ```

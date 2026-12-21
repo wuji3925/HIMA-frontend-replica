@@ -766,6 +766,12 @@
 /* D19-E214..218 and E1723..1726: preserve the same reading margins as .o-paper. */
 #screen .o-reader:has(> .o-comments) .o-paper {padding-bottom:0}
 #screen .o-reader > .o-comments {padding:44px 4.252% 32px}
+/* E1726 · source 1176, first avatar y=310, next y=700.
+   310/3 ≈ 98 header + 5 inset. Leave 11 below each divider. */
+#screen [data-journey=noticeDetail] .o-reply {
+  margin-top:11px;padding-top:5px;min-height:119px;
+}
+#screen [data-journey=noticeDetail][data-split-reader] .o-comments {scroll-padding-top:5px}
 
 /* D19-E1, E1000–1004. The extended-range vehicle has a second, independent meter. */
 #screen [data-powertrain=erev] .range {position:relative}

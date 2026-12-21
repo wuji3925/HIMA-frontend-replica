@@ -111,7 +111,13 @@ html[data-samples] #grid .stage{height:clamp(272px,46vh,636px)}
 #motionTools #play{flex:none;min-width:83px}
 #filmstrip{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
 #filmstrip button{font-size:11px;color:#61748b;line-height:1.2;white-space:nowrap;border:2px solid transparent;flex:0 0 78px;background:#f2f5fa;padding:5px}
-#filmstrip img{width:100%;vertical-align:middle;display:block;margin-bottom:5px}
+#filmstrip canvas{width:100%;aspect-ratio:898/736;object-fit:contain;vertical-align:middle;display:block;margin-bottom:5px}
+#filmstrip [data-failed] canvas{background:#f3d7cd}
+#film .stage{position:relative}
+#filmFrames{display:contents}
+#frameStatus{position:absolute;bottom:12px;display:flex;align-items:center;gap:10px;
+ max-width:calc(100% - 20px);border-radius:12px;padding:7px 12px;font-size:13px;color:white;background:#182636eb}
+#frameStatus button{color:#163663;font-size:13px;min-height:32px;padding:5px 12px;white-space:nowrap}
 #filmstrip button[aria-current=true]{border-color:var(--accent);color:var(--accent)}
 #seek{flex:1;min-width:145px;accent-color:#1264eb;padding:0}#frameName{min-width:105px;text-align:right}
 #film .stage{height:clamp(300px,52vh,650px)}#film .stage img{object-fit:contain;display:block;max-width:100%;max-height:100%;height:100%;cursor:zoom-in}
@@ -308,7 +314,8 @@ figcaption .exports{gap:4px 9px}
   </div>
 </div>
 <div id="grid" aria-describedby="hint"></div>
-<section id="film" hidden><figure><div class="stage"><img id="still" alt="当前翻转帧"></div></figure><div id="filmstrip"></div></section>
+<section id="film" hidden><figure><div class="stage"><div id="filmFrames"></div>
+<div id="frameStatus" hidden><span id="frameHint" role="status"></span><button id="retryFrame" hidden>重试</button></div></div></figure><div id="filmstrip"></div></section>
 <section id="plans" aria-label="各档窗口的布局策略" hidden>
   <div class="plan-head"><h2>本页布局</h2>
     <span>HIMA 项目策略</span><span>系统避让与工具区</span><span>内容栅格</span>
@@ -497,6 +504,21 @@ function tagLine() {
   const title=$('title');title.textContent=current.title;
   title.append(node('small',car?current.state+' · '+carName(selectedCar):current.state));
   $('entry').replaceChildren(node('span',current.observation,'tag'+(missing(current)?' pending':'')),node('span',current.entry),node('small',current.evidence||'证据待补'));
+}
+// A single failed network request must not leave a blank slot. Give the
+// same file one fresh request on HTTP. An offline kit never goes online.
+function loadPhoto(img,src,failed){
+  let retried=false;
+  img.onerror=()=>{
+    if(!img.isConnected)return;
+    if(!retried && /^https?:$/.test(location.protocol)){
+      retried=true;
+      const url=new URL(src,location.href);
+      url.searchParams.set('retry','1');
+      img.src=url.href;
+    } else failed();
+  };
+  img.src=src;
 }
 function zoom(src,title) {
   $('large').src=src;$('large').alt=title;$('caption').textContent=title;
@@ -756,13 +778,13 @@ function tile({title,c,src,run,description,suffix,empty,compare}) {
     box.append(pic);watcher.observe(box);
     function layer(where,path,label,container){
       const im=node('img');im.alt=short(current)+' · '+label;
-      if(!compare){pic.title='放大 '+im.alt;pic.onclick=()=>zoom(path,im.alt);}
+      if(!compare){pic.title='放大 '+im.alt;pic.onclick=()=>zoom(im.currentSrc||path,im.alt);}
       im.onload=()=>{
         if(!width){p.w=im.naturalWidth;p.h=im.naturalHeight;dims.textContent=p.w+' × '+p.h+' px';}
         fit();
       };
-      im.onerror=()=>box.replaceChildren(node('div',data.pack?'未找到同目录下的截图，请完整解压后打开。':data.examples?'截图加载失败，请刷新重试。':'本机未找到该截图。请在原始资料目录中重新生成对照册。','noimage'));
-      container.append(im);im.src=path;
+      const failed=()=>box.replaceChildren(node('div',data.pack?'未找到同目录下的截图，请完整解压后打开。':data.examples?'截图加载失败，请刷新重试。':'本机未找到该截图。请在原始资料目录中重新生成对照册。','noimage'));
+      container.append(im);loadPhoto(im,path,failed);
       if(c && where!=='before' && $('layoutMarks').checked)
         paintGrid(container,data.metrics[current.stats[where][c.id][4]]);
       if(!c||!$('marks').checked)return;
@@ -861,10 +883,53 @@ function stepName(step) {
   return step+'%';
 }
 function frameSrc(f){return garagePath()+'after/motion/'+$('engine').value+'/'+f[4]+'.jpg';}
+const previewAt=i=>$('filmFrames').children[i];
+const ready=img=>img?.complete && img.naturalWidth>0;
+function filmStatus(i,failed=false){
+  const box=$('frameStatus');
+  box.hidden=i==null;
+  if(i==null)return;
+  $('frameHint').textContent='第 '+(i+1)+' 帧'+(failed?'未能载入':'载入中…');
+  $('retryFrame').hidden=!failed;
+  $('retryFrame').onclick=()=>{
+    stop();
+    requestFrame(i,previewAt(i),true);
+    frameAt(i);
+  };
+}
+function paintFrame(i){
+  const img=previewAt(i);
+  // Reuse the exact loaded image. Requesting its URL again for the
+  // stage can produce a second network failure with caching disabled.
+  const previous=$('still');
+  if(previous!==img){
+    if(previous){previous.hidden=true;previous.removeAttribute('id');}
+    img.id='still';
+    img.hidden=false;
+  }
+  img.style.visibility=ready(img)?'':'hidden';
+  filmStatus(ready(img)?null:i,img.hasAttribute('data-failed'));
+}
+function requestFrame(i,img,manual=false){
+  const button=$('filmstrip').children[i],thumb=button.querySelector('canvas');
+  delete button.dataset.failed;
+  delete img.dataset.failed;
+  const refresh=()=>{if(mode==='motion'&&index===i&&img===previewAt(i))paintFrame(i);};
+  img.onload=()=>{
+    if(img!==previewAt(i))return;
+    thumb.getContext('2d').drawImage(img,0,0,thumb.width,thumb.height);
+    refresh();
+  };
+  const path=frameSrc(frames[i]);
+  loadPhoto(img,manual && /^https?:$/.test(location.protocol)?path+'?reload='+Date.now():path,()=>{
+    button.dataset.failed=img.dataset.failed='';
+    refresh();
+  });
+}
 function frameAt(i) {
   index=Math.min(frames.length-1,Math.max(0,Number(i)));
   const f=frames[index];
-  $('seek').value=index;$('still').src=frameSrc(f);
+  $('seek').value=index;paintFrame(index);
   $('seek').setAttribute('aria-valuetext','第 '+(index+1)+' 帧，'+stepName(f[0]));
   for(const button of $('moments').children)button.setAttribute('aria-pressed',String(+button.dataset.frame===index));
   $('frameName').textContent=(index+1)+' / '+frames.length+' · '+stepName(f[0]);
@@ -887,12 +952,30 @@ function frameAt(i) {
     }
   }
 }
-function stop(){if(timer)remember();clearInterval(timer);timer=null;$('play').textContent='播放分镜';}
+function stop(){
+  if(timer)remember();
+  clearInterval(timer);timer=null;$('play').textContent='播放分镜';
+  if(ready(previewAt(index)))filmStatus(null);
+}
 function play(){
   if(timer){stop();return;}
   if(index===frames.length-1)frameAt(0);
   $('play').textContent='暂停';
-  timer=setInterval(()=>{if(index>=frames.length-1)stop();else frameAt(index+1);},280);
+  timer=setInterval(()=>{
+    // Hold the last painted frame and its label until the next one is ready.
+    // Do not skip the dual-screen detent on a slow connection.
+    for(const n of [index,index+1]){
+      const img=previewAt(n);
+      if(!img){stop();return;}
+      if(!ready(img)){
+        const failed=img.hasAttribute('data-failed');
+        if(failed)stop();
+        filmStatus(n,failed);
+        return;
+      }
+    }
+    frameAt(index+1);
+  },280);
 }
 function motion(start=0){
   const group=filmsFor();
@@ -909,15 +992,19 @@ function motion(start=0){
     b.onclick=()=>{stop();frameAt(i)};
     return [b];
   }));
-  const strip=$('filmstrip');strip.replaceChildren();
+  const strip=$('filmstrip');strip.replaceChildren();$('filmFrames').replaceChildren();
   for(const [i,f] of frames.entries()){
-    const b=node('button',stepName(f[0])), preview=node('img');preview.alt='';preview.decoding='async';preview.src=frameSrc(f);
-    b.prepend(preview);b.onclick=()=>{stop();frameAt(i)};strip.append(b);
+    const b=node('button',stepName(f[0])), preview=node('img');preview.alt='';preview.decoding='async';
+    if(i===start)preview.fetchPriority='high';
+    const thumb=node('canvas');thumb.width=156;thumb.height=128;thumb.setAttribute('aria-hidden','true');
+    preview.hidden=true;preview.alt='当前翻转帧 · '+stepName(f[0]);
+    $('filmFrames').append(preview);
+    b.prepend(thumb);b.onclick=()=>{stop();frameAt(i)};strip.append(b);requestFrame(i,preview);
   }
   const context={car:current===garage&&carKeys.length?(
     selectedCar==='ultra'?'M8 Ultra 离线样本仅有地平线，依据 D19-E621。':carName(selectedCar)+' 与静态图使用同一辆车。'):'',models:'本段打开新 M7 车型面板并拉到全屏。',drive:'保留试驾车辆与来店信息。'};
   const sequence=model==='tri'?'向内合拢先左后右，展开时反向。52% 只是网页动画换边的时刻，应用仅有内外屏两档。':'';
-  $('note').textContent=(context[$('scene').value]||'')+sequence+'拖动铰链滑杆采集的网页分镜，百分比为滑杆行程。换机型会保留展开或回折方向，就近匹配行程。点击操作链接会打开最近停点。固定间隔播放供检查构图和衔接，实际速度请在验收台体验。';
+  $('note').textContent=(context[$('scene').value]||'')+sequence+'拖动铰链滑杆采集的网页分镜，百分比为滑杆行程。换机型会保留展开或回折方向，就近匹配行程。点击操作链接会打开最近停点。逐帧检查构图和衔接，慢网会留在上一帧等候。实际速度请在验收台体验。';
   frameAt(start);
 }
 function remember(){
@@ -1038,7 +1125,7 @@ $('wipe').onchange=$('run').onchange=$('layoutMarks').onchange=$('marks').onchan
 $('engine').onchange=()=>render(index);
 $('scene').onchange=e=>activate(lookup(filmsFor()[e.target.value].xt[0][3]));
 $('play').onclick=play;$('seek').oninput=e=>{stop();frameAt(e.target.value)};
-$('still').onclick=()=>{stop();zoom($('still').src,short(current)+' · '+$('frameName').textContent)};
+$('filmFrames').onclick=()=>{if(!ready(previewAt(index)))return;stop();zoom($('still').src,short(current)+' · '+$('frameName').textContent)};
 $('close').onclick=()=>$('zoom').close();
 $('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()};
 $('size').onclick=$('large').onclick=()=>{$('size').textContent=$('large').classList.toggle('zoom')?'适应窗口':'原始像素';};

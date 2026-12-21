@@ -671,9 +671,16 @@
       '.o-by button,.o-by,.o-reply,.o-comments,.o-empty',
       '评论列表与空态',
       'list',
-      '头像 42，间隔 9，右列包含昵称、车标、点赞、正文和时间属地。分隔线从右列开始。',
-      '评论与主文同一滚动面，空态独立',
-      '公告显示采集到的五条评论，R7 显示没有评论，未采集内容单列说明',
+      el => {
+        if (el.closest('.o-empty')) return '保留采集到的空态，未采集内容单列说明。';
+        const route=el.closest('[data-journey]');
+        const flow=route?.hasAttribute('data-split-reader') ? '评论在右栏独立滚动。' : '评论随正文滚动。';
+        const rows=route?.dataset.journey==='noticeDetail' ?
+          '按 E1726 折算，单行评论的头像纵向间距为 130，正文换行时整行增高。打开公告评论链接时，首条头像与内容上沿相距约 5 个预览单位。' : '';
+        return flow+'头像 42，间隔 9，分隔线从文字列开始。'+rows;
+      },
+      '以当前可读的回复定位，避免换列时按整篇进度跳到另一条评论',
+      '公告保留采集到的五条评论，R7 保留空态。阅读中切换原版、目标适配，再展开和折回，核对首条可读回复、点赞和草稿。',
     );
     add(
       'journey.interaction',
